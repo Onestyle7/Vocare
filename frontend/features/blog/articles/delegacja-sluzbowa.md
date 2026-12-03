@@ -1,6 +1,6 @@
 ---
-title: 'Delegacja służbowa 2026 - dieta, rozliczenie i Twoje prawa'
-description: 'Ile wynosi dieta za delegację służbową w 2026 roku i jak ją rozliczyć? Sprawdź stawki, zasady zwrotu kosztów noclegu i przejazdów.'
+title: 'Dieta za delegację 2026 - ile wynosi i rozliczenie'
+description: 'Dieta krajowa w 2026: kiedy należy się pełna, kiedy połowa, o ile pomniejszają ją posiłki i skąd w sieci kwota 60 zł. Plus zwrot noclegu i dojazdu.'
 estimatedReadTime: 7
 date: '2026-09-03'
 updatedAt: '2026-09-22'

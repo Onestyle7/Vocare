@@ -1,6 +1,6 @@
 ---
-title: 'Urlop macierzyński i rodzicielski 2026 - ile dni i zasiłek'
-description: 'Ile trwa urlop macierzyński i rodzicielski w 2026 roku? Sprawdź dokładne liczby tygodni, wysokość zasiłku macierzyńskiego z ZUS i terminy złożenia wniosku.'
+title: 'Ile trwa urlop macierzyński i rodzicielski 2026?'
+description: 'Tygodnie urlopu macierzyńskiego i rodzicielskiego w 2026 w jednej tabeli, wysokość zasiłku w każdym wariancie i termin wniosku, po którym tracisz pieniądze.'
 estimatedReadTime: 8
 date: '2026-08-12'
 updatedAt: '2026-09-22'
