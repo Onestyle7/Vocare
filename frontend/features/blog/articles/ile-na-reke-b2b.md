@@ -1,6 +1,6 @@
 ---
-title: 'Ile na rękę z B2B w 2026? Ryczałt, liniowy i skala'
-description: 'Ile zostaje na rękę z faktury B2B w 2026 roku? Tabela dla kwot od 8 do 30 tys. zł na ryczałcie, podatku liniowym i skali, plus porównanie z umową o pracę.'
+title: 'Ile na rękę z B2B w 2026? Tabela dla 7 kwot'
+description: 'Z faktury na 10 000 zł zostaje od ok. 6 190 do 6 680 zł na rękę. Tabela dla 7 kwot na ryczałcie, liniowym i skali oraz kalkulator dla Twojej kwoty.'
 estimatedReadTime: 6
 date: '2026-11-10'
 author: 'Vocare'

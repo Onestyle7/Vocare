@@ -1,6 +1,6 @@
 ---
-title: 'Rynek pracy w rolnictwie 2026 - trendy i zarobki'
-description: 'Jak wygląda rynek pracy w rolnictwie w 2026 roku? Sprawdź zarobki operatorów maszyn rolniczych, wpływ automatyzacji i które role rosną najszybciej.'
+title: 'Praca w rolnictwie 2026 - zarobki i zawody'
+description: 'Operator maszyn rolniczych zarabia 40-50 zł brutto za godzinę, specjalista rolnictwa precyzyjnego do 55 zł. Zobacz, które role w rolnictwie rosną najszybciej.'
 estimatedReadTime: 7
 date: '2026-08-13'
 updatedAt: '2026-09-22'
