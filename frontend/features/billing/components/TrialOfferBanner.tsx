@@ -2,6 +2,7 @@
 
 import { Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { cn, getCookie } from '@/lib/utils';
@@ -86,6 +87,13 @@ function useDelayElapsed(delayMs: number, enabled: boolean) {
   return ready;
 }
 
+// Full-screen editors with their own controls on the bottom edge. A banner sliding in there,
+// mid-task, puts its CTA where the user was about to tap ("Pobierz" in the mobile CV editor).
+const EDITOR_PATH_PREFIXES = ['/resume/', '/roadmap/'];
+
+const isEditorPath = (pathname: string | null) =>
+  pathname !== null && EDITOR_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
 const premiumPlan = pricingPlans.find((plan) => plan.type === 'subscription');
 
 /**
@@ -105,7 +113,8 @@ export function TrialOfferBanner({
   const eligible = subscriptionStatus === 'None' && trialDays !== null && trialDays > 0;
   const [snoozed, snooze] = useTrialOfferSnooze();
   const ready = useDelayElapsed(delayMs, eligible && !snoozed);
-  const visible = eligible && ready && !snoozed;
+  const onEditorPage = isEditorPath(usePathname());
+  const visible = eligible && ready && !snoozed && !onEditorPage;
   const viewTracked = useRef(false);
 
   useEffect(() => {
@@ -114,7 +123,7 @@ export function TrialOfferBanner({
     trackEvent('TrialOfferView');
   }, [visible]);
 
-  if (!eligible || snoozed) return null;
+  if (!eligible || snoozed || onEditorPage) return null;
 
   const priceAfterTrial = premiumPlan
     ? `${premiumPlan.price} zł${premiumPlan.priceLabel.replace('/ ', '/')}`
@@ -142,7 +151,7 @@ export function TrialOfferBanner({
             snooze();
           }}
           aria-label="Zamknij ofertę"
-          className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-2 right-2 flex size-7 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-2 right-2 flex size-7 items-center justify-center rounded-full transition-colors after:absolute after:-inset-2 after:content-[''] focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
         >
           <X className="size-4" />
         </button>
