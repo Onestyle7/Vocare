@@ -67,6 +67,16 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSignUp)} className="auth-form font-poppins">
         <h1 className="form-title">Zarejestruj się</h1>
+        {/* Arriving from a protected page: may be a returning user whose session expired before
+            vc_session existed, so offer sign-in up front instead of only below the form */}
+        {callbackUrl && (
+          <p className="text-muted-foreground text-sm">
+            Masz już konto?{' '}
+            <Link href={signInHref} className="font-semibold text-[#915EFF]">
+              Zaloguj się
+            </Link>
+          </p>
+        )}
 
         <FormField
           control={form.control}
