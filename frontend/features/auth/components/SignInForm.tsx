@@ -115,7 +115,9 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
           <div className="flex items-center">
             <p>Nie masz konta?</p>
             <Link
-              href="/sign-up"
+              href={
+                callbackUrl ? `/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}` : '/sign-up'
+              }
               className="relative ml-2 font-semibold text-[#915EFF] transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[#915EFF] after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
             >
               Utwórz konto

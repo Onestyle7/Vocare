@@ -111,7 +111,7 @@ export function PricingInteractive({
                 ? '/dashboard'
                 : '/sign-up'
               : !isAuthenticated
-                ? '/sign-in?callbackUrl=%2Fpricing'
+                ? '/sign-up?callbackUrl=%2Fpricing'
                 : undefined;
 
           return (

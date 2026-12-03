@@ -93,16 +93,17 @@ describe('PricingInteractive', () => {
     expect(screen.queryByText('Indywidualne')).toBeNull();
   });
 
-  it('links Free to registration and paid offers to sign-in with a return to pricing', () => {
+  it('links Free to registration and paid offers to registration with a return to pricing', () => {
     renderPricing();
 
     expect(
       screen.getByRole('link', { name: 'Zarejestruj się za darmo' }).getAttribute('href')
     ).toBe('/sign-up');
-    // Niezalogowany widzi domyślny trial – kwalifikację sprawdza API po zalogowaniu
+    // Niezalogowany widzi domyślny trial – kwalifikację sprawdza API po zalogowaniu.
+    // Nowy użytkownik trafia na rejestrację; formularz ma link „Zaloguj się” dla tych, którzy mają konto
     for (const name of ['Testuj 14 dni za darmo', 'Dokup 500 tokenów']) {
       expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(
-        '/sign-in?callbackUrl=%2Fpricing'
+        '/sign-up?callbackUrl=%2Fpricing'
       );
     }
     expect(billing.createCheckout).not.toHaveBeenCalled();

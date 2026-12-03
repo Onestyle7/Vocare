@@ -1,6 +1,6 @@
 ---
 title: 'Najlepiej płatne zawody w Polsce 2026 - ranking i zarobki'
-description: 'Jakie zawody najlepiej płacą w Polsce w 2026? Sprawdź ranking najlepiej płatnych zawodów z mediananami zarobków i perspektywami na przyszłość.'
+description: 'Jakie zawody najlepiej płacą w Polsce w 2026? Ranking z typowymi widełkami zarobków dla każdego zawodu i perspektywami na kolejne lata.'
 estimatedReadTime: 10
 date: '2026-04-22'
 updatedAt: '2026-09-09'
