@@ -16,6 +16,10 @@ const tracking = vi.hoisted(() => ({ trackEvent: vi.fn() }));
 
 vi.mock('@/lib/utils/tracking', () => tracking);
 
+const navigation = vi.hoisted(() => ({ pathname: '/dashboard' }));
+
+vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }));
+
 vi.mock('@/lib/env/client', () => ({
   default: {
     NEXT_PUBLIC_PERSONAL_PRICE_ID: 'price_test_500_tokens',
@@ -97,6 +101,7 @@ describe('TrialOfferBanner', () => {
     vi.useRealTimers();
     clearCookies();
     tracking.trackEvent.mockReset();
+    navigation.pathname = '/dashboard';
   });
 
   it('appears after the delay for a user who can start a trial, with the price after it', () => {
@@ -177,5 +182,25 @@ describe('TrialOfferBanner', () => {
 
     expect(tracking.trackEvent).toHaveBeenCalledWith('TrialOfferClick');
     expect(parseSnooze(window.localStorage.getItem(TRIAL_OFFER_SNOOZE_KEY))?.dismissCount).toBe(1);
+  });
+
+  it.each(['/resume/3f2a', '/roadmap/9c1d'])(
+    'stays out of the full-screen editor at %s, whose controls sit on the same edge',
+    (pathname) => {
+      navigation.pathname = pathname;
+      renderBanner();
+      act(() => vi.advanceTimersByTime(DELAY_MS));
+
+      expect(offer()).toBeNull();
+      expect(tracking.trackEvent).not.toHaveBeenCalledWith('TrialOfferView');
+    }
+  );
+
+  it('shows on the editor lists, which have no bottom controls', () => {
+    navigation.pathname = '/dashboard/resume';
+    renderBanner();
+    act(() => vi.advanceTimersByTime(DELAY_MS));
+
+    expect(isShown()).toBe(true);
   });
 });
