@@ -1,6 +1,6 @@
 ---
-title: 'Zdjęcie do CV 2026 - czy warto i jak je dobrze zrobić'
-description: 'Czy zdjęcie w CV jest potrzebne? Sprawdź, co mówi prawo, kiedy zdjęcie pomaga, a kiedy szkodzi, i jak zrobić dobre zdjęcie telefonem.'
+title: 'Czy w CV musi być zdjęcie? Zasady i wskazówki 2026'
+description: 'Czy pracodawca może wymagać zdjęcia w CV, kiedy zdjęcie pomaga, a kiedy szkodzi, i jak zrobić dobre zdjęcie telefonem bez fotografa.'
 estimatedReadTime: 7
 date: '2026-07-28'
 updatedAt: '2026-09-22'

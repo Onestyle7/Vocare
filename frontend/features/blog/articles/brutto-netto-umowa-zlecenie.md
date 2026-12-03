@@ -1,6 +1,6 @@
 ---
-title: 'Umowa zlecenie brutto netto 2026 - ile na rękę'
-description: 'Ile na rękę z umowy zlecenie w 2026 roku? Tabela brutto-netto dla studenta, osoby do 26 lat i pełnych składek, wyliczenie krok po kroku i stawka minimalna 31,40 zł.'
+title: 'Umowa zlecenie 2026 - ile na rękę? Tabela netto'
+description: 'Z 6 000 zł brutto na zleceniu zostaje 4 214 zł, a student do 26 lat dostaje całość. Tabela dla 5 kwot i 3 sytuacji plus kalkulator na Twoją kwotę.'
 estimatedReadTime: 6
 date: '2026-11-10'
 author: 'Vocare'
