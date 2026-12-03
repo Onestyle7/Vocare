@@ -22,7 +22,7 @@ Tworzenie CV od zera w Wordzie, walka z marginesami, przesuwające się tabele, 
 
 ## Na co zwrócić uwagę wybierając kreator CV?
 
-Zanim zainstaluj pierwszą aplikację lub założysz konto na kolejnej stronie, sprawdź kilka rzeczy:
+Zanim zainstalujesz pierwszą aplikację lub założysz konto na kolejnej stronie, sprawdź kilka rzeczy:
 
 **1. Czy generowane CV jest czytelne dla ATS?**
 Wiele pięknych szablonów z kolumnami, ramkami i ikonkami jest nieczytelna dla systemów ATS (Applicant Tracking System). Jeśli aplikujesz do dużych firm, potrzebujesz CV w prostym formacie tekstowym.

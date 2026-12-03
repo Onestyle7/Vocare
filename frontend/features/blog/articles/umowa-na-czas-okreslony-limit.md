@@ -1,6 +1,6 @@
 ---
-title: 'Umowa na czas określony 2026 - ile razy można ją podpisać'
-description: 'Ile umów o pracę na czas określony można podpisać z jednym pracodawcą? Sprawdź limit 33 miesięcy i 3 umów oraz co się dzieje po jego przekroczeniu.'
+title: 'Ile umów na czas określony można podpisać w 2026?'
+description: 'Limit umów na czas określony w praktyce: co nie wlicza się do limitu, czy przerwa między umowami go resetuje i co się dzieje po jego przekroczeniu.'
 estimatedReadTime: 7
 date: '2026-07-21'
 updatedAt: '2026-09-22'

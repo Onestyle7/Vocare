@@ -3,7 +3,7 @@ title: 'Darmowy kreator CV 2026 - stwórz CV online bez ukrytych opłat'
 description: 'Szukasz darmowego kreatora CV? W Vocare.pl tworzysz i pobierasz do 3 CV za darmo, a analizę AI i dopasowanie do ofert odblokujesz w Premium lub za tokeny.'
 estimatedReadTime: 7
 date: '2026-04-03'
-updatedAt: '2026-11-23'
+updatedAt: '2026-12-03'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/free-cv-builder.webp'
@@ -33,7 +33,7 @@ Większość darmowych kreatorów zatrzymuje się na formatowaniu. To za mało, 
 
 ---
 
-## Vocare.pl - darmowy kreator CV z AI
+## Vocare.pl - darmowy kreator CV z opcjonalną analizą AI
 
 [Kreator CV w Vocare](/resume-creator) łączy tworzenie CV z analizą AI. Sam kreator jest bezpłatny, a funkcje AI działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
 
@@ -140,7 +140,7 @@ To model freemium - tworzenie jest darmowe, żeby Cię wciągnąć, ale pobieran
 Absolutnie nie - pod warunkiem, że treść jest dobra. Rekruter nie widzi z jakiego kreatora skorzystałeś. Widzi osiągnięcia, słowa kluczowe i strukturę.
 
 **Czy jest darmowe narzędzie, które sprawdzi, czy moje CV pasuje do konkretnej oferty?**
-Tak - [Dopasowanie CV do oferty w Vocare](/resume-creator) automatycznie dopasowuje CV do konkretnej oferty. Wklejasz treść ogłoszenia, a system generuje wersję CV dostosowaną do wymagań tej roli.
+W Vocare nie jest to funkcja darmowa - [Dopasowanie CV do oferty](/resume-creator) działa w planie Premium albo za tokeny (szczegóły w [cenniku](/pricing)). Wklejasz treść ogłoszenia, a system generuje wersję CV dostosowaną do wymagań tej roli. Bez kosztów możesz zrobić to ręcznie: porównaj słowa kluczowe z ogłoszenia z treścią CV i dopisz te kompetencje, które naprawdę masz.
 
 ---
 
