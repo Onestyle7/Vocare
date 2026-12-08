@@ -113,3 +113,5 @@ Chcesz wiedzieć, jakie realnie widełki możesz negocjować na swoim stanowisku
 - [Delegacja służbowa 2026 - dieta, rozliczenie i Twoje prawa](/blog/praca/delegacja-sluzbowa)
 - [Wypowiedzenie zmieniające 2026 - kiedy pracodawca może zmienić warunki pracy](/blog/praca/wypowiedzenie-zmieniajace)
 - [Ile na rękę z B2B w 2026? Ryczałt, liniowy i skala](/blog/rynek-pracy/ile-na-reke-b2b)
+- [Średnia krajowa 2026 - ile wynosi brutto i netto](/blog/rynek-pracy/srednia-krajowa)
+- [Płaca minimalna 2027 - ile na rękę i od kiedy](/blog/praca/placa-minimalna-2027)

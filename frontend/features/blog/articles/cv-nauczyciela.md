@@ -78,4 +78,4 @@ Zastanawiasz się, jakie kompetencje warto rozwinąć w swojej ścieżce w eduka
 ## Powiązane artykuły
 - [Rynek pracy w edukacji 2026 - deficyt nauczycieli i nowe ścieżki](/blog/rynek-pracy/rynek-pracy-edukacja)
 - [Referencje zawodowe 2026 - jak i kogo poprosić o rekomendację](/blog/cv/referencje-zawodowe)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)

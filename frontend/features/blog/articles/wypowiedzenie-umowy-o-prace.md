@@ -1,93 +1,196 @@
 ---
-title: 'Okres wypowiedzenia umowy o pracę 2026 - ile trwa'
-description: 'Ile trwa okres wypowiedzenia umowy o pracę w 2026 roku? Sprawdź zasady liczenia, wyjątki i co robić, gdy pracodawca skraca lub łamie okres wypowiedzenia.'
-estimatedReadTime: 8
+title: 'Wypowiedzenie umowy o pracę 2026 - wzór i okresy'
+description: 'Wzór wypowiedzenia do skopiowania, okres 2 tygodnie, 1 lub 3 miesiące i jak liczyć ostatni dzień. Plus jedna rzecz, przez którą możesz stracić zasiłek.'
+estimatedReadTime: 10
 date: '2026-08-11'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/job-search.webp'
-tags: ['okres wypowiedzenia', 'wypowiedzenie umowy o pracę', 'ile trwa wypowiedzenie', 'kodeks pracy wypowiedzenie', 'zwolnienie z pracy']
+tags: ['okres wypowiedzenia', 'wypowiedzenie umowy o pracę', 'wzór wypowiedzenia', 'ile trwa wypowiedzenie', 'kodeks pracy wypowiedzenie']
 slug: 'wypowiedzenie-umowy-o-prace'
 ---
 
-Data na wypowiedzeniu to nie data ostatniego dnia pracy. **Okres wypowiedzenia** to czas, jaki musi upłynąć między złożeniem wypowiedzenia a rozwiązaniem umowy o pracę - jego długość zależy od stażu u danego pracodawcy, nie od rodzaju umowy. Zgodnie z [art. 36 Kodeksu pracy](https://lexlege.pl/kp/art-36/) zasady są identyczne dla umowy na czas określony i nieokreślony.
+**Wypowiedzenie umowy o pracę składa się na piśmie, a okres wypowiedzenia zależy wyłącznie od stażu u danego pracodawcy: 2 tygodnie (staż poniżej 6 miesięcy), 1 miesiąc (od 6 miesięcy) lub 3 miesiące (od 3 lat).** Pracownik nie musi podawać przyczyny. Pracodawca - musi, zarówno przy umowie na czas nieokreślony, jak i określony. Poniżej znajdziesz wzór do skopiowania.
 
 > **Najważniejsze wnioski**
-> - Długość okresu wypowiedzenia zależy wyłącznie od stażu pracy u danego pracodawcy: 2 tygodnie, 1 miesiąc lub 3 miesiące
-> - Okres wypowiedzenia liczony w tygodniach kończy się w sobotę, a liczony w miesiącach - w ostatnim dniu miesiąca kalendarzowego
-> - Strony mogą skrócić okres wypowiedzenia za obopólną zgodą, ale pracodawca nie może zrobić tego jednostronnie bez rekompensaty
+> - Okres wypowiedzenia jest taki sam dla umowy na czas określony i nieokreślony (art. 36 Kodeksu pracy)
+> - Okres liczony w tygodniach kończy się w sobotę, a liczony w miesiącach - ostatniego dnia miesiąca
+> - Jeśli sam złożysz wypowiedzenie, po tej pracy nie dostaniesz zasiłku dla bezrobotnych. Porozumienie stron daje zasiłek po 90 dniach
+> - Pracodawca może skrócić trzymiesięczne wypowiedzenie do miesiąca tylko przy upadłości, likwidacji lub innych przyczynach niedotyczących pracownika - i musi zapłacić odszkodowanie
+
+_Stan prawny: 8 grudnia 2026 r. Podstawa: Kodeks pracy, art. 30, 36, 36¹, 37._
 
 ---
 
 ## Ile trwa okres wypowiedzenia w 2026 roku?
 
-| Staż pracy u danego pracodawcy | Długość okresu wypowiedzenia |
+| Staż pracy u danego pracodawcy | Okres wypowiedzenia |
 | --- | --- |
 | Krócej niż 6 miesięcy | 2 tygodnie |
 | Co najmniej 6 miesięcy | 1 miesiąc |
 | Co najmniej 3 lata | 3 miesiące |
 
-Do stażu wlicza się okres zatrudnienia u poprzedniego pracodawcy, jeśli doszło do przejęcia zakładu pracy (art. 23¹ KP) lub firma jest formalnym następcą prawnym poprzedniego pracodawcy.
+Liczy się staż w chwili składania wypowiedzenia. Do stażu wlicza się zatrudnienie u poprzedniego pracodawcy, jeśli doszło do przejęcia zakładu pracy (art. 23¹ KP) albo nowa firma jest następcą prawnym poprzedniej.
+
+Wyjątek: przy stanowisku z odpowiedzialnością materialną za powierzone mienie strony mogą w umowie wydłużyć okres - z 2 tygodni do 1 miesiąca i z 1 do 3 miesięcy.
+
+---
+
+## Wzór wypowiedzenia umowy o pracę przez pracownika
+
+Skopiuj, uzupełnij dane w nawiasach, wydrukuj i podpisz odręcznie:
+
+```text
+[Miejscowość], [data]
+
+[Imię i nazwisko pracownika]
+[Stanowisko]
+
+[Nazwa pracodawcy]
+[Adres pracodawcy]
+
+Wypowiedzenie umowy o pracę
+
+Niniejszym wypowiadam umowę o pracę zawartą w dniu [data zawarcia umowy]
+pomiędzy [nazwa pracodawcy] a [imię i nazwisko pracownika],
+z zachowaniem [dwutygodniowego / jednomiesięcznego / trzymiesięcznego]
+okresu wypowiedzenia, który upływa w dniu [data końca okresu wypowiedzenia].
+
+[Opcjonalnie: Proponuję rozwiązanie umowy w dniu [data] na mocy
+porozumienia stron.]
+
+[Podpis pracownika]
+
+Potwierdzam otrzymanie wypowiedzenia:
+[data, podpis i pieczątka pracodawcy]
+```
+
+**Na co uważać:**
+
+- **Forma.** Kodeks pracy wymaga formy pisemnej (art. 30 § 3). Bezpieczne są: papier z własnoręcznym podpisem albo dokument podpisany kwalifikowanym podpisem elektronicznym. Zwykły e-mail lub SMS to słaby dowód - w razie sporu trudno udowodnić, że wypowiedzenie skutecznie złożono.
+- **Potwierdzenie odbioru.** Złóż dwa egzemplarze i poproś o podpis na Twoim albo wyślij listem poleconym za potwierdzeniem odbioru. Okres wypowiedzenia liczy się od dnia, w którym pracodawca otrzymał pismo.
+- **Przyczyna.** Pracownik nie musi jej podawać.
+- **Data końca.** Wpisz ją według zasad z następnej sekcji - błędna data nie unieważnia wypowiedzenia, ale umowa i tak skończy się w terminie wynikającym z przepisów.
+
+### Wzór wniosku o rozwiązanie umowy za porozumieniem stron
+
+Jeśli chcesz odejść szybciej albo zachować prawo do zasiłku, zamiast wypowiedzenia możesz zaproponować porozumienie:
+
+```text
+[Miejscowość], [data]
+
+[Imię i nazwisko pracownika]
+[Stanowisko]
+
+[Nazwa pracodawcy]
+[Adres pracodawcy]
+
+Wniosek o rozwiązanie umowy o pracę na mocy porozumienia stron
+
+Zwracam się z prośbą o rozwiązanie umowy o pracę zawartej w dniu
+[data zawarcia umowy] na mocy porozumienia stron z dniem [proponowana data].
+
+[Podpis pracownika]
+```
+
+Porozumienie wymaga zgody obu stron - pracodawca może odmówić, wtedy pozostaje wypowiedzenie.
+
+---
+
+## Wypowiedzenie a zasiłek dla bezrobotnych - zanim złożysz pismo
+
+To najczęściej pomijana konsekwencja. Od 1 czerwca 2025 r. obowiązuje ustawa o rynku pracy i służbach zatrudnienia, według której:
+
+| Sposób zakończenia umowy | Zasiłek dla bezrobotnych |
+| --- | --- |
+| Wypowiedzenie złożone przez pracownika | **Nie przysługuje** (wyjątek: zmiana miejsca zamieszkania lub rozwiązanie umowy z winy pracodawcy w trybie art. 55 KP) |
+| Porozumienie stron | Po 90 dniach od rejestracji, okres zasiłku krótszy o 90 dni |
+| Porozumienie z powodu likwidacji, upadłości lub redukcji etatów | Od dnia rejestracji |
+| Wypowiedzenie przez pracodawcę | Od dnia rejestracji |
+
+Jeśli nie masz jeszcze nowej pracy i liczysz na zasiłek w razie przerwy, porozumienie stron jest zwykle lepszym wyborem niż własne wypowiedzenie. Szczegóły i kwoty: [zasiłek dla bezrobotnych 2026](/blog/praca/zasilek-dla-bezrobotnych).
 
 ---
 
 ## Jak liczyć koniec okresu wypowiedzenia?
 
-Zasady liczenia różnią się w zależności od jednostki czasu, w jakiej wyrażony jest okres wypowiedzenia.
+**Okres liczony w tygodniach (2 tygodnie)** kończy się w sobotę (art. 30 § 2¹ KP).
 
-**Okres liczony w tygodniach (2 tygodnie).** Kończy się zawsze w sobotę, niezależnie od dnia, w którym złożono wypowiedzenie.
+**Przykład:** wypowiedzenie złożone we wtorek 1 grudnia 2026 r. Dwa tygodnie liczy się od niedzieli 6 grudnia, więc umowa kończy się w sobotę 19 grudnia.
 
-**Okres liczony w miesiącach (1 lub 3 miesiące).** Zaczyna się pierwszego dnia kolejnego miesiąca kalendarzowego po złożeniu wypowiedzenia i kończy się w ostatnim dniu tego miesiąca.
+**Okres liczony w miesiącach (1 lub 3 miesiące)** zaczyna się pierwszego dnia kolejnego miesiąca i kończy ostatniego dnia miesiąca.
 
-**Przykład:** Pracownik ze stażem 4 lat składa wypowiedzenie 15 marca. Trzymiesięczny okres wypowiedzenia zaczyna się 1 kwietnia i kończy 30 czerwca - nie 15 czerwca.
+**Przykład:** pracownik ze stażem 4 lat składa wypowiedzenie 15 marca. Trzymiesięczny okres biegnie od 1 kwietnia i kończy się 30 czerwca - nie 15 czerwca.
+
+Praktyczny wniosek: złożenie wypowiedzenia ostatniego dnia miesiąca zamiast pierwszego dnia następnego skraca czas do końca umowy o prawie cały miesiąc.
 
 ---
 
 ## Czy można skrócić okres wypowiedzenia?
 
-Skrócenie jest możliwe na dwa sposoby, z różnymi konsekwencjami finansowymi.
+**Za porozumieniem stron.** Po złożeniu wypowiedzenia strony mogą ustalić wcześniejszy termin rozwiązania umowy (art. 36 § 6 KP). Nie zmienia to trybu - formalnie nadal jest to wypowiedzenie, co ma znaczenie przy zasiłku.
 
-**Za porozumieniem stron.** Pracownik i pracodawca mogą wspólnie ustalić wcześniejszą datę rozwiązania umowy - to najprostsza droga, jeśli obu stronom zależy na szybszym zakończeniu współpracy.
+**Jednostronnie przez pracodawcę - tylko w trzech sytuacjach:** upadłość, likwidacja pracodawcy albo inne przyczyny niedotyczące pracownika (np. redukcja etatów). Wtedy pracodawca może skrócić **trzymiesięczne** wypowiedzenie najwyżej do 1 miesiąca, ale płaci odszkodowanie w wysokości pensji za pozostałą część okresu (art. 36¹ KP). Ten okres wlicza się do stażu pracy, jeśli w tym czasie pozostajesz bez pracy.
 
-**Jednostronnie przez pracodawcę (tylko przy wypowiedzeniu z powodu likwidacji lub upadłości).** Pracodawca może skrócić trzymiesięczny okres wypowiedzenia maksymalnie do 1 miesiąca, ale musi wypłacić pracownikowi odszkodowanie za pozostałą część okresu.
-
-Pracodawca nie może jednostronnie skrócić okresu wypowiedzenia w innych sytuacjach bez zgody pracownika - taka próba jest naruszeniem przepisów i podstawą do roszczeń.
+W innych sytuacjach pracodawca nie może skrócić okresu wypowiedzenia bez Twojej zgody.
 
 ---
 
-## Co jeśli pracodawca łamie okres wypowiedzenia?
+## Gdy wypowiedzenie składa pracodawca
 
-Jeśli pracodawca wręcza wypowiedzenie z błędnie liczonym, zbyt krótkim okresem lub próbuje zwolnić pracownika ze skutkiem natychmiastowym bez podstawy prawnej, pracownikowi przysługuje odwołanie do sądu pracy w terminie 21 dni od dnia doręczenia wypowiedzenia.
+Wypowiedzenie od pracodawcy musi spełniać dodatkowe wymogi:
 
-Warto też sprawdzić, czy w okresie wypowiedzenia przysługuje dodatkowo zaległy urlop wypoczynkowy - pracodawca może zobowiązać do jego wykorzystania w tym czasie, ale nie może go po prostu "przepaść".
+- **przyczyna** - wskazana konkretnie, zarówno przy umowie na czas nieokreślony, jak i określony (art. 30 § 4 KP),
+- **pouczenie** o prawie odwołania do sądu pracy (art. 30 § 5 KP),
+- **konsultacja ze związkiem zawodowym**, jeśli Cię reprezentuje (art. 38 KP).
+
+Pracodawca nie może wypowiedzieć umowy m.in. osobie, której brakuje nie więcej niż 4 lata do wieku emerytalnego (art. 39 KP), pracownicy w ciąży oraz - co do zasady - w czasie urlopu lub innej usprawiedliwionej nieobecności (art. 41 KP). Wyjątki dotyczą m.in. [zwolnień grupowych](/blog/praca/zwolnienie-grupowe).
+
+**Dni wolne na szukanie pracy.** Przy wypowiedzeniu od pracodawcy przysługują płatne dni wolne: 2 dni robocze przy okresie dwutygodniowym lub miesięcznym, 3 dni przy trzymiesięcznym (art. 37 KP).
+
+**Zwolnienie z obowiązku pracy.** Pracodawca może zwolnić Cię ze świadczenia pracy do końca okresu wypowiedzenia - zachowujesz wtedy prawo do wynagrodzenia.
+
+**Odwołanie.** Jeśli wypowiedzenie jest wadliwe (brak przyczyny, zły okres, naruszenie ochrony), masz **21 dni** od doręczenia na odwołanie do sądu pracy.
 
 ---
 
-## FAQ - okres wypowiedzenia umowy o pracę
+## FAQ - wypowiedzenie umowy o pracę
 
 **Czy okres wypowiedzenia jest inny przy umowie na czas określony i nieokreślony?**
-Nie od 2016 roku - zasady z art. 36 KP są identyczne dla obu typów umów i zależą wyłącznie od stażu pracy.
+Nie. Od 2016 r. zasady z art. 36 KP są identyczne dla obu umów i zależą tylko od stażu.
 
-**Czy pracodawca może zwolnić pracownika ze świadczenia pracy w okresie wypowiedzenia?**
-Tak, pracodawca może jednostronnie zwolnić pracownika z obowiązku świadczenia pracy, zachowując prawo do pełnego wynagrodzenia za ten czas.
+**Czy mogę złożyć wypowiedzenie e-mailem?**
+Kodeks pracy wymaga formy pisemnej. Formę pisemną zachowuje dokument z kwalifikowanym podpisem elektronicznym. Sam e-mail z zeskanowanym podpisem jest ryzykowny - najbezpieczniej złożyć papierowe pismo za potwierdzeniem odbioru.
 
-**Czy w okresie wypowiedzenia przysługują dni wolne na szukanie pracy?**
-Tak, przy wypowiedzeniu przez pracodawcę i okresie co najmniej dwutygodniowym przysługują dni wolne na poszukiwanie pracy - 2 lub 3 dni robocze, zależnie od długości okresu wypowiedzenia, z zachowaniem prawa do wynagrodzenia.
+**Czy muszę podać przyczynę wypowiedzenia?**
+Nie. Obowiązek podania przyczyny ma tylko pracodawca.
 
-**Jak sprawdzić, czy mój okres wypowiedzenia został policzony prawidłowo?**
-[Roadmapa kariery w Vocare](/roadmap) pomoże Ci zaplanować dalsze kroki zawodowe, gdy już wiesz, kiedy kończy się Twoja umowa - w razie wątpliwości co do samego wyliczenia warto skonsultować się z działem kadr lub prawnikiem.
+**Czy w okresie wypowiedzenia muszę wykorzystać urlop?**
+Pracodawca może zobowiązać Cię do wykorzystania zaległego urlopu w okresie wypowiedzenia. Niewykorzystany urlop nie przepada - zostanie wypłacony jako ekwiwalent.
+
+**Czy po własnym wypowiedzeniu dostanę zasiłek?**
+Co do zasady nie. Wyjątki to zmiana miejsca zamieszkania i rozwiązanie umowy z winy pracodawcy (art. 55 KP). Porozumienie stron daje zasiłek po 90 dniach.
+
+**Jak zaplanować kolejny krok po wypowiedzeniu?**
+[Analiza profilu zawodowego w Vocare](/assistant) pomoże ocenić kompetencje i wskazać stanowiska, na które masz realne szanse.
 
 ---
 
 ## Podsumowanie
 
-Okres wypowiedzenia umowy o pracę zależy wyłącznie od stażu u danego pracodawcy - 2 tygodnie, 1 miesiąc lub 3 miesiące, niezależnie od rodzaju umowy. Sposób liczenia końca okresu różni się dla tygodni (zawsze sobota) i miesięcy (koniec miesiąca kalendarzowego) - warto to sprawdzić dokładnie, zanim zaplanujesz kolejne kroki zawodowe.
+Okres wypowiedzenia zależy wyłącznie od stażu u danego pracodawcy: 2 tygodnie, 1 miesiąc lub 3 miesiące. Wypowiedzenie składa się na piśmie, a jego koniec przypada w sobotę albo ostatniego dnia miesiąca. Zanim złożysz własne wypowiedzenie, sprawdź, czy nie będziesz potrzebować zasiłku - porozumienie stron może być bezpieczniejsze.
 
-Kończysz jedną pracę i zastanawiasz się, jaki kierunek wybrać dalej? [Analiza profilu zawodowego w Vocare](/assistant) pomoże Ci zaplanować następny krok kariery.
+Kończysz jedną pracę i szukasz kolejnej? [Analiza profilu zawodowego w Vocare](/assistant) pomoże zaplanować następny krok.
 
 ---
 
 ## Powiązane artykuły
-- [Umowa na czas określony 2026 - ile razy można ją podpisać](/blog/praca/umowa-na-czas-okreslony-limit)
+- [Zasiłek dla bezrobotnych 2026 - ile wynosi netto](/blog/praca/zasilek-dla-bezrobotnych)
+- [Zwolnienia grupowe 2026 - odprawa, prawa i dane](/blog/praca/zwolnienie-grupowe)
 - [Jak zrezygnować z pracy 2026 - jak to zrobić profesjonalnie](/blog/praca/jak-zrezygnowac-z-pracy)
+- [Umowa na czas określony 2026 - ile razy można ją podpisać](/blog/praca/umowa-na-czas-okreslony-limit)
 - [Urlop wypoczynkowy 2026 - ile dni przysługuje i jak liczyć](/blog/praca/urlop-wypoczynkowy)
+- [Porozumienie stron 2026 - wzór i skutki](/blog/praca/porozumienie-stron)
+- [Świadectwo pracy 2026 - termin i sprostowanie](/blog/praca/swiadectwo-pracy)
+- [Ekwiwalent za urlop 2026 - jak obliczyć](/blog/praca/ekwiwalent-za-urlop)

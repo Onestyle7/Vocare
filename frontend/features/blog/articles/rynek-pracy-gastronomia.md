@@ -83,7 +83,7 @@ Tak, szczególnie w lokalach turystycznych i hotelach - komunikacja z gośćmi z
 
 Rynek pracy w gastronomii i hotelarstwie rośnie wraz z turystyką, ale traci pracowników przez pracę zmianową i weekendową. Doświadczeni kucharze, managerowie i pracownicy ze znajomością języków obcych mają dziś realną przewagę negocjacyjną, mimo ogólnego wizerunku branży jako nisko płatnej.
 
-Zastanawiasz się, która ścieżka w tej branży pasuje do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi bezpłatną analizę.
+Zastanawiasz się, która ścieżka w tej branży pasuje do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi analizę.
 
 Zanim zdecydujesz, sprawdź liczby: [analiza rynku pracy w Vocare](/market-analysis) pokazuje widełki od juniora do leada i trudność wejścia dla ścieżek dopasowanych do Twojego profilu.
 

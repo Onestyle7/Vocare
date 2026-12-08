@@ -78,7 +78,7 @@ Zastanawiasz się, jakie wymagania stawiają dziś oferty pracy w Twojej branży
 ---
 
 ## Powiązane artykuły
-- [Zwolnienie lekarskie L4 2026 - ile trwa i jakie masz prawa](/blog/praca/zwolnienie-lekarskie-l4)
+- [Zwolnienie lekarskie L4 2026 - ile trwa, ile płacą](/blog/praca/zwolnienie-lekarskie-l4)
 - [Onboarding w nowej pracy 2026 - jak dobrze zacząć](/blog/praca/onboarding-nowa-praca)
 - [Praca dla osób z niepełnosprawnością 2026 - prawa i wsparcie](/blog/praca/praca-dla-osob-niepelnosprawnych)
 - [Kontrola trzeźwości w pracy 2026 - co może pracodawca](/blog/praca/kontrola-trzezwosci-w-pracy)

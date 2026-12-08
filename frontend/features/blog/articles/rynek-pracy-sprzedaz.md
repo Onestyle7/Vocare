@@ -80,7 +80,7 @@ Znajomość systemów CRM (Salesforce, HubSpot, Pipedrive) oraz podstawowa anali
 
 Rynek pracy w sprzedaży i obsłudze klienta w 2026 roku przesuwa się w stronę ról wymagających relacji, empatii i strategicznego zarządzania klientem - proste, transakcyjne stanowiska przejmuje automatyzacja. Key Account Management i Customer Success należą dziś do najbardziej perspektywicznych ścieżek.
 
-Zastanawiasz się, która ścieżka w sprzedaży pasuje do Twoich kompetencji? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, która ścieżka w sprzedaży pasuje do Twoich kompetencji? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi analizę i wskaże konkretne kierunki rozwoju.
 
 ---
 

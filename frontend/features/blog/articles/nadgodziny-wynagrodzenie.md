@@ -89,8 +89,10 @@ Zastanawiasz się, czy Twoje wynagrodzenie odpowiada realnemu obciążeniu prac�
 ---
 
 ## Powiązane artykuły
-- [Okres wypowiedzenia umowy o pracę 2026 - ile trwa i jak liczyć](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Wypowiedzenie umowy o pracę 2026 - wzór i okresy](/blog/praca/wypowiedzenie-umowy-o-prace)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)
 - [Wypalenie zawodowe - co dalej? Jak wrócić do równowagi i odbudować karierę](/blog/kariera/wypalenie-zawodowe-co-dalej)
 - [Delegacja służbowa 2026 - dieta, rozliczenie i Twoje prawa](/blog/praca/delegacja-sluzbowa)
 - [Praca w niedziele i święta 2026 - zasady i wynagrodzenie](/blog/praca/praca-w-niedziele-i-swieta)
+- [Dni wolne od pracy 2027 - kalendarz i weekendy](/blog/praca/dni-wolne-od-pracy-2027)
+- [Płaca minimalna 2027 - ile na rękę i od kiedy](/blog/praca/placa-minimalna-2027)

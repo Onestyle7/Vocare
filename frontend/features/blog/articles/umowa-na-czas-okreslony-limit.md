@@ -87,7 +87,7 @@ Zastanawiasz się nad zmianą pracy zamiast czekania na przekształcenie umowy? 
 
 ## Powiązane artykuły
 - [Umowa o pracę vs B2B vs zlecenie 2026 - co wybrać?](/blog/praca/umowa-o-prace-vs-b2b)
-- [Zwolnienie lekarskie L4 2026 - ile trwa i jakie masz prawa](/blog/praca/zwolnienie-lekarskie-l4)
+- [Zwolnienie lekarskie L4 2026 - ile trwa, ile płacą](/blog/praca/zwolnienie-lekarskie-l4)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)
-- [Okres wypowiedzenia umowy o pracę 2026 - ile trwa i jak liczyć](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Wypowiedzenie umowy o pracę 2026 - wzór i okresy](/blog/praca/wypowiedzenie-umowy-o-prace)
 - [Odprawa emerytalna 2026 - komu przysługuje i ile wynosi](/blog/praca/odprawa-emerytalna)

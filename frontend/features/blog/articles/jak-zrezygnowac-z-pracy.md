@@ -90,4 +90,6 @@ Zastanawiasz się, czy nowa oferta rzeczywiście jest krokiem naprzód? [Analiza
 - [Jak znaleźć pracę w 2026 - sprawdzone strategie krok po kroku](/blog/praca/jak-znalezc-prace)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)
 - [Wypalenie zawodowe - co dalej? Jak wrócić do równowagi i odbudować karierę](/blog/kariera/wypalenie-zawodowe-co-dalej)
-- [Okres wypowiedzenia umowy o pracę 2026 - ile trwa i jak liczyć](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Wypowiedzenie umowy o pracę 2026 - wzór i okresy](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Porozumienie stron 2026 - wzór i skutki](/blog/praca/porozumienie-stron)
+- [Świadectwo pracy 2026 - termin i sprostowanie](/blog/praca/swiadectwo-pracy)

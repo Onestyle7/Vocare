@@ -1,136 +1,140 @@
 ---
-title: 'Urlop ojcowski 2026 - ile dni przysługuje'
-description: 'Ile trwa urlop ojcowski w 2026 roku i do kiedy trzeba go wykorzystać? Sprawdź zasady podziału na części, wysokość zasiłku i jak złożyć wniosek.'
+title: 'Urlop ojcowski 2026 - ile dni i do kiedy'
+description: 'Urlop ojcowski to 2 tygodnie (14 dni) do 12. miesiąca życia dziecka, płatne 100%. Jak podzielić go na 2 części, wzór wniosku i 2 dni na narodziny.'
 estimatedReadTime: 7
 date: '2026-08-26'
-updatedAt: '2026-09-22'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/career-counseling.webp'
-tags: ['urlop ojcowski', 'ile dni urlop ojcowski', 'zasiłek ojcowski', 'urlop ojcowski wniosek', 'kodeks pracy urlop ojcowski']
+tags: ['urlop ojcowski', 'urlop ojcowski ile dni', 'urlop ojcowski 2026', 'urlop ojcowski wniosek', 'zasiłek za urlop ojcowski']
 slug: 'urlop-ojcowski'
 ---
 
-Termin wykorzystania tego urlopu jest sztywny i nieprzedłużalny - spóźnienie się oznacza bezpowrotną utratę uprawnienia. **Urlop ojcowski** to 14 dni kalendarzowych płatnego urlopu, uregulowane w art. 182³ Kodeksu pracy i opisane przez [Ministerstwo Rodziny](https://www.gov.pl/web/rodzina/urlop-ojcowski), z których trzeba skorzystać najpóźniej do ukończenia przez dziecko 12. miesiąca życia.
+**Urlop ojcowski trwa 2 tygodnie, czyli 14 dni kalendarzowych, i trzeba go wykorzystać, zanim dziecko skończy 12 miesięcy. Możesz wziąć go w całości albo w 2 częściach po co najmniej tydzień. Za ten czas ZUS wypłaca zasiłek w wysokości 100% podstawy.** Wniosek składasz najpóźniej 7 dni przed urlopem, a pracodawca nie może odmówić.
 
 > **Najważniejsze wnioski**
-> - Urlop ojcowski trwa 14 dni kalendarzowych i można go wykorzystać jednorazowo albo w dwóch częściach po minimum tydzień każda
-> - Niewykorzystany urlop przepada bezpowrotnie po ukończeniu przez dziecko 12 miesięcy - nie ma możliwości przedłużenia tego terminu
-> - Zasiłek za czas urlopu ojcowskiego wynosi 100% podstawy wymiaru, wypłacane przez ZUS
+> - 14 dni kalendarzowych (2 tygodnie), wliczając weekendy i święta
+> - Termin: do ukończenia przez dziecko 12. miesiąca życia - potem urlop przepada
+> - Najwyżej 2 części, każda co najmniej tygodniowa
+> - Zasiłek: 100% podstawy wymiaru, wypłaca ZUS lub pracodawca-płatnik
+> - Niezależnie od urlopu ojcowskiego przysługują 2 dni urlopu okolicznościowego z okazji narodzin i 9 tygodni urlopu rodzicielskiego tylko dla ojca
 
-_Stan prawny: 22 września 2026 r._
+_Stan prawny: 8 grudnia 2026 r. Podstawa: [art. 182³ i 177 Kodeksu pracy](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19740240141), [Ministerstwo Rodziny, Pracy i Polityki Społecznej - urlop ojcowski](https://www.gov.pl/web/rodzina/urlop-ojcowski)._
 
 ---
 
-## Ile dni trwa urlop ojcowski i do kiedy trzeba go wykorzystać?
+## Ile dni trwa urlop ojcowski?
 
-| Element | Zasady |
-| --- | --- |
-| Długość urlopu | 14 dni kalendarzowych (włącznie z weekendami i świętami) |
-| Termin wykorzystania | Do ukończenia przez dziecko 12. miesiąca życia |
-| Podział | Jednorazowo lub w dwóch częściach, każda min. 1 tydzień |
-| Wysokość zasiłku | 100% podstawy wymiaru zasiłku |
-| Przy adopcji | Termin liczony od uprawomocnienia postanowienia o przysposobieniu, maksymalnie do 14. roku życia dziecka |
+| Zasada | Szczegóły |
+|---|---|
+| Wymiar | 2 tygodnie = 14 dni kalendarzowych (z weekendami i świętami) |
+| Termin | Do ukończenia przez dziecko 12. miesiąca życia |
+| Podział | Jednorazowo albo w 2 częściach, każda min. 1 tydzień |
+| Wniosek | Najpóźniej 7 dni przed rozpoczęciem urlopu |
+| Zasiłek | 100% podstawy wymiaru |
+| Przy przysposobieniu | 12 miesięcy od uprawomocnienia postanowienia, nie dłużej niż do 14. roku życia dziecka |
 
-**Przykład:** ojciec może wykorzystać tydzień urlopu zaraz po porodzie, a drugi tydzień np. w 10. miesiącu życia dziecka - o ile zmieści się w limicie 12 miesięcy od narodzin.
+Urlop liczy się w tygodniach, a nie w dniach roboczych. Jeśli zaczniesz go w poniedziałek, tydzień kończy się w niedzielę - weekend jest jego częścią.
+
+**Przykład:** dziecko urodziło się 15 stycznia 2026 r. Ojciec bierze pierwszy tydzień od 19 stycznia, a drugi od 7 września 2026 r. Ostatni dzień, w którym może jeszcze wykorzystać urlop, to dzień przed pierwszymi urodzinami dziecka.
+
+---
+
+## Do kiedy trzeba wykorzystać urlop ojcowski?
+
+Do ukończenia przez dziecko **12. miesiąca życia**. Termin jest sztywny: niewykorzystany urlop przepada i nie da się go przenieść ani wymienić na pieniądze.
+
+Do kwietnia 2023 r. ojcowie mieli na to 24 miesiące. Po nowelizacji Kodeksu pracy termin skrócono do 12 miesięcy - wiele starszych poradników w internecie wciąż podaje dawną zasadę.
 
 ---
 
 ## Jak złożyć wniosek o urlop ojcowski?
 
-Wniosek składa się do pracodawcy najpóźniej na 7 dni przed planowanym rozpoczęciem urlopu. Do wniosku warto dołączyć skrócony odpis aktu urodzenia dziecka - pracodawca ma obowiązek udzielić urlopu na wskazane we wniosku daty, bez możliwości odmowy.
+Wniosek składasz w postaci papierowej lub elektronicznej, **najpóźniej 7 dni** przed planowanym początkiem urlopu. Dołącz skrócony odpis aktu urodzenia dziecka (albo jego kopię). Pracodawca musi uwzględnić wniosek - nie może przesunąć ani odmówić urlopu.
 
-Zasiłek za czas urlopu ojcowskiego wypłaca ZUS (lub pracodawca, jeśli jest płatnikiem zasiłków) na podstawie tego samego wniosku.
+```text
+Jan Kowalski                                   Warszawa, 5 stycznia 2027 r.
+Dział Sprzedaży
 
----
+ABC Sp. z o.o.
 
-## Urlop ojcowski a urlop rodzicielski - to dwa różne uprawnienia
+Wniosek o udzielenie urlopu ojcowskiego
 
-Te dwa urlopy bywają mylone, a przysługują niezależnie i można je łączyć.
+Na podstawie art. 182³ Kodeksu pracy wnoszę o udzielenie urlopu ojcowskiego
+w wymiarze 1 tygodnia, w okresie od 12 do 18 stycznia 2027 r., w związku
+z urodzeniem się mojego syna Adama w dniu 2 stycznia 2027 r.
+Oświadczam, że nie korzystałem dotąd z urlopu ojcowskiego na to dziecko.
 
-| | Urlop ojcowski | Urlop rodzicielski |
-| --- | --- | --- |
-| Wymiar | 14 dni kalendarzowych | 41 tygodni dla obojga rodziców, w tym **9 tygodni wyłącznie dla ojca** |
-| Komu przysługuje | Wyłącznie ojcu, niezależnie od matki | Obojgu rodzicom do podziału |
-| Termin wykorzystania | Do 12. miesiąca życia dziecka | Do końca roku, w którym dziecko kończy 6 lat |
-| Zasiłek | 100% podstawy | 70% lub 81,5% podstawy, zależnie od terminu wniosku |
-| Czy przepada | Tak, bezpowrotnie po 12 miesiącach | 9 tygodni ojca przepada, jeśli ich nie wykorzysta |
+Załącznik: skrócony odpis aktu urodzenia dziecka.
 
-W praktyce ojciec może wykorzystać **oba**: 14 dni urlopu ojcowskiego oraz swoje 9 tygodni urlopu rodzicielskiego. Szczegóły drugiego z nich opisuje artykuł o [urlopie macierzyńskim i rodzicielskim](/blog/praca/urlop-macierzynski-rodzicielski).
+Jan Kowalski
+```
 
-Różnica w zasiłku bywa zaskoczeniem: za urlop ojcowski przysługuje 100% podstawy, a za nieprzenoszalne tygodnie urlopu rodzicielskiego - 70%.
-
----
-
-## Ochrona przed zwolnieniem
-
-W okresie urlopu ojcowskiego pracownik jest chroniony przed wypowiedzeniem i rozwiązaniem umowy o pracę, na zasadach zbliżonych do ochrony w czasie urlopu macierzyńskiego.
-
-Ochrona obejmuje również okres od złożenia wniosku o urlop do jego zakończenia. Wyjątki są wąskie - należą do nich upadłość lub likwidacja pracodawcy oraz przyczyny uzasadniające rozwiązanie umowy bez wypowiedzenia z winy pracownika.
+Ten sam wniosek jest podstawą do wypłaty zasiłku przez ZUS albo przez pracodawcę, jeśli zatrudnia on więcej niż 20 osób ubezpieczonych i sam wypłaca zasiłki.
 
 ---
 
-## Co z ojcami na umowach cywilnoprawnych i B2B
+## Ile wynosi zasiłek za urlop ojcowski?
 
-Urlop ojcowski jako uprawnienie pracownicze wynika z Kodeksu pracy i przysługuje osobom zatrudnionym na umowę o pracę.
-
-Osoby na umowie zlecenia lub prowadzące działalność gospodarczą nie mają "urlopu" w sensie pracowniczym, ale **mogą mieć prawo do zasiłku macierzyńskiego za okres odpowiadający urlopowi ojcowskiemu** - pod warunkiem podlegania dobrowolnemu ubezpieczeniu chorobowemu i opłacania składek.
-
-To istotna różnica: przy umowie o pracę składka chorobowa jest obowiązkowa, przy działalności i zleceniu - dobrowolna. Ojcowie planujący skorzystanie z uprawnienia powinni sprawdzić, czy faktycznie są objęci tym ubezpieczeniem, zanim złożą wniosek.
+Za czas urlopu ojcowskiego przysługuje zasiłek macierzyński w wysokości **100% podstawy wymiaru** - zwykle średniej pensji brutto z ostatnich 12 miesięcy pomniejszonej o składki na ubezpieczenia społeczne. Od zasiłku pobierana jest zaliczka na podatek, ale nie składki ZUS.
 
 ---
 
-## Co jeśli nie wykorzystasz urlopu ojcowskiego na czas?
+## Urlop ojcowski, okolicznościowy i rodzicielski - czym się różnią?
 
-W przeciwieństwie do urlopu wypoczynkowego, urlop ojcowski nie przechodzi na kolejny rok i nie można go wykorzystać po ukończeniu przez dziecko 12 miesięcy - termin jest nieprzekraczalny niezależnie od okoliczności (np. choroby ojca w tym okresie). Warto zaplanować wykorzystanie urlopu z wyprzedzeniem, żeby uniknąć utraty tego uprawnienia.
+| | Urlop ojcowski | Urlop okolicznościowy | Urlop rodzicielski |
+|---|---|---|---|
+| Wymiar | 14 dni kalendarzowych | 2 dni robocze | 41 tygodni dla obojga rodziców, w tym 9 tygodni tylko dla ojca |
+| Termin | Do 12. miesiąca życia dziecka | W związku z narodzinami | Do końca roku, w którym dziecko kończy 6 lat |
+| Płatność | Zasiłek 100% | Wynagrodzenie jak za urlop | Zasiłek 70% lub 81,5% (zależnie od wniosku) |
+| Kto płaci | ZUS / pracodawca-płatnik | Pracodawca | ZUS / pracodawca-płatnik |
 
----
-
-## Co zawiera wniosek i o czym łatwo zapomnieć
-
-Wniosek o urlop ojcowski jest krótki, ale musi zawierać konkretne elementy: imię i nazwisko pracownika, wskazanie okresu urlopu (konkretne daty) oraz oświadczenie o niewykorzystaniu urlopu ojcowskiego w całości lub części wcześniej.
-
-Do wniosku dołącza się skrócony odpis aktu urodzenia dziecka albo jego kopię. Termin: **najpóźniej 7 dni** przed planowanym rozpoczęciem urlopu. Pracodawca nie ma tu uznania - musi udzielić urlopu na wskazane daty.
-
-**Osobne uprawnienie, o którym się zapomina:** z okazji urodzenia się dziecka przysługują dodatkowo **2 dni zwolnienia od pracy** z zachowaniem prawa do wynagrodzenia. To nie jest część urlopu ojcowskiego i nie pomniejsza jego wymiaru - wielu ojców wykorzystuje tylko jedno z tych uprawnień, nie wiedząc o drugim.
+Te uprawnienia się sumują. Ojciec może wziąć 2 dni [urlopu okolicznościowego](/blog/praca/urlop-okolicznosciowy) zaraz po porodzie, 2 tygodnie urlopu ojcowskiego i swoje 9 tygodni urlopu rodzicielskiego, których nie może przenieść na matkę. Szczegóły w artykule o [urlopie macierzyńskim i rodzicielskim](/blog/praca/urlop-macierzynski-rodzicielski).
 
 ---
 
-## Skrócony termin po zmianie przepisów
+## Czy na urlopie ojcowskim można zostać zwolnionym?
 
-Do 2023 roku urlop ojcowski można było wykorzystać do ukończenia przez dziecko **24 miesięcy**. Nowelizacja skróciła ten okres do **12 miesięcy**.
+Co do zasady nie. Od dnia złożenia wniosku do końca urlopu pracodawca nie może przygotowywać zwolnienia, wypowiedzieć ani rozwiązać umowy (art. 177 § 1 KP). Jeśli złożysz wniosek z dużym wyprzedzeniem, ochrona zaczyna się 7 dni przed rozpoczęciem urlopu.
 
-Konsekwencja jest praktyczna: część ojców planowała wykorzystanie drugiego tygodnia w drugim roku życia dziecka i po zmianie przepisów straciła tę możliwość. Dziś obowiązuje wyłącznie termin 12-miesięczny, a jego upływ jest nieprzekraczalny - niezależnie od okoliczności, w tym choroby ojca w tym okresie.
+Wyjątki są wąskie:
 
-Przy przysposobieniu termin liczy się od uprawomocnienia postanowienia, nie dłużej niż do ukończenia przez dziecko 14 lat.
+- rozwiązanie umowy bez wypowiedzenia z winy pracownika, za zgodą związku zawodowego,
+- ogłoszenie upadłości lub likwidacja pracodawcy.
+
+Ochrona nie dotyczy [porozumienia stron](/blog/praca/porozumienie-stron) - to dobrowolna decyzja obu stron, więc nie podpisuj go pod presją.
+
+---
+
+## Urlop ojcowski na zleceniu i B2B
+
+Urlop ojcowski jako urlop wynika z Kodeksu pracy, więc przysługuje pracownikom na umowie o pracę. Ojciec na zleceniu albo z własną firmą może dostać **zasiłek macierzyński za okres odpowiadający urlopowi ojcowskiemu**, jeśli podlega dobrowolnemu ubezpieczeniu chorobowemu. Na zleceniu i w działalności składka chorobowa jest dobrowolna, więc sprawdź, czy ją opłacasz, zanim urodzi się dziecko.
 
 ---
 
 ## FAQ - urlop ojcowski
 
-**Czy urlop ojcowski przysługuje niezależnie od tego, czy matka korzysta z urlopu macierzyńskiego?**
-Tak, to odrębne, niezależne uprawnienie ojca dziecka, przysługujące równolegle do urlopu macierzyńskiego i rodzicielskiego matki.
+**Ile dni roboczych ma urlop ojcowski?**
+Urlop liczy się w tygodniach kalendarzowych, a nie w dniach roboczych. 2 tygodnie to 14 dni kalendarzowych, z czego przy pracy od poniedziałku do piątku zwykle 10 to dni robocze.
 
-**Czy urlop ojcowski przysługuje przy każdej formie zatrudnienia?**
-Przysługuje pracownikom zatrudnionym na podstawie umowy o pracę - osoby na umowach cywilnoprawnych mają inne zasady, zależne od odprowadzanych składek.
+**Czy urlop ojcowski można podzielić na dni?**
+Nie. Można go wziąć najwyżej w 2 częściach, a każda musi trwać co najmniej tydzień.
 
-**Czy można podzielić urlop ojcowski na więcej niż dwie części?**
-Nie, maksymalny podział to dwie części, każda w wymiarze co najmniej tygodnia.
+**Czy urlop ojcowski przysługuje, jeśli matka dziecka nie pracuje?**
+Tak. To niezależne uprawnienie ojca.
 
-**Jak zaplanować powrót do pracy i dalszy rozwój zawodowy po urlopie ojcowskim?**
-[Analiza profilu zawodowego w Vocare](/assistant) pomoże Ci ocenić Twoje kompetencje i zaplanować kolejne kroki zawodowe.
+**Co jeśli nie zdążę wykorzystać urlopu ojcowskiego przed pierwszymi urodzinami dziecka?**
+Urlop przepada. Termin nie przedłuża się z żadnego powodu.
 
----
-
-## Podsumowanie
-
-Urlop ojcowski to 14 dni płatnego urlopu, które trzeba wykorzystać do ukończenia przez dziecko 12. miesiąca życia - termin jest sztywny i niewykorzystanego urlopu nie da się odzyskać. Wniosek złożony z wyprzedzeniem co najmniej 7 dni gwarantuje pracodawcy czas na organizację zastępstwa, a zasiłek w wysokości 100% podstawy wypłaca ZUS.
-
-Planujesz powrót do pracy po urlopie związanym z rodzicielstwem? [Roadmapa kariery w Vocare](/roadmap) pomoże Ci zaplanować dalsze kroki.
+**Czy pracodawca może odmówić urlopu ojcowskiego?**
+Nie, jeśli wniosek złożyłeś co najmniej 7 dni przed urlopem. Kodeks pracy mówi, że pracodawca "jest obowiązany uwzględnić wniosek".
 
 ---
 
 ## Powiązane artykuły
 - [Urlop macierzyński i rodzicielski 2026 - ile dni i ile wynosi zasiłek](/blog/praca/urlop-macierzynski-rodzicielski)
-- [Powrót do pracy po urlopie macierzyńskim 2026 - jak się przygotować](/blog/kariera/powrot-do-pracy-po-macierzynskim)
+- [Urlop okolicznościowy 2026 - ile dni i za co](/blog/praca/urlop-okolicznosciowy)
+- [Urlop na żądanie 2026 - 4 dni i zasady](/blog/praca/urlop-na-zadanie)
 - [Urlop wypoczynkowy 2026 - ile dni przysługuje i jak liczyć](/blog/praca/urlop-wypoczynkowy)
+- [Powrót do pracy po urlopie macierzyńskim 2026 - jak się przygotować](/blog/kariera/powrot-do-pracy-po-macierzynskim)

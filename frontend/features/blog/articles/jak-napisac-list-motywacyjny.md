@@ -188,5 +188,5 @@ Chcesz mieć pewność, że Twój list uderza w dokładnie te kompetencje, któr
 
 ## Powiązane artykuły
 - [List motywacyjny 2026 - czy nadal potrzebny i jak go napisać](/blog/cv/list-motywacyjny)
-- [Wzór listu motywacyjnego 2026 - gotowe szablony do edycji](/blog/cv/wzor-listu-motywacyjnego)
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
+- [Wzór listu motywacyjnego 2026 - do skopiowania](/blog/cv/wzor-listu-motywacyjnego)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)

@@ -121,7 +121,7 @@ Wypisz 10 kluczowych fraz z oferty na kartce. Dla każdej sprawdź czy jest w CV
 **Metoda 2: AI**
 "Porównaj to CV z tą ofertą pracy i powiedz mi jakich słów kluczowych brakuje" - proste zapytanie do ChatGPT lub Claude daje konkretne wskazówki.
 
-Polską alternatywą jest [Kreator CV w Vocare](/resume-creator) - bezpłatna analiza ogólnej jakości CV oraz funkcja, która po wklejeniu ogłoszenia automatycznie generuje wersję CV dopasowaną do oferty.
+Polską alternatywą jest [Kreator CV w Vocare](/resume-creator) - analiza jakości CV oraz funkcja, która po wklejeniu ogłoszenia generuje wersję CV dopasowaną do oferty (obie w planie Premium albo za tokeny; sam kreator jest bezpłatny).
 
 ---
 
@@ -153,7 +153,6 @@ Jeśli chcesz zautomatyzować ten proces, [Dopasowanie CV do oferty w Vocare](/r
 ---
 
 ## Powiązane artykuły
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
-- [Jak zrobić CV 2026 - praktyczny poradnik od zera do gotowego pliku](/blog/cv/jak-zrobic-cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
 - [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
