@@ -176,6 +176,18 @@ describe('trackEvent', () => {
     expect(fbq).not.toHaveBeenCalled();
   });
 
+  it('should send a landing page button click with its position to GA4 only', () => {
+    document.cookie = `${ADS_CONSENT_KEY}=granted`;
+    grantAnalytics();
+    const { ttq, fbq, gtag } = installMocks();
+
+    trackEvent('LandingCtaClick', { position: 'hero' });
+
+    expect(gtag).toHaveBeenCalledWith('event', 'landing_cta_click', { cta_position: 'hero' });
+    expect(ttq.track).not.toHaveBeenCalled();
+    expect(fbq).not.toHaveBeenCalled();
+  });
+
   it('should send a CV export to GA4 under its own name and to Meta as a custom event', () => {
     grantAnalytics();
     const { ttq, fbq, gtag } = installMocks();
