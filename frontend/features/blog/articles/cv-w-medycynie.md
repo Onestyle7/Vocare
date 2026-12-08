@@ -82,5 +82,5 @@ Zastanawiasz się, jakie kompetencje warto rozwinąć w swojej ścieżce medyczn
 ## Powiązane artykuły
 - [Rynek pracy w medycynie i ochronie zdrowia 2026 - zapotrzebowanie i zarobki](/blog/rynek-pracy/rynek-pracy-medycyna)
 - [Referencje zawodowe 2026 - jak i kogo poprosić o rekomendację](/blog/cv/referencje-zawodowe)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Rynek pracy w farmacji 2026 - trendy i zarobki](/blog/rynek-pracy/rynek-pracy-farmacja)

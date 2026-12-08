@@ -120,7 +120,7 @@ Kompleksowy proces doradztwa zawodowego zazwyczaj obejmuje 3-6 sesji.
 
 **Alternatywa cyfrowa:**
 
-[Analiza profilu zawodowego w Vocare](/assistant) oferuje funkcje, które normalnie wymagają kilku sesji z doradcą - bezpłatnie i bez umawiania się:
+[Analiza profilu zawodowego w Vocare](/assistant) oferuje funkcje, które normalnie wymagają kilku sesji z doradcą - bez umawiania się (w planie Premium albo za tokeny):
 - Analiza kompetencji i wartości zawodowych
 - Rekomendacje ścieżek kariery z danymi rynkowymi (wynagrodzenia, deficyty kadrowe, wymagane umiejętności)
 - Roadmapa kompetencyjna do wybranej ścieżki - konkretne kroki, kursy, certyfikaty
@@ -183,7 +183,7 @@ Testy takie jak RIASEC, MBTI czy StrengthsFinder mają podstawy naukowe i są sz
 Jakość jest różna w zależności od placówki i doradcy. Ogólnie - dobry punkt startowy, szczególnie przy ograniczonym budżecie.
 
 **Czy można skorzystać z doradztwa zawodowego online?**
-Tak - coraz więcej doradców pracuje zdalnie. Platformy AI takie jak [Analiza profilu zawodowego w Vocare](/assistant) oferują pierwszą diagnozę kompetencji i ścieżek kariery dostępną natychmiast i bezpłatnie - bez konieczności umawiania sesji.
+Tak - coraz więcej doradców pracuje zdalnie. Platformy AI takie jak [Analiza profilu zawodowego w Vocare](/assistant) oferują pierwszą diagnozę kompetencji i ścieżek kariery dostępną od razu, bez umawiania sesji.
 
 ---
 
@@ -191,7 +191,7 @@ Tak - coraz więcej doradców pracuje zdalnie. Platformy AI takie jak [Analiza p
 
 Doradztwo zawodowe ma największy sens gdy stoisz na rozdrożu: nie wiesz w którą stronę iść, myślisz o zmianie branży lub czujesz się wypalony zawodowo. Publiczne doradztwo w PUP jest bezpłatne i dostępne dla każdego. Prywatny doradca lub coach to większa elastyczność i specjalizacja.
 
-Jeśli chcesz zacząć od własnej diagnozy - przed sesją z doradcą lub zamiast niej - [Analiza profilu zawodowego w Vocare](/assistant) przeprowadza pełną analizę kariery: bada Twoje kompetencje i wartości, rekomenduje dopasowane ścieżki zawodowe z danymi rynkowymi i generuje konkretną roadmapę co robić dalej. Bezpłatnie, bez umawiania się, dostępne od razu.
+Jeśli chcesz zacząć od własnej diagnozy - przed sesją z doradcą lub zamiast niej - [Analiza profilu zawodowego w Vocare](/assistant) przeprowadza pełną analizę kariery: bada Twoje kompetencje i wartości, rekomenduje dopasowane ścieżki zawodowe z danymi rynkowymi i generuje konkretną roadmapę co robić dalej. Bez umawiania się, dostępne od razu (w planie Premium albo za tokeny).
 
 Jak wygląda taki plan, zobaczysz na stronie [roadmapy kariery w Vocare](/roadmap).
 

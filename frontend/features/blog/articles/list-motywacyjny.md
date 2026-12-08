@@ -153,6 +153,6 @@ Nim zaczniesz pisać - upewnij się, że Twoje CV jest dopasowane do tej oferty.
 
 ## Powiązane artykuły
 - [Jak napisać list motywacyjny 2026 - wzór i przykłady](/blog/cv/jak-napisac-list-motywacyjny)
-- [Wzór listu motywacyjnego 2026 - gotowe szablony do edycji](/blog/cv/wzor-listu-motywacyjnego)
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
+- [Wzór listu motywacyjnego 2026 - do skopiowania](/blog/cv/wzor-listu-motywacyjnego)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [List motywacyjny po angielsku 2026 - jak napisać cover letter](/blog/cv/list-motywacyjny-po-angielsku)

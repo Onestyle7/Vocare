@@ -87,7 +87,7 @@ Zdecydowanie tak - różnica w wynagrodzeniu między operatorem prostej linii a 
 
 Automatyzacja nie likwiduje pracy w produkcji - przesuwa jej wartość w stronę technicznego nadzoru, programowania i utrzymania ruchu. Automatycy, mechatronicy i inżynierowie jakości należą dziś do najbardziej poszukiwanych i najlepiej wynagradzanych specjalistów w przemyśle.
 
-Zastanawiasz się, jak rozwinąć karierę w produkcji w kierunku bardziej technicznym? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi bezpłatną analizę kompetencji i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, jak rozwinąć karierę w produkcji w kierunku bardziej technicznym? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi analizę kompetencji i wskaże konkretne kierunki rozwoju.
 
 Ile można zarobić po takim kroku i czego Ci do niego brakuje, pokaże [analiza rynku pracy w Vocare](/market-analysis) dla ścieżek dopasowanych do Twojego profilu.
 

@@ -98,5 +98,6 @@ Planujesz powrót do pracy i zastanawiasz się nad dalszymi krokami? [Rekomendac
 ## Powiązane artykuły
 - [Powrót do pracy po urlopie macierzyńskim 2026 - jak się przygotować](/blog/kariera/powrot-do-pracy-po-macierzynskim)
 - [Urlop wypoczynkowy 2026 - ile dni przysługuje i jak liczyć](/blog/praca/urlop-wypoczynkowy)
-- [Zwolnienie lekarskie L4 2026 - ile trwa i jakie masz prawa](/blog/praca/zwolnienie-lekarskie-l4)
-- [Urlop ojcowski 2026 - ile dni przysługuje i jak go wykorzystać](/blog/praca/urlop-ojcowski)
+- [Zwolnienie lekarskie L4 2026 - ile trwa, ile płacą](/blog/praca/zwolnienie-lekarskie-l4)
+- [Urlop ojcowski 2026 - ile dni i do kiedy](/blog/praca/urlop-ojcowski)
+- [Urlop okolicznościowy 2026 - ile dni i za co](/blog/praca/urlop-okolicznosciowy)

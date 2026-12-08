@@ -152,7 +152,7 @@ Test zawodowy jest szczególnie przydatny dla:
 Rzetelny test zawodowy zajmuje 15-30 minut. Krótszy (5 minut) to zazwyczaj zbyt powierzchowna diagnostyka. Dłuższy nie zawsze daje lepsze wyniki.
 
 **Czy test kariery online jest bezpłatny?**
-Wiele testów bazowych jest bezpłatnych (Holland Code na [kariera.gov.pl](https://kariera.gov.pl), [16personalities.com](https://www.16personalities.com)). [Roadmapa kariery w Vocare](/roadmap) oferuje bezpłatną diagnostykę kariery online - bez rejestracji karty kredytowej.
+Wiele testów bazowych jest bezpłatnych (Holland Code na [kariera.gov.pl](https://kariera.gov.pl), [16personalities.com](https://www.16personalities.com)). [Roadmapa kariery w Vocare](/roadmap) pomaga zaplanować kolejne kroki kariery online.
 
 **Jak często powtarzać test kariery?**
 Warto go powtórzyć po znaczących zmianach życiowych: zakończeniu studiów, po kilku latach pracy, po zmianie priorytetów lub po wypaleniu zawodowym.

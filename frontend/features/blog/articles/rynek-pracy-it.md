@@ -98,7 +98,7 @@ Zazwyczaj tak pod względem stawki brutto, ale trzeba doliczyć koszty ZUS, brak
 
 Rynek pracy w IT w 2026 roku nagradza specjalizację i konkret, nie ogólną znajomość technologii. Cloud, AI/ML i cybersecurity to obszary z najsilniejszą pozycją negocjacyjną, a portfolio realnych projektów liczy się dziś bardziej niż kiedykolwiek.
 
-Chcesz sprawdzić, jak Twój profil kompetencyjny wypada na tle aktualnego rynku IT? [Rekomendacje ścieżki kariery od Vocare](/roadmap) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju dopasowane do Twoich umiejętności.
+Chcesz sprawdzić, jak Twój profil kompetencyjny wypada na tle aktualnego rynku IT? [Rekomendacje ścieżki kariery od Vocare](/roadmap) przeprowadzi analizę i wskaże konkretne kierunki rozwoju dopasowane do Twoich umiejętności.
 
 ---
 

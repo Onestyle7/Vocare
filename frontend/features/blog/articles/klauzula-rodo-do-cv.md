@@ -1,8 +1,9 @@
 ---
-title: 'Klauzula RODO do CV 2026 - aktualna treść i wzory'
-description: 'Aktualna klauzula RODO do CV w 2026 roku: gotowe wzory po polsku i angielsku, zgoda na przyszłe rekrutacje oraz wyjaśnienie, kiedy klauzula jest potrzebna.'
+title: 'Klauzula RODO do CV 2026 - treść do skopiowania'
+description: '„Wyrażam zgodę na przetwarzanie moich danych osobowych…” - aktualna klauzula do CV do skopiowania, wersja na przyszłe rekrutacje i po angielsku.'
 estimatedReadTime: 5
 date: '2026-11-10'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cv-job-application.webp'
@@ -122,7 +123,7 @@ Gotową klauzulę i resztę dokumentu przygotujesz w [kreatorze CV Vocare](/resu
 ---
 
 ## Powiązane artykuły
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
 - [Zdjęcie do CV 2026 - czy warto i jak je dobrze zrobić](/blog/cv/zdjecie-do-cv)
 - [CV po angielsku 2026 - jak napisać je krok po kroku](/blog/cv/cv-po-angielsku)

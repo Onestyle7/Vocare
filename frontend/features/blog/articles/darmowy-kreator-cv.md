@@ -29,7 +29,7 @@ Rynek rekrutacyjny zmienił się. Wysłanie jednego CV do wszystkich pracodawcó
 - Analizować jakość CV przed wysłaniem
 - Sprawdzać dopasowanie CV do konkretnej oferty pracy (słowa kluczowe, wymagania ATS)
 
-Większość darmowych kreatorów zatrzymuje się na formatowaniu. To za mało, gdy 75% CV jest odrzucanych przez algorytmy ATS zanim dotrą do rekrutera.
+Większość darmowych kreatorów zatrzymuje się na formatowaniu. To za mało, gdy aplikacja najpierw trafia do systemu ATS, a dopiero potem do rekrutera.
 
 ---
 
@@ -154,5 +154,5 @@ Darmowy kreator CV w 2026 roku wystarczy dla zdecydowanej większości kandydat�
 
 ## Powiązane artykuły
 - [Kreator CV online 2026 - najlepsze narzędzia do tworzenia CV](/blog/cv/kreator-cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
-- [Jak zrobić CV 2026 - praktyczny poradnik od zera do gotowego pliku](/blog/cv/jak-zrobic-cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)

@@ -90,12 +90,30 @@ const nextConfig: NextConfig = {
       // Keep these permanent (301) so backlinks/search rankings transfer to the surviving post.
       {
         source: '/blog/CV/wzor-cv',
-        destination: '/blog/cv/cv-wzor',
+        destination: '/blog/cv/przykladowe-cv',
         permanent: true,
       },
       {
         source: '/blog/CV/jak-napisac-cv',
-        destination: '/blog/cv/jak-zrobic-cv',
+        destination: '/blog/cv/cv',
+        permanent: true,
+      },
+      // Merged during the 2026-12-08 CV cleanup: the same queries ("cv 2026", "wzór cv 2026")
+      // were split across these pages. Matching is case-insensitive, so the old /blog/CV/ paths
+      // are covered too.
+      {
+        source: '/blog/cv/jak-zrobic-cv',
+        destination: '/blog/cv/cv',
+        permanent: true,
+      },
+      {
+        source: '/blog/cv/profesjonalne-cv',
+        destination: '/blog/cv/cv',
+        permanent: true,
+      },
+      {
+        source: '/blog/cv/cv-wzor',
+        destination: '/blog/cv/przykladowe-cv',
         permanent: true,
       },
       {

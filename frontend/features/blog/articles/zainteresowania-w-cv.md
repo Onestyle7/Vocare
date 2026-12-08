@@ -165,7 +165,7 @@ Zależy od branży. W IT, gamingowe firmy, startupy - owszem. W konserwatywnych 
 Każdy ma zainteresowania - nie każdy myśli o nich w tych kategoriach. Zastanów się: co robisz w wolnym czasie? Co oglądasz na YouTube? O czym możesz rozmawiać godzinami? To są Twoje zainteresowania.
 
 **Jak sprawdzić, czy moje CV jako całość (nie tylko zainteresowania) jest gotowe do wysłania?**
-[Dopasowanie CV do oferty w Vocare](/resume-creator) bezpłatnie analizuje ogólną jakość CV - ocenia kompletność sekcji, konkretność osiągnięć i czytelność dla ATS. Osobna funkcja automatycznie dopasowuje CV do konkretnej oferty po wklejeniu ogłoszenia.
+[Kreator CV w Vocare](/resume-creator) ocenia jakość CV - kompletność sekcji, konkretność osiągnięć i czytelność dla ATS - a osobna funkcja dopasowuje CV do oferty po wklejeniu ogłoszenia. Obie funkcje AI działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
 
 ---
 
@@ -179,5 +179,5 @@ Jeśli masz wątpliwości co do całej struktury swojego CV, [Kreator CV w Vocar
 
 ## Powiązane artykuły
 - [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
