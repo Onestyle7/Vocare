@@ -130,5 +130,5 @@ Zastanawiasz się, jaka specjalizacja prawnicza pasuje do Twoich kompetencji? [A
 
 ## Powiązane artykuły
 - [Rynek pracy w branży prawniczej 2026 - specjalizacje i zarobki](/blog/rynek-pracy/rynek-pracy-prawo)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [MBA czy certyfikaty branżowe 2026 - co się bardziej opłaca?](/blog/kariera/mba-czy-certyfikaty)

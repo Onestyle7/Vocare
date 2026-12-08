@@ -1,9 +1,9 @@
 ---
-title: 'Wzór listu motywacyjnego 2026 - gotowe szablony do edycji'
-description: 'Szukasz wzoru listu motywacyjnego? Sprawdź gotowe szablony listu motywacyjnego 2026 dla różnych stanowisk z instrukcją jak je wypełnić skutecznie.'
+title: 'Wzór listu motywacyjnego 2026 - do skopiowania'
+description: 'Gotowy wzór listu motywacyjnego do skopiowania i 3 szablony: z doświadczeniem, bez doświadczenia i przy zmianie branży. Plus krótka wersja do maila.'
 estimatedReadTime: 9
 date: '2026-05-12'
-updatedAt: '2026-09-02'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cover-letter-template.webp'
@@ -18,12 +18,75 @@ tags:
 slug: 'wzor-listu-motywacyjnego'
 ---
 
-Znalazłeś idealny wzór listu motywacyjnego w internecie. Wypełniasz go. Wysyłasz. Cisza. Dlaczego? Bo rekruter dostał ten sam wzór od 30 innych kandydatów tego samego dnia. **Dobry wzór listu motywacyjnego** to szkielet, nie gotowy produkt - różnica między szablonem a skutecznym listem leży w personalizacji: konkretnym osiągnięciu, konkretnym powodzie zainteresowania firmą i autentycznym głosie. Oto szablony, które faktycznie działają - plus instrukcja jak je personalizować.
+Poniżej znajdziesz **gotowy wzór listu motywacyjnego do skopiowania**, krótką wersję do wysłania w treści maila i 3 szablony dla różnych sytuacji: z doświadczeniem, bez doświadczenia i przy zmianie branży. Każdy wzór ma tę samą strukturę: mocne otwarcie, jedno osiągnięcie z liczbą, konkretny powód zainteresowania firmą i zakończenie z prośbą o rozmowę.
 
 > **Najważniejsze wnioski**
-> - Wzór to szkielet, nie gotowy produkt - personalizacja akapitu 1 i 2 jest obowiązkowa
-> - Metoda STAR (Sytuacja → Działanie → Efekt z liczbą) w akapicie 2 robi największą różnicę
-> - Zawsze PDF, jeden konkretny powód zainteresowania firmą, maksymalnie jedna strona
+> - Skopiuj wzór, ale podmień otwarcie, osiągnięcie i powód zainteresowania firmą - rekruter dostaje te same szablony od wielu kandydatów
+> - Akapit z osiągnięciem pisz metodą STAR: sytuacja → działanie → efekt z liczbą
+> - Maksymalnie jedna strona, plik PDF, adresat z imienia i nazwiska, jeśli go znasz
+
+---
+
+## Gotowy wzór listu motywacyjnego do skopiowania
+
+```text
+Anna Kowalska
+anna.kowalska@gmail.com | +48 600 123 456 | linkedin.com/in/annakowalska
+
+Warszawa, 14 stycznia 2027 r.
+
+Pani Joanna Nowak
+Dział HR, ABC Sp. z o.o.
+
+Dotyczy: aplikacji na stanowisko Specjalistki ds. obsługi klienta (nr ref. OK/01/2027)
+
+Szanowna Pani,
+
+przez ostatnie 3 lata obsługiwałam klientów sklepu internetowego z branży
+wyposażenia wnętrz i skróciłam średni czas odpowiedzi na zgłoszenia z 26 do 9 godzin.
+Chętnie wykorzystam to doświadczenie w zespole ABC.
+
+W obecnej firmie odpowiadam za około 60 zgłoszeń dziennie przez czat, telefon
+i e-mail. Gdy liczba reklamacji wzrosła po zmianie dostawcy, przygotowałam
+bazę gotowych odpowiedzi i proces przekazywania spraw do magazynu. Dzięki temu
+w pół roku ocena obsługi wzrosła z 4,1 do 4,7 na 5, a liczba ponownych zgłoszeń
+w tej samej sprawie spadła o jedną trzecią.
+
+ABC wyróżnia się tym, że klient może zwrócić towar bez podawania przyczyny
+przez 100 dni. Taka polityka wymaga sprawnej i życzliwej obsługi, a właśnie
+w tym czuję się najmocniej.
+
+Będzie mi miło porozmawiać o tym, jak mogę wesprzeć Państwa zespół.
+Jestem dostępna na rozmowę od poniedziałku do piątku po godzinie 16.
+
+Z poważaniem
+Anna Kowalska
+```
+
+**Co podmienić:** dane kontaktowe, adresata, nazwę stanowiska, pierwsze zdanie (Twoje osiągnięcie), akapit z przykładem i powód zainteresowania firmą. Zostaw strukturę i długość.
+
+---
+
+## Krótki list motywacyjny w treści maila
+
+Jeśli aplikujesz mailem, a oferta nie wymaga osobnego pliku, wystarczy kilka zdań:
+
+```text
+Temat: Aplikacja - Specjalistka ds. obsługi klienta - Anna Kowalska
+
+Dzień dobry,
+
+w załączniku przesyłam CV w odpowiedzi na ogłoszenie na stanowisko
+Specjalistki ds. obsługi klienta. Od 3 lat obsługuję klientów e-commerce
+i skróciłam czas odpowiedzi na zgłoszenia z 26 do 9 godzin. Chętnie opowiem,
+jak mogę przenieść te doświadczenia do ABC.
+
+Pozdrawiam
+Anna Kowalska
++48 600 123 456
+```
+
+Jak dopasować treść listu do konkretnej oferty i czego unikać, opisujemy w poradniku [jak napisać list motywacyjny](/blog/cv/jak-napisac-list-motywacyjny).
 
 ---
 
@@ -38,8 +101,6 @@ Zanim wypełnisz jakikolwiek wzór, odpowiedz sobie:
 3. **Co konkretnie mogę dla nich zrobić?** (Co wniesiesz w ciągu 3-6 miesięcy?)
 
 Bez odpowiedzi na te pytania - żaden wzór nie pomoże.
-
-Nie wiesz, które osiągnięcie pasuje do danej roli? [Kreator CV w Vocare](/resume-creator) porównuje Twój profil z wymaganiami oferty i wskazuje, co rekruter uzna za najbardziej wartościowe - zanim zaczniesz wypełniać wzór.
 
 ---
 
@@ -233,7 +294,7 @@ Nie musi, ale warto żeby były spójne. Jeśli CV ma subtelny akcent kolorystyc
 Absolutnie nie w 2026. Elektroniczny podpis lub samo imię i nazwisko w stopce w zupełności wystarczają.
 
 **Jak przygotować się do pisania listu pod konkretną ofertę?**
-Zanim napiszesz list, skorzystaj z [Dopasowanie CV do oferty w Vocare](/resume-creator) - platforma analizuje ofertę i automatycznie dopasowuje do niej Twoje CV. Wiedząc jakie kompetencje CV eksponuje pod tę ofertę, wiesz też co warto podkreślić w liście.
+Wypisz z ogłoszenia 3-5 najważniejszych wymagań i wybierz jedno osiągnięcie, które odpowiada na najważniejsze z nich. To ono trafia do akapitu 2. Jeśli chcesz, [dopasowanie CV do oferty w Vocare](/resume-creator) przygotuje też wersję CV pod to ogłoszenie (funkcja AI w planie Premium albo za tokeny).
 
 ---
 
@@ -241,11 +302,11 @@ Zanim napiszesz list, skorzystaj z [Dopasowanie CV do oferty w Vocare](/resume-c
 
 Wzór listu motywacyjnego to mapa, nie gotowy produkt. Najlepsza strategia: weź szkielet, usuń wszystko co ogólne, wstaw własne: osiągnięcie w liczbach, konkretny powód zainteresowania firmą i pewne zakończenie. 30 minut pracy, które może zadecydować o zaproszeniu na rozmowę.
 
-Zanim zaczniesz pisać list - upewnij się, że Twoje CV jest dopasowane do tej oferty. [Dopasowanie CV do oferty w Vocare](/resume-creator) robi to automatycznie: wklejasz ogłoszenie, system generuje CV pod wymagania tej roli. Wtedy wiesz dokładnie, co w liście podkreślić.
+Zanim wyślesz list, upewnij się, że CV mówi to samo: te same osiągnięcia, nazwa stanowiska i słowa kluczowe z ogłoszenia. Jak to zrobić, opisujemy w [poradniku, jak napisać CV](/blog/cv/cv).
 
 ---
 
 ## Powiązane artykuły
 - [Jak napisać list motywacyjny 2026 - wzór i przykłady](/blog/cv/jak-napisac-list-motywacyjny)
 - [List motywacyjny 2026 - czy nadal potrzebny i jak go napisać](/blog/cv/list-motywacyjny)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)

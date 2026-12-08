@@ -149,4 +149,4 @@ Zanim pomyślisz o wideo-CV, upewnij się, że Twoje klasyczne CV działa. [Dopa
 - [Zdjęcie do CV 2026 - czy warto i jak je dobrze zrobić](/blog/cv/zdjecie-do-cv)
 - [Portfolio zawodowe 2026 - jak je zbudować krok po kroku](/blog/cv/portfolio-zawodowe)
 - [LinkedIn 2026 - jak zbudować profil, który przyciąga](/blog/cv/linkedin-profil)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)

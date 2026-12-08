@@ -101,5 +101,5 @@ Zastanawiasz się, jak Twoje kompetencje wypadają po przerwie zawodowej? [Rekom
 - [Ścieżka kariery - jak zaplanować rozwój zawodowy w 2026](/blog/kariera/sciezka-kariery)
 - [Praca hybrydowa 2026 - jak negocjować model pracy](/blog/praca/praca-hybrydowa)
 - [Jak zmienić branżę - praktyczny przewodnik krok po kroku](/blog/kariera/jak-zmienic-branze)
-- [Urlop bezpłatny 2026 - zasady, wniosek i skutki dla ubezpieczenia](/blog/praca/urlop-bezplatny)
+- [Urlop bezpłatny 2026 - zasady, wniosek i ZUS](/blog/praca/urlop-bezplatny)
 - [Elastyczny czas pracy 2026 - jak negocjować ruchomy grafik](/blog/praca/czas-pracy-elastyczny)

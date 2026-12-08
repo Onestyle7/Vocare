@@ -149,6 +149,6 @@ Pamiętaj: kreator jest tylko narzędziem. Najważniejsza jest treść CV - konk
 
 ## Powiązane artykuły
 - [Darmowy kreator CV 2026 - stwórz CV online bez ukrytych opłat](/blog/cv/darmowy-kreator-cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
-- [Jak zrobić CV 2026 - praktyczny poradnik od zera do gotowego pliku](/blog/cv/jak-zrobic-cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Portfolio zawodowe 2026 - jak je zbudować i czym wyróżnić aplikację](/blog/cv/portfolio-zawodowe)

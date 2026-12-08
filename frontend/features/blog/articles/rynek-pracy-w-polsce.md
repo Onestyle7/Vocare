@@ -140,7 +140,7 @@ Nie - branża z wysokimi medianami, ale też wysoką konkurencją i długą ści
 
 Rynek pracy w Polsce w 2026 roku to dwadzieścia jeden branż poruszających się w różnym tempie - żadna uniwersalna rada "idź w tę branżę" nie sprawdzi się dla każdego. Wysokie zarobki (medycyna, IT, prawo) i wysoki deficyt kadrowy (budownictwo, energetyka, gastronomia, opieka medyczna) to dwa różne kryteria wyboru, które warto rozważać osobno, w kontekście Twoich własnych kompetencji i tolerancji na długość ścieżki wejścia.
 
-Chcesz zobaczyć, jak Twój profil wypada na tle wszystkich 21 branż naraz? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki.
+Chcesz zobaczyć, jak Twój profil wypada na tle wszystkich 21 branż naraz? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi analizę i wskaże konkretne kierunki.
 
 ---
 

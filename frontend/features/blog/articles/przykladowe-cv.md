@@ -1,29 +1,33 @@
 ---
-title: 'Przykładowe CV 2026 - wzory dla różnych stanowisk i branż'
-description: 'Szukasz przykładowego CV? Sprawdź gotowe wzory CV dla programisty, marketera, handlowca, studenta i innych stanowisk. Z komentarzami co działa.'
-estimatedReadTime: 10
+title: 'Wzór CV 2026 - przykładowe CV dla różnych branż'
+description: 'Wzory CV 2026 do skopiowania: programista, handlowiec i student. Co zmienić w CV dla IT, marketingu, finansów, HR i produkcji, co wpisać w każdej sekcji.'
+estimatedReadTime: 13
 date: '2026-04-29'
-updatedAt: '2026-09-02'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cv-templates-industry.webp'
-tags: ['przykładowe cv', 'wzór cv', 'cv przykład', 'cv dla programisty', 'cv dla studenta']
+tags: ['wzór cv', 'przykładowe cv', 'cv wzór 2026', 'szablon cv', 'cv dla programisty', 'cv dla studenta']
 slug: 'przykladowe-cv'
 ---
 
-Teoria pisania CV jest prosta. Praktyka - już nie. Najszybciej uczysz się patrząc na konkretne przykłady: co działa, dlaczego to działa i jak przenieść to na swoje doświadczenie. **Przykładowe CV** to gotowy wzorzec pokazujący, jak konkretne osiągnięcia zawodowe wygląda opisane profesjonalnie i z miarami - nie dokument do dosłownego skopiowania, tylko mapa struktury i języka. Poniżej znajdziesz wzory dla trzech najczęściej szukanych profili: programisty, handlowca i studenta bez doświadczenia.
+Teoria pisania CV jest prosta, praktyka już nie. Najszybciej uczysz się na konkretnych przykładach: co działa, dlaczego działa i jak przenieść to na swoje doświadczenie. Poniżej znajdziesz trzy pełne **wzory CV** do skopiowania (programista, handlowiec, student bez doświadczenia), wskazówki dla siedmiu branż i tabelę z tym, co wpisać w każdej sekcji. Jeśli piszesz CV pierwszy raz, zacznij od [poradnika, jak napisać CV krok po kroku](/blog/cv/cv).
 
-**Który przykład jest dla Ciebie?** Programista i inne role techniczne - patrz na wzór z sekcją "Tech Stack" i projektami z linkami do repozytoriów. Sprzedaż, obsługa klienta i role z celami liczbowymi - patrz na wzór z wynikami w procentach i wartościach PLN. Student, absolwent lub zmiana branży bez doświadczenia komercyjnego - patrz na wzór, w którym staż i projekty studenckie zastępują etat.
+> **Najważniejsze wnioski**
+> - Wzór CV to szkielet, nie gotowy tekst - skopiuj strukturę, ale treść i liczby muszą być Twoje
+> - Każdy punkt doświadczenia w dobrym CV ma parę "działanie + mierzalny efekt"
+> - Wybieraj proste szablony z tekstem, bez grafik i skomplikowanych tabel - lepiej odczytują je systemy ATS
+> - Dopasuj wzór do branży i etapu kariery, a potem do każdej oferty osobno
+
+**Który przykład jest dla Ciebie?** Programista i inne role techniczne - wzór z sekcją "Tech Stack" i projektami z linkami. Sprzedaż, obsługa klienta i role z celami liczbowymi - wzór z wynikami w procentach i złotówkach. Student, absolwent lub zmiana branży - wzór, w którym staż i projekty zastępują etat.
 
 ---
 
 ## Jak czytać przykładowe CV?
 
-Zanim przejdziesz do przykładów, kilka zasad interpretacji:
-
-- **Pogrubione fragmenty** = kluczowe elementy, które rekruterzy skanują wzrokiem
-- **Liczby** = to jest wyróżnik dobrego CV - każde możliwe osiągnięcie powinno mieć miarę
-- **Czasowniki akcji** = każdy punkt zaczyna się od słowa "Zbudowałem", "Wdrożyłem", "Zwiększyłem" - nie od "Odpowiadałem za"
+- **Pogrubione fragmenty** to elementy, które rekruter skanuje wzrokiem w pierwszej kolejności
+- **Liczby** to wyróżnik dobrego CV - każde możliwe osiągnięcie powinno mieć miarę
+- **Czasowniki akcji** - każdy punkt zaczyna się od "Zbudowałem", "Wdrożyłem", "Zwiększyłem", a nie od "Odpowiadałem za"
 
 ---
 
@@ -166,8 +170,6 @@ Angielski C1, Niemiecki B1
 - Aktywności studenckie pokazują zaangażowanie i inicjatywę
 - Nie ma pustych frazesów o "ambicji i komunikatywności"
 
-Masz wzorzec do naśladowania - teraz zadbaj, żeby Twoje własne CV było równie trafnie dobrane pod konkretną ofertę. [Dopasowanie CV do oferty w Vocare](/resume-creator) automatycznie dopasowuje CV do oferty - wklejasz ogłoszenie, system generuje wersję CV pod te wymagania.
-
 ---
 
 ## Porównanie trzech przykładów - co je łączy
@@ -181,6 +183,89 @@ Choć branże są różne, wszystkie trzy przykładowe CV powyżej stosują ten 
 | Student (Piotr) | Czas raportu: 4h → 45 min (11x szybciej) | Nawet bez etatu potrafi zoptymalizować proces |
 
 Jeśli Twoje CV nie ma takiej pary "działanie + liczba" przy żadnym punkcie - to pierwsza rzecz do poprawienia, niezależnie od branży.
+
+---
+
+## Wzór CV dla innych branż - co zmienić
+
+Struktura zostaje ta sama, zmieniają się akcenty.
+
+### IT i technologie
+
+- Sekcja "Tech Stack" podzielona na kategorie: języki, frameworki, narzędzia
+- Projekty z opisem problemu, rozwiązania i efektu, z linkami do repozytorium lub wdrożenia
+- Certyfikaty branżowe (np. chmurowe); zdjęcie zwykle niepotrzebne
+
+### Marketing i branże kreatywne
+
+- Mierzalne wyniki kampanii: zasięgi, konwersja, ROAS, koszt pozyskania
+- Link do portfolio lub case studies
+- Narzędzia: Google Ads, Meta Ads, GA4, HubSpot, Figma
+- Graficy mogą mieć bardziej autorski projekt, ale przy aplikacji przez formularz lub portal warto mieć też prostą wersję tekstową
+
+### Sprzedaż i obsługa klienta
+
+- Realizacja planu w procentach, wartość portfela, liczba pozyskanych klientów, NPS
+- Każde osiągnięcie z liczbą - w sprzedaży to standard, nie wyróżnik
+
+### Finanse i księgowość
+
+- Certyfikaty (ACCA, CFA, CIMA, biegły rewident) wysoko w dokumencie
+- Systemy: SAP FI, Oracle, Symfonia, Comarch, Excel na poziomie zaawansowanym
+- Skala odpowiedzialności: budżety, zamknięcia miesiąca, liczba spółek
+- Układ konserwatywny, czarno-biały
+
+### HR i rekrutacja
+
+- Liczba przeprowadzonych procesów lub zatrudnionych osób, czas obsadzenia stanowiska
+- Systemy ATS i HRIS, z których korzystałeś
+- Projekty employer brandingowe i onboardingowe, znajomość prawa pracy
+
+### Inżynieria i produkcja
+
+- Uprawnienia zawodowe i certyfikaty
+- Maszyny, procesy i normy (ISO, Lean, Six Sigma)
+- Projekty wdrożeniowe z efektem: redukcja kosztów, wzrost wydajności, mniej braków
+
+### Bez doświadczenia
+
+- Na górze wykształcenie, kursy, projekty, staże i wolontariat
+- Profil zawodowy pokazuje potencjał i kierunek, w którym chcesz iść
+- Więcej w artykule [CV bez doświadczenia](/blog/cv/cv-bez-doswiadczenia)
+
+---
+
+## Co wpisać w każdej sekcji wzoru CV
+
+| Sekcja | Co wpisać | Czego unikać |
+| --- | --- | --- |
+| Dane kontaktowe | Imię i nazwisko, telefon, e-mail, miasto, LinkedIn | Data urodzenia, PESEL, pełny adres |
+| Profil zawodowy | 3-5 zdań: kim jesteś, kluczowe osiągnięcie, jakiej roli szukasz | "Jestem osobą ambitną i komunikatywną" |
+| Doświadczenie | Osiągnięcia z liczbami, od najnowszej roli | Lista obowiązków bez efektów |
+| Wykształcenie | Uczelnia, kierunek, tytuł, rok | Oceny ze wszystkich przedmiotów |
+| Umiejętności | Konkretne narzędzia z poziomem, języki wg CEFR | "Microsoft Office", "Internet" |
+| Dodatkowe | Kursy, certyfikaty, projekty, wolontariat | Hobby bez związku z czymkolwiek |
+
+---
+
+## Gdzie pobrać darmowy szablon CV?
+
+- **Google Docs** - docs.google.com → Szablony → sekcja CV. Kilka czystych, edytowalnych układów, eksport do PDF.
+- **Microsoft Word / LibreOffice** - wbudowane szablony CV, działają offline.
+- **Canva** - dla branż kreatywnych. Eksportuj jako PDF z tekstem, nie jako obraz.
+- **Overleaf (LaTeX)** - popularny w IT i nauce, trudniejszy w edycji.
+- **[Kreator CV w Vocare](/resume-creator)** - gotowe szablony, kilka wersji CV w jednym miejscu i eksport do PDF. Sam kreator jest bezpłatny, a funkcje AI działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
+
+Uważaj na szablony z dużą ilością grafik, ikon i zdjęć stockowych. Wyglądają efektownie, ale bywają nieczytelne dla ATS i trudne w edycji w darmowych narzędziach.
+
+---
+
+## Jak dostosować wzór CV do konkretnej oferty
+
+1. **Przeczytaj ogłoszenie dwa razy** - raz, żeby zrozumieć rolę, drugi raz, żeby wypisać kluczowe wymagania i frazy.
+2. **Przepisz profil zawodowy** - 1-2 zdania mają odnosić się wprost do stanowiska (np. doświadczenie w e-commerce, jeśli firma go szuka).
+3. **Zmień kolejność umiejętności** - najważniejsze dla tej roli na początek.
+4. **Sprawdź słowa kluczowe** - czy frazy z ogłoszenia ("Scrum", "zarządzanie budżetem", "SAP") pojawiają się w CV tam, gdzie naprawdę pasują.
 
 ---
 
@@ -202,36 +287,41 @@ CV z akapitami ciągłego tekstu zamiast bullet pointów jest nieczytelne. Rekru
 
 ---
 
-## FAQ - przykładowe CV
+## FAQ - wzory i przykładowe CV
 
 **Czy mogę skopiować przykładowe CV z internetu?**
-Nie - ale możesz je zaadaptować. Skopiuj strukturę i format, ale treść musi być Twoja i Twoja własna, z Twoimi liczbami i doświadczeniami. Rekruterzy widzą CV z copy-paste od razu.
+Strukturę i układ - tak. Treść musi być Twoja, z Twoimi liczbami i doświadczeniem. Rekruterzy szybko rozpoznają CV z przeklejonymi opisami.
 
-**Jak napisać CV jeśli nie mam żadnego doświadczenia?**
-Skup się na: projektach studenckich, wolontariacie, stażach, kursach i umiejętnościach. Opisz każdy projekt jak pracę - co robiłeś, co osiągnąłeś.
+**Czy warto płacić za szablon CV?**
+Zwykle nie. Darmowe szablony w Google Docs, Wordzie czy LibreOffice wystarczą. Płatny design ma sens głównie w branżach kreatywnych.
 
-**Czy przykładowe CV w internecie są aktualne?**
-Większość nie - szablony sprzed 5 lat zawierają przestarzałe sekcje (cel zawodowy zamiast profilu, data urodzenia, lista hobby). Korzystaj z przykładów z 2025-2026.
+**PDF czy Word?**
+PDF, bo zachowuje wygląd na każdym urządzeniu. Plik .docx wysyłaj tylko wtedy, gdy oferta wyraźnie o niego prosi.
+
+**Czy wzór CV powinien mieć zdjęcie?**
+W Polsce zdjęcie nie jest wymagane. Częściej oczekuje się go w sprzedaży, obsłudze klienta i hotelarstwie, rzadziej w IT i finansach. Więcej w artykule o [zdjęciu do CV](/blog/cv/zdjecie-do-cv).
+
+**Jak napisać CV bez doświadczenia?**
+Postaw na projekty, staże, kursy, wolontariat i umiejętności. Każdy projekt opisz jak pracę: co robiłeś i co z tego wyszło.
 
 **Ile słów powinno mieć CV?**
-Dla 1 strony: ok. 400-600 słów. Dla 2 stron: ok. 700-900 słów. CV to nie esej - liczy się gęstość informacji, nie objętość.
+Jednostronicowe zwykle 400-600 słów, dwustronicowe 700-900. Liczy się gęstość informacji, nie objętość.
 
-**Jak sprawdzić, czy moje CV (napisane na wzór przykładów) jest dobrze dopasowane do oferty, na którą aplikuję?**
-[Dopasowanie CV do oferty w Vocare](/resume-creator) automatycznie dopasowuje CV do konkretnej oferty - wklejasz treść ogłoszenia, a system generuje wersję CV gotową do wysłania na to stanowisko.
+**Czy przykładowe CV w internecie są aktualne?**
+Nie zawsze. Starsze wzory mają "cel zawodowy" zamiast profilu, datę urodzenia i listę hobby. Wybieraj przykłady z ostatnich dwóch lat.
 
 ---
 
 ## Podsumowanie
 
-Przykładowe CV są najlepszym narzędziem nauki - ale tylko gdy rozumiesz, co w nich działa i dlaczego. Kluczowe: osiągnięcia w liczbach, czasowniki akcji, czytelna struktura, dopasowanie do stanowiska.
-
-Przed wysłaniem warto sprawdzić swoje CV przez narzędzia AI - takie jak [Kreator CV w Vocare](/resume-creator) - które przeanalizują je pod kątem konkretnej oferty i powiedzą, co warto zmienić.
+Przykładowe CV to najlepszy materiał do nauki, ale tylko wtedy, gdy rozumiesz, co w nich działa: osiągnięcia w liczbach, czasowniki akcji, czytelna struktura i dopasowanie do stanowiska. Skopiuj układ, wypełnij go własną treścią i dopasuj do każdej oferty.
 
 ---
 
 ## Powiązane artykuły
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
+- [CV bez doświadczenia 2026 - co wpisać, gdy nie masz stażu](/blog/cv/cv-bez-doswiadczenia)
 - [Kreator CV online 2026 - najlepsze narzędzia do tworzenia CV](/blog/cv/kreator-cv)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
-- [Klauzula RODO do CV 2026 - aktualna treść i wzory](/blog/cv/klauzula-rodo-do-cv)
+- [CV do pracy 2026 - jak dopasować aplikację do każdej oferty](/blog/cv/cv-do-pracy)
+- [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
+- [Klauzula RODO do CV 2026 - treść do skopiowania](/blog/cv/klauzula-rodo-do-cv)

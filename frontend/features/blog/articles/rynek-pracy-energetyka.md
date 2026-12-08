@@ -86,7 +86,7 @@ Instalacje fotowoltaiczne mają pewną sezonowość (więcej zleceń wiosną i l
 
 Rynek pracy w energetyce odnawialnej w 2026 roku to jeden z najbardziej przewidywalnych sektorów wzrostu - napędzany regulacjami unijnymi i dotacjami, które będą obowiązywać przez kolejne lata. Instalatorzy fotowoltaiki i pomp ciepła mają dziś jedną z najkrótszych ścieżek wejścia na rynek pracy przy solidnych zarobkach.
 
-Zastanawiasz się, która ścieżka w energetyce odnawialnej pasuje do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, która ścieżka w energetyce odnawialnej pasuje do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi analizę i wskaże konkretne kierunki rozwoju.
 
 Widełki, trudność wejścia i brakujące umiejętności dla ścieżek dopasowanych do Twojego profilu pokazuje [analiza rynku pracy w Vocare](/market-analysis).
 

@@ -220,6 +220,6 @@ Chcesz wiedzieć jakie oferty najlepiej pasują do Twojego profilu? [Dopasowanie
 ## Powiązane artykuły
 - [Gdzie szukać pracy w Polsce 2026 - portale i metody](/blog/praca/gdzie-szukac-pracy)
 - [Rozmowa kwalifikacyjna 2026 - jak się przygotować i wypaść świetnie](/blog/praca/rozmowa-kwalifikacyjna)
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Onboarding 2026 - jak przetrwać pierwsze dni w nowej pracy](/blog/praca/onboarding-nowa-praca)
-- [Zasiłek dla bezrobotnych 2026 - ile wynosi i jak go uzyskać](/blog/praca/zasilek-dla-bezrobotnych)
+- [Zasiłek dla bezrobotnych 2026 - ile wynosi netto](/blog/praca/zasilek-dla-bezrobotnych)

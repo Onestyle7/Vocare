@@ -171,7 +171,7 @@ Zależy od branży i luki kompetencyjnej. W zawodach deficytowych (logistyka, bu
 
 Pytanie „jaki zawód wybrać" nie wymaga genialnej intuicji ani szczęścia. Wymaga systematycznego podejścia: poznania swoich mocnych stron, zbadania rynku, przetestowania opcji i ułożenia planu. Rynek pracy w Polsce w 2026 roku daje realne szanse, zarówno w zawodach deficytowych, takich jak ochrona zdrowia, edukacja czy budownictwo, jak i w dynamicznie rosnących branżach technologicznych.
 
-Nie musisz tego robić sam. Jeśli chcesz w kilka minut sprawdzić, jaki zawód pasuje do Twoich predyspozycji - skorzystaj z darmowej analizy na [Analiza profilu zawodowego w Vocare](/assistant). Platforma przeanalizuje Twoje mocne strony, porówna je z aktualnymi danymi rynkowymi i zaproponuje ścieżki kariery dopasowane właśnie do Ciebie. Bo wybór zawodu to zbyt ważna decyzja, żeby zostawiać ją przypadkowi.
+Nie musisz tego robić sam. Jeśli chcesz w kilka minut sprawdzić, jaki zawód pasuje do Twoich predyspozycji - skorzystaj z [Analizy profilu zawodowego w Vocare](/assistant). Platforma przeanalizuje Twoje mocne strony, porówna je z aktualnymi danymi rynkowymi i zaproponuje ścieżki kariery dopasowane właśnie do Ciebie. Bo wybór zawodu to zbyt ważna decyzja, żeby zostawiać ją przypadkowi.
 
 A kiedy wybierzesz kierunek, [roadmapa kariery w Vocare](/roadmap) ułoży plan dojścia do niego krok po kroku.
 

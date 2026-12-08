@@ -214,4 +214,4 @@ Chcesz zbudować przekonujące CV mimo braku doświadczenia? Platforma [Dopasowa
 ## Powiązane artykuły
 - [Praca bez doświadczenia 2026 - jak dostać pierwszą pracę](/blog/praca/praca-bez-doswiadczenia)
 - [CV studenta 2026 - jak napisać CV na pierwszą pracę lub staż](/blog/cv/cv-studenta)
-- [Jak zrobić CV 2026 - praktyczny poradnik od zera do gotowego pliku](/blog/cv/jak-zrobic-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)

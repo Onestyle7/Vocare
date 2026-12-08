@@ -203,7 +203,7 @@ Kiedy przyjdzie czas na kolejny krok, [roadmapa kariery w Vocare](/roadmap) roz�
 ---
 
 ## Powiązane artykuły
-- [Zwolnienie lekarskie L4 2026 - ile trwa i jakie masz prawa](/blog/praca/zwolnienie-lekarskie-l4)
+- [Zwolnienie lekarskie L4 2026 - ile trwa, ile płacą](/blog/praca/zwolnienie-lekarskie-l4)
 - [Ścieżka kariery - jak zaplanować rozwój zawodowy w 2026](/blog/kariera/sciezka-kariery)
 - [Jak zmienić branżę - praktyczny przewodnik krok po kroku](/blog/kariera/jak-zmienic-branze)
 - [Doradca zawodowy - co robi, ile kosztuje i czy warto](/blog/kariera/doradca-zawodowy)
