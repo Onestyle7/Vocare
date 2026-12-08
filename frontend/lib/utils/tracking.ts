@@ -21,12 +21,17 @@ export type SignUpMethod = 'email' | OAuthProvider;
 // Which promo (PromoSticky) the visitor acted on, and where it was shown
 type PromoDetails = { variant: PromoVariant; placement: PromoPlacement };
 
+// Where on the ad landing page (/start) the sign-up button was clicked
+export type LandingCtaPosition = 'hero' | 'steps' | 'final';
+
 // Event names follow the TikTok and Meta standard events wherever one exists
 type EventDetails = {
   CompleteRegistration: { method: SignUpMethod };
   // CV export to PDF: the print dialog opened (the browser can't tell whether the file was saved)
   Download: undefined;
   InitiateCheckout: ProductDetails;
+  // Click on the sign-up button of the ad landing page; with sign_up it gives the page's drop-off
+  LandingCtaClick: { position: LandingCtaPosition };
   // Click on a promo's main button, on the blog and the salary calculator
   PromoClick: PromoDetails;
   PromoDismiss: PromoDetails;
@@ -54,6 +59,7 @@ const GA4_EVENT_NAMES: Record<TrackedEvent, string | null> = {
   CompleteRegistration: 'sign_up',
   Download: 'cv_export',
   InitiateCheckout: 'begin_checkout',
+  LandingCtaClick: 'landing_cta_click',
   PromoClick: 'promo_click',
   PromoDismiss: 'promo_dismiss',
   Purchase: 'purchase',
@@ -70,6 +76,7 @@ const META_CUSTOM_EVENTS = new Set<TrackedEvent>(['Download', 'PromoClick', 'Too
 
 // Of no use to the ad platforms, so they don't get them
 const GA4_ONLY_EVENTS = new Set<TrackedEvent>([
+  'LandingCtaClick',
   'PromoDismiss',
   'TrialOfferClick',
   'TrialOfferDismiss',
@@ -91,6 +98,7 @@ function isProduct(details: NonNullable<Details>): details is ProductDetails {
 function toSharedParams(details: Exclude<NonNullable<Details>, ProductDetails>): Params {
   if ('toolName' in details) return { tool_name: details.toolName };
   if ('method' in details) return { method: details.method };
+  if ('position' in details) return { cta_position: details.position };
   return { promo_variant: details.variant, promo_placement: details.placement };
 }
 
