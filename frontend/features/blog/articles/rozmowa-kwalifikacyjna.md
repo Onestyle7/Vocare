@@ -188,6 +188,6 @@ Jeśli chcesz przygotować się jeszcze lepiej i wiedzieć jak Twoje doświadcze
 
 ## Powiązane artykuły
 - [Pytania na rozmowie kwalifikacyjnej 2026 - jak odpowiadać](/blog/praca/pytania-na-rozmowie-kwalifikacyjnej)
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Jak znaleźć pracę w 2026 - sprawdzone strategie krok po kroku](/blog/praca/jak-znalezc-prace)
 - [Assessment center 2026 - jak się przygotować i co Cię czeka](/blog/praca/assessment-center)

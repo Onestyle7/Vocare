@@ -85,7 +85,7 @@ To zależy od priorytetów - kancelaria daje szybszy rozwój i ekspozycję na r�
 
 Rynek pracy w branży prawniczej w 2026 roku polaryzuje się - rutynowa analiza dokumentów traci na wartości wraz z rozwojem AI, a rośnie znaczenie doradztwa strategicznego i nowych specjalizacji regulacyjnych, takich jak prawo technologii, ochrona danych i ESG.
 
-Zastanawiasz się, która ścieżka prawnicza pasuje do Twoich kompetencji? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, która ścieżka prawnicza pasuje do Twoich kompetencji? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi analizę i wskaże konkretne kierunki rozwoju.
 
 ---
 

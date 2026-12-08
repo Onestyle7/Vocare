@@ -87,6 +87,6 @@ Chcesz sprawdzić, czy Twoje CV skutecznie pokazuje kompetencje przywódcze? [Kr
 ---
 
 ## Powiązane artykuły
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Awans zawodowy 2026 - jak go uzyskać i o niego poprosić](/blog/kariera/awans-zawodowy)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)

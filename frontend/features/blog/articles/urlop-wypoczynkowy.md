@@ -3,6 +3,7 @@ title: 'Urlop wypoczynkowy 2026 - ile dni przysługuje i jak liczyć'
 description: 'Ile dni urlopu wypoczynkowego przysługuje w 2026 roku? Sprawdź zasady naliczania, urlop proporcjonalny i najczęstsze błędy przy planowaniu urlopu.'
 estimatedReadTime: 8
 date: '2026-07-22'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/job-portals.webp'
@@ -43,6 +44,12 @@ Do stażu pracy wliczają się nie tylko poprzednie etaty, ale też okres nauki 
 
 Okresy nauki się nie sumują - do stażu wlicza się tylko okres za najwyżej ukończoną szkołę, nie sumę wszystkich etapów edukacji.
 
+### Od 2026 r. do stażu wliczają się też zlecenia i działalność
+
+Od 2026 r. do okresu zatrudnienia, od którego zależy wymiar urlopu, wlicza się także okresy pracy na umowie zlecenia, umowie agencyjnej i innych umowach o świadczenie usług oraz prowadzenia działalności gospodarczej. W sektorze finansów publicznych nowe zasady obowiązują od 1 stycznia 2026 r., u pozostałych pracodawców od 1 maja 2026 r. - informacje i odpowiedzi na pytania publikuje [Ministerstwo Rodziny, Pracy i Polityki Społecznej](https://www.gov.pl/web/rodzina/staz-pracy-qa).
+
+Te okresy trzeba udokumentować, najczęściej zaświadczeniem z ZUS o okresach podlegania ubezpieczeniom, i przekazać pracodawcy. Okresy, które pokrywają się z etatem, nie liczą się podwójnie. Dla wielu osób oznacza to przejście z 20 na 26 dni urlopu.
+
 ---
 
 ## Urlop proporcjonalny - jak to działa w pierwszym roku pracy
@@ -55,7 +62,7 @@ Urlop proporcjonalny stosuje się też przy zmianie pracodawcy w trakcie roku or
 
 ## Co się dzieje z niewykorzystanym urlopem?
 
-Niewykorzystany urlop wypoczynkowy **nie przepada** - pracodawca ma ustawowy obowiązek udzielić zaległego urlopu najpóźniej do 30 września następnego roku kalendarzowego. Praktyka "wypłacania" niewykorzystanego urlopu zamiast jego udzielenia jest możliwa tylko przy rozwiązaniu umowy o pracę (ekwiwalent za urlop), nie w trakcie trwania zatrudnienia.
+Niewykorzystany urlop wypoczynkowy **nie przepada** - pracodawca ma ustawowy obowiązek udzielić zaległego urlopu najpóźniej do 30 września następnego roku kalendarzowego. Praktyka "wypłacania" niewykorzystanego urlopu zamiast jego udzielenia jest możliwa tylko przy rozwiązaniu umowy o pracę ([ekwiwalent za urlop](/blog/praca/ekwiwalent-za-urlop)), nie w trakcie trwania zatrudnienia.
 
 **Częsty błąd:** pracownicy zakładają, że skoro firma nie przypomina o zaległym urlopie, to "przepadł" - w rzeczywistości to pracodawca ponosi odpowiedzialność za nieudzielenie urlopu w terminie, nie pracownik.
 
@@ -90,4 +97,8 @@ Planujesz zmianę pracy i zastanawiasz się, jak to wpłynie na Twoje uprawnieni
 - [Jak zrezygnować z pracy 2026 - wypowiedzenie bez spalania mostów](/blog/praca/jak-zrezygnowac-z-pracy)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)
 - [Urlop macierzyński i rodzicielski 2026 - ile dni i ile wynosi zasiłek](/blog/praca/urlop-macierzynski-rodzicielski)
-- [Urlop bezpłatny 2026 - zasady, wniosek i skutki dla ubezpieczenia](/blog/praca/urlop-bezplatny)
+- [Urlop bezpłatny 2026 - zasady, wniosek i ZUS](/blog/praca/urlop-bezplatny)
+- [Urlop na żądanie 2026 - 4 dni i zasady](/blog/praca/urlop-na-zadanie)
+- [Ekwiwalent za urlop 2026 - jak obliczyć](/blog/praca/ekwiwalent-za-urlop)
+- [Dni wolne od pracy 2027 - kalendarz i weekendy](/blog/praca/dni-wolne-od-pracy-2027)
+- [Urlop okolicznościowy 2026 - ile dni i za co](/blog/praca/urlop-okolicznosciowy)

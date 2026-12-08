@@ -198,7 +198,7 @@ Tak - [Analiza profilu zawodowego w Vocare](/assistant) przeprowadza spersonaliz
 
 Doradca zawodowy jest wart swojego czasu i pieniędzy wtedy, gdy stoisz na rozdrożu, chcesz zmienić branżę lub doświadczasz wypalenia. Publiczne opcje (PUP, WUP, centrum kariery) są bezpłatne i dostępne dla każdego. Prywatni doradcy kosztują więcej, ale oferują większą elastyczność i specjalizację.
 
-Zacznij od bezpłatnej diagnozy na [Analiza profilu zawodowego w Vocare](/assistant) - AI przeprowadzi Cię przez analizę kompetencji i wskaże kierunki kariery dopasowane do Twojego profilu.
+Zacznij od diagnozy w [Analizie profilu zawodowego w Vocare](/assistant) - AI przeprowadzi Cię przez analizę kompetencji i wskaże kierunki kariery dopasowane do Twojego profilu.
 
 Po wyborze kierunku [roadmapa kariery w Vocare](/roadmap) zamienia go w plan: etapy, zadania i brakujące umiejętności rozpisane w czasie.
 

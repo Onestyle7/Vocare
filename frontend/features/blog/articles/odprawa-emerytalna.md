@@ -79,6 +79,6 @@ Zbliżasz się do końca kariery zawodowej i chcesz zaplanować ten etap? [Anali
 ---
 
 ## Powiązane artykuły
-- [Zwolnienie grupowe 2026 - Twoje prawa i wysokość odprawy](/blog/praca/zwolnienie-grupowe)
+- [Zwolnienia grupowe 2026 - odprawa, prawa i dane](/blog/praca/zwolnienie-grupowe)
 - [Kariera po 40 i 50 roku życia - jak zaplanować dalsze kroki](/blog/kariera/kariera-po-40-50)
-- [Okres wypowiedzenia umowy o pracę 2026 - ile trwa i jak liczyć](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Wypowiedzenie umowy o pracę 2026 - wzór i okresy](/blog/praca/wypowiedzenie-umowy-o-prace)

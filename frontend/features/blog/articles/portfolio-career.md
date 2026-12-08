@@ -155,7 +155,7 @@ Portfolio career to świadome budowanie kariery z kilku źródeł dochodu i akty
 
 Od strony finansowej najważniejszy jest jeden próg: etat z wynagrodzeniem co najmniej minimalnym (4806 zł brutto w 2026) sprawia, że z działalności płacisz tylko składkę zdrowotną. Zejście poniżej tego progu lub rezygnacja z etatu uruchamia pełne składki społeczne i zmienia cały rachunek opłacalności.
 
-Zastanawiasz się, jakie dodatkowe kierunki rozwoju pasują do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi bezpłatną analizę.
+Zastanawiasz się, jakie dodatkowe kierunki rozwoju pasują do Twoich kompetencji? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi analizę.
 
 Wybrany kierunek możesz potem rozpisać w [roadmapie kariery Vocare](/roadmap), z etapami i krokami rozłożonymi w czasie.
 

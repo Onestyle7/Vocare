@@ -85,3 +85,4 @@ Zastanawiasz się nad pracą z bardziej przewidywalnym grafikiem? [Analiza profi
 - [Nadgodziny w pracy 2026 - ile powinieneś za nie dostać](/blog/praca/nadgodziny-wynagrodzenie)
 - [Rynek pracy w handlu detalicznym 2026 - trendy i zarobki](/blog/rynek-pracy/rynek-pracy-handel-detaliczny)
 - [Delegacja służbowa 2026 - dieta, rozliczenie i Twoje prawa](/blog/praca/delegacja-sluzbowa)
+- [Dni wolne od pracy 2027 - kalendarz i weekendy](/blog/praca/dni-wolne-od-pracy-2027)

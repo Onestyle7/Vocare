@@ -167,7 +167,7 @@ Praca zdalna w 2026 roku to nie tylko kwestia preferencji i organizacji dnia, al
 
 Jeśli pracujesz zdalnie i nigdy nie widziałeś regulaminu pracy zdalnej ani nie dostajesz ryczałtu, to najprostsza rzecz, od której warto zacząć rozmowę z działem kadr.
 
-Zastanawiasz się, które oferty pracy zdalnej najlepiej pasują do Twojego profilu? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi bezpłatną analizę kompetencji.
+Zastanawiasz się, które oferty pracy zdalnej najlepiej pasują do Twojego profilu? [Analiza rynku pracy w Vocare](/market-analysis) przeprowadzi analizę kompetencji.
 
 ---
 

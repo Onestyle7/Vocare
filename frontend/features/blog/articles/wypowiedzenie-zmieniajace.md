@@ -76,6 +76,6 @@ Zastanawiasz się, czy nowe warunki pracy są dla Ciebie korzystne, czy lepiej p
 ---
 
 ## Powiązane artykuły
-- [Okres wypowiedzenia umowy o pracę 2026 - ile trwa i jak liczyć](/blog/praca/wypowiedzenie-umowy-o-prace)
-- [Zwolnienie grupowe 2026 - Twoje prawa i wysokość odprawy](/blog/praca/zwolnienie-grupowe)
+- [Wypowiedzenie umowy o pracę 2026 - wzór i okresy](/blog/praca/wypowiedzenie-umowy-o-prace)
+- [Zwolnienia grupowe 2026 - odprawa, prawa i dane](/blog/praca/zwolnienie-grupowe)
 - [Negocjacje wynagrodzenia 2026 - jak negocjować pensję skutecznie](/blog/praca/negocjacje-wynagrodzenia)

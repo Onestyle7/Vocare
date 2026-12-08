@@ -103,11 +103,10 @@ Chcesz sprawdzić, czy Twoje CV po angielsku jest dobrze dopasowane do zagranicz
 
 ## Powiązane artykuły
 - [CV po niemiecku 2026 - jak napisać Lebenslauf krok po kroku](/blog/cv/cv-po-niemiecku)
-- [CV 2026 - kompletny poradnik jak napisać dobre CV](/blog/cv/cv)
+- [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [LinkedIn - jak zbudować profil, który przyciąga rekruterów](/blog/cv/linkedin-profil)
-- [Profesjonalne CV 2026 - jak wyglądać poważnie na papierze](/blog/cv/profesjonalne-cv)
 - [List motywacyjny po angielsku 2026 - jak napisać cover letter](/blog/cv/list-motywacyjny-po-angielsku)
 - [Europass CV 2026 - czy warto i jak go wypełnić](/blog/cv/europass-cv)
 - [CV po hiszpańsku 2026 - jak napisać currículum do Hiszpanii](/blog/cv/cv-po-hiszpansku)
 - [CV po francusku 2026 - jak napisać CV do Francji](/blog/cv/cv-po-francusku)
-- [Klauzula RODO do CV 2026 - aktualna treść i wzory](/blog/cv/klauzula-rodo-do-cv)
+- [Klauzula RODO do CV 2026 - treść do skopiowania](/blog/cv/klauzula-rodo-do-cv)

@@ -96,4 +96,4 @@ Plan powrotu ułożysz w [roadmapie kariery Vocare](/roadmap), która rozpisuje 
 - [Powrót do pracy po urlopie macierzyńskim 2026 - jak się przygotować](/blog/kariera/powrot-do-pracy-po-macierzynskim)
 - [Wypalenie zawodowe - co dalej? Jak wrócić do równowagi i odbudować karierę](/blog/kariera/wypalenie-zawodowe-co-dalej)
 - [Urlop wypoczynkowy 2026 - ile dni przysługuje i jak liczyć](/blog/praca/urlop-wypoczynkowy)
-- [Urlop bezpłatny 2026 - zasady, wniosek i skutki dla ubezpieczenia](/blog/praca/urlop-bezplatny)
+- [Urlop bezpłatny 2026 - zasady, wniosek i ZUS](/blog/praca/urlop-bezplatny)

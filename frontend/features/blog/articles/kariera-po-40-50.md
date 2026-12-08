@@ -86,7 +86,7 @@ Tak - doradca pomoże zidentyfikować kompetencje transferowalne i zaplanować r
 
 Kariera po 40 i 50 roku życia wymaga świadomej strategii komunikowania wartości doświadczenia, nie jego ukrywania. Demografia i deficyty kadrowe działają dziś na korzyść dojrzałych pracowników - kluczem jest zaktualizowane CV, eksponowanie aktualności kompetencji i aktywne adresowanie potencjalnych obaw rekrutera.
 
-Zastanawiasz się, jak najlepiej wykorzystać swoje wieloletnie doświadczenie na dzisiejszym rynku pracy? [Roadmapa kariery w Vocare](/roadmap) przeprowadzi bezpłatną analizę Twoich kompetencji.
+Zastanawiasz się, jak najlepiej wykorzystać swoje wieloletnie doświadczenie na dzisiejszym rynku pracy? [Roadmapa kariery w Vocare](/roadmap) przeprowadzi analizę Twoich kompetencji.
 
 ---
 

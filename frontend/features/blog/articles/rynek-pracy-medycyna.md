@@ -85,7 +85,7 @@ Psychiatria, geriatria, anestezjologia i medycyna rodzinna - szczególnie poza d
 
 Rynek pracy w ochronie zdrowia to jeden z najbardziej stabilnych sektorów w Polsce - deficyt kadrowy jest strukturalny i nie zależy od koniunktury gospodarczej. Pielęgniarki, fizjoterapeuci, opiekunowie medyczni i psycholodzy należą dziś do zawodów z gwarantowanym zatrudnieniem.
 
-Zastanawiasz się, jak Twoje kompetencje wypadają na tle rynku pracy w medycynie? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, jak Twoje kompetencje wypadają na tle rynku pracy w medycynie? [Analiza profilu zawodowego w Vocare](/assistant) przeprowadzi analizę i wskaże konkretne kierunki rozwoju.
 
 Jeśli rozważasz zmianę kierunku, [analiza rynku pracy w Vocare](/market-analysis) zestawi zarobki, trudność wejścia i brakujące kompetencje dla ścieżek dopasowanych do Twojego profilu.
 

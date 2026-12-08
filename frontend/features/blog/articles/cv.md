@@ -1,174 +1,260 @@
 ---
-title: 'CV 2026 - kompletny poradnik jak napisać dobre CV'
-description: 'Jak napisać CV, które przejdzie przez ATS i trafi do rekrutera? Sprawdzony poradnik tworzenia CV w 2026 z przykładami i checklistą.'
-estimatedReadTime: 10
+title: 'CV 2026 - jak napisać dobre CV krok po kroku'
+description: 'Jak napisać CV w 2026: co zebrać przed pisaniem, struktura czytelna dla ATS, gotowe formuły profilu i osiągnięć oraz checklista przed wysłaniem.'
+estimatedReadTime: 13
 date: '2026-04-01'
-updatedAt: '2026-09-02'
+updatedAt: '2026-12-08'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cv-guide.webp'
-tags: ['cv', 'jak napisać cv', 'wzór cv', 'cv 2026', 'aplikacja o pracę']
+tags: ['cv', 'jak napisać cv', 'jak zrobić cv', 'profesjonalne cv', 'cv 2026']
 slug: 'cv'
 ---
 
-Twoje CV ma średnio 7 sekund na zrobienie pierwszego wrażenia. Tyle czasu poświęca mu rekruter zanim zdecyduje, czy warto przeczytać je dokładniej. Ale zanim w ogóle trafi do człowieka, musi przejść przez system ATS - algorytm skanujący aplikacje pod kątem słów kluczowych. Dobre CV w 2026 roku musi robić dwie rzeczy naraz: być czytelne dla algorytmu i przekonujące dla człowieka. Ten poradnik pokaże Ci, jak to osiągnąć krok po kroku.
+Dobre CV w 2026 roku musi zrobić dwie rzeczy naraz: przejść przez system ATS, który skanuje aplikację pod kątem słów kluczowych, i w kilka sekund przekonać rekrutera, że warto czytać dalej. W tym poradniku przechodzimy przez cały proces - od zebrania materiałów, przez strukturę i formuły do skopiowania, po checklistę przed kliknięciem "Aplikuj". Jeśli szukasz gotowych wzorów dla konkretnych branż, zajrzyj do [przykładowych CV](/blog/cv/przykladowe-cv).
 
 > **Najważniejsze wnioski**
-> - Nawet 75% CV jest odrzucanych przez algorytmy ATS, zanim trafią do rekrutera
-> - CV to narzędzie marketingowe, nie dokument autobiograficzny - dopasuj je do każdej oferty osobno
-> - Struktura ma znaczenie: dane kontaktowe → profil zawodowy → doświadczenie z liczbami → wykształcenie → umiejętności
+> - Zacznij od zebrania materiałów, nie od pisania - gdy masz dane przed sobą, samo pisanie idzie szybko
+> - Struktura: kontakt → profil zawodowy → doświadczenie z liczbami → wykształcenie → umiejętności
+> - Każdy punkt doświadczenia: czasownik akcji + co zrobiłeś + efekt w liczbach
+> - Profesjonalne CV to treść, nie grafika: prosty układ, PDF z tekstem, zero literówek
+> - Dopasuj CV do każdej oferty - wystarczy 10-20 minut, gdy masz dobrą wersję bazową
 
 ---
 
-## Czym jest CV i po co je w ogóle pisać?
+## Czym jest CV i czego oczekuje od niego rekruter?
 
-**CV** to dokument (od łac. _curriculum vitae_ - przebieg życia), który podsumowuje Twoje doświadczenie zawodowe, wykształcenie i umiejętności w kontekście konkretnego stanowiska pracy. To Twoja zawodowa wizytówka - pierwsza rzecz, którą widzi rekruter.
+**CV** (od łac. _curriculum vitae_ - przebieg życia) to dokument, który podsumowuje Twoje doświadczenie, wykształcenie i umiejętności w kontekście konkretnego stanowiska. To nie autobiografia, tylko materiał, który ma odpowiedzieć na jedno pytanie rekrutera: "czy ten kandydat poradzi sobie w tej roli?".
 
-**Kluczowa zasada:** CV nie jest dokumentem autobiograficznym. To narzędzie marketingowe, które ma sprzedać Cię jako kandydata na konkretne stanowisko. Każde CV powinno być dopasowane do konkretnej oferty pracy - jedno CV do wszystkich aplikacji to przepis na brak odpowiedzi.
+Rekruter przegląda CV szybko. W badaniu eye-tracking serwisu Ladders (2018) pierwsze przejrzenie CV trwało średnio około 7 sekund. W tym czasie wzrok skacze po nazwie stanowiska, firmach, datach i pierwszych punktach doświadczenia. Dlatego najważniejsze informacje muszą być tam, gdzie rekruter patrzy najpierw.
 
-W 2026 roku większość dużych i średnich firm w Polsce korzysta z systemów ATS (Applicant Tracking System), które automatycznie filtrują aplikacje. Badania pokazują, że nawet 75% CV jest odrzucanych przez algorytmy, zanim dotrą do rekrutera. Dlatego optymalizacja pod ATS to nie opcja - to konieczność.
+Wiele średnich i dużych firm korzysta z systemów ATS (Applicant Tracking System). Część z nich tylko porządkuje aplikacje, część filtruje je po słowach kluczowych lub pytaniach w formularzu. Nie wiesz, który system jest po drugiej stronie, więc najbezpieczniej pisać CV tak, żeby było czytelne i dla algorytmu, i dla człowieka.
 
 ---
 
-## Jak zbudować CV - struktura krok po kroku
+## Krok 1: zbierz materiały, zanim zaczniesz pisać
 
-### Dane osobowe i nagłówek
+Najtrudniej zacząć od pustej strony. Zamiast tego otwórz notatki i zapisz wszystko, co masz:
 
-Na górze CV umieść: imię i nazwisko (większą czcionką), stanowisko, na które aplikujesz, telefon, email i opcjonalnie link do LinkedIn lub portfolio. **Nie dodawaj** daty urodzenia, stanu cywilnego ani zdjęcia - w Polsce to nie jest wymagane i może być źródłem nieświadomej dyskryminacji.
+**Historia zatrudnienia** - dla każdego miejsca pracy: daty (miesiąc i rok), nazwa firmy, stanowisko, branża. Pod każdą rolą wypisz 5-10 rzeczy, które robiłeś lub osiągnąłeś.
 
-Adres emailowy powinien być profesjonalny. `jan.kowalski@gmail.com` - OK. `kowalczyk_party_1997@wp.pl` - absolutnie nie.
+**Wykształcenie** - uczelnie, kierunki, tytuły, lata ukończenia. Temat pracy dyplomowej, jeśli pasuje do stanowiska.
 
-### Profil zawodowy (podsumowanie)
+**Umiejętności** - narzędzia i programy z poziomem zaawansowania, języki obce z poziomem CEFR (B2, C1), certyfikaty i kursy z datami.
 
-3-5 zdań na samym początku, które podsumowują kim jesteś zawodowo, co osiągnąłeś i czego szukasz. To jeden z najważniejszych elementów CV - rekruterzy czytają go jako pierwsi.
+**Osiągnięcia z liczbami** - to najważniejsza lista. Zapisz wszystko, czemu możesz przypisać miarę: wzrost, spadek, liczbę klientów, kwotę, czas, odsetek. Jeśli nie pamiętasz dokładnie, oszacuj uczciwie - "około 50 klientów miesięcznie" jest lepsze niż "dużo klientów".
 
-**Przykład:** _„Specjalista ds. marketingu z 5-letnim doświadczeniem w e-commerce. Zarządzałem budżetem reklamowym 2 mln zł/rok i zwiększyłem konwersję o 34% w ciągu 12 miesięcy. Szukam roli Product Managera, gdzie będę mógł połączyć kompetencje analityczne z pracą nad produktem."_
+Pierwsza wersja CV od zera zajmuje zwykle kilka godzin. Każda kolejna to już tylko dopasowanie gotowej treści do oferty.
+
+---
+
+## Krok 2: wybierz format CV
+
+| Format | Na czym polega | Dla kogo |
+|---|---|---|
+| **Chronologiczny** | Doświadczenie od najnowszego do najstarszego | Większość kandydatów, najlepiej czytany przez ATS |
+| **Funkcjonalny** | Na pierwszym planie umiejętności, historia zatrudnienia skrócona | Rzadko - część rekruterów podejrzewa, że ukrywa luki |
+| **Hybrydowy** | Blok kompetencji na górze, pod nim historia zatrudnienia | Zmiana branży, powrót po przerwie |
+
+W zdecydowanej większości przypadków wybierz format chronologiczny. Jest przewidywalny dla rekrutera i najlepiej odczytywany przez systemy ATS.
+
+---
+
+## Krok 3: struktura CV - co i w jakiej kolejności
+
+### Dane kontaktowe
+
+Na górze: imię i nazwisko (największą czcionką), nazwa stanowiska, telefon, e-mail, miasto i opcjonalnie LinkedIn lub portfolio.
+
+```text
+JAN KOWALSKI
+Frontend Developer
++48 512 345 678 | jan.kowalski@gmail.com
+linkedin.com/in/jankowalski | github.com/jankowalski
+Warszawa
+```
+
+Nie dodawaj daty urodzenia, stanu cywilnego, pełnego adresu ani numeru PESEL - pracodawca nie potrzebuje ich na etapie rekrutacji. E-mail powinien składać się z imienia i nazwiska, a nie ksywki sprzed lat.
+
+### Profil zawodowy
+
+3-5 zdań o tym, kim jesteś zawodowo, co osiągnąłeś i jakiej roli szukasz. Rekruterzy czytają go jako jeden z pierwszych elementów, więc nie marnuj go na ogólniki. Pisz go na końcu, gdy reszta CV jest gotowa - wtedy łatwiej podsumować.
+
+**Formuła do skopiowania:**
+
+> [Kim jesteś zawodowo] z [X latami doświadczenia] w [branży/specjalizacji]. [Kluczowe osiągnięcie lub kompetencja z liczbą]. Szukam roli [nazwa stanowiska z oferty], w której [co chcesz robić].
+
+- ❌ "Jestem dynamiczną osobą z pasją do pracy, szukam nowych wyzwań."
+- ✅ "Specjalista ds. marketingu z 5-letnim doświadczeniem w e-commerce. Zarządzałem budżetem reklamowym 2 mln zł rocznie i zwiększyłem konwersję o 34% w 12 miesięcy. Szukam roli Product Managera, w której połączę analitykę z pracą nad produktem."
+
+**Przykład dla studenta:** _"Student IV roku informatyki, specjalizacja data science. Realizowałem projekty z uczenia maszynowego (Python, PyTorch) i odbyłem staż w firmie analitycznej. Szukam pierwszej roli Junior Data Analyst."_
 
 ### Doświadczenie zawodowe
 
-To serce CV. Listuj miejsca pracy od najnowszego do najstarszego. Dla każdej pozycji podaj:
+To serce CV. Miejsca pracy wypisuj od najnowszego. Każda pozycja w tym samym formacie:
 
-- Nazwę firmy, branżę (jeśli mało znana)
-- Stanowisko
-- Daty zatrudnienia (miesiąc/rok)
-- 3-5 punktów z osiągnięciami (nie obowiązkami!)
+```text
+STANOWISKO | FIRMA | MM/RRRR - MM/RRRR
+- Osiągnięcie 1 z liczbą lub efektem
+- Osiągnięcie 2 z liczbą lub efektem
+- Osiągnięcie 3 (opcjonalnie)
+```
 
-**Kluczowa różnica:** Nie pisz _„Odpowiadałem za obsługę klienta"_ - pisz _„Obsługiwałem 80+ klientów miesięcznie z wynikiem satysfakcji 94% (NPS)."_ Rekruterzy chcą widzieć efekty, nie opis zakresu obowiązków.
+Obecna lub ostatnia rola: 4-5 punktów. Starsze role: 2-3 punkty. Bardzo stare: 1-2 punkty albo pomiń.
 
-Wszędzie gdzie możesz - używaj liczb. Procenty, kwoty, liczby klientów, wartości projektów. Liczby są wiarygodne, ogólniki - nie.
+**Zasada osiągnięć:** każdy punkt odpowiada na pytania "co zrobiłem, z jakim efektem, ile?".
+
+| Zamiast obowiązku | Napisz osiągnięcie |
+|---|---|
+| Odpowiadałem za obsługę klientów | Obsługiwałem 80+ klientów miesięcznie z wynikiem satysfakcji 94% |
+| Zarządzałem kampaniami reklamowymi | Prowadziłem kampanie z budżetem 1,2 mln zł rocznie, ROAS 4,8 |
+| Prowadziłem szkolenia | Przeszkoliłem 45 osób z obsługi SAP w 3 miesiące, czas wdrożenia krótszy o 35% |
+| Zarządzałem projektem | Prowadziłem 8-osobowy zespół, produkt dostarczony 2 tygodnie przed terminem |
+
+**Zaczynaj od czasownika akcji:** zbudowałem, wdrożyłem, zoptymalizowałem, zwiększyłem, zredukowałem, koordynowałem, negocjowałem, zaprojektowałem. Unikaj "byłem odpowiedzialny za..." i "do moich obowiązków należało...".
 
 ### Wykształcenie
 
-Podaj: uczelnię, kierunek, tytuł, rok ukończenia. Jeśli masz kilka lat doświadczenia - wykształcenie idzie PO doświadczeniu zawodowym. Świeży absolwent może je dać wyżej.
-
-Jeśli Twoja praca licencjacka lub magisterska jest związana z stanowiskiem - wspomnij jej temat. Jeśli GPA/ocena końcowa jest dobra (4.5+) - warto ją podać.
+Uczelnia, kierunek, tytuł, rok ukończenia. Przy kilku latach doświadczenia wykształcenie idzie pod doświadczenie. Świeży absolwent może dać je wyżej i dodać temat pracy dyplomowej, jeśli pasuje do stanowiska.
 
 ### Umiejętności
 
-Podziel na dwie kategorie:
+- **Twarde:** konkretne narzędzia i technologie (Jira, Figma, SAP, SQL), języki obce z poziomem CEFR
+- **Miękkie:** maksymalnie 3-4, najlepiej poparte przykładem z doświadczenia
 
-- **Twarde (hard skills):** języki programowania, narzędzia (Jira, Figma, SAP), języki obce z poziomem (B2, C1)
-- **Miękkie (soft skills):** maksymalnie 3-4, z przykładem zastosowania jeśli możliwe
+Samo "MS Office" niczego nie mówi. Jeśli Excel jest ważny w roli, napisz, co w nim robisz: tabele przestawne, Power Query, makra. Więcej przykładów znajdziesz w artykule o [umiejętnościach do CV](/blog/cv/umiejetnosci-do-cv).
 
-Uwaga: nie pisz "MS Office" jeśli nie potrafisz nic więcej konkretnego. To domyślna umiejętność w 2026 roku i nie robi żadnego wrażenia.
+### Sekcje dodatkowe
 
-### Dodatkowe sekcje
+W zależności od stanowiska: projekty (IT, design, marketing), certyfikaty i kursy (nazwa, instytucja, rok), wolontariat, [zainteresowania](/blog/cv/zainteresowania-w-cv). Na końcu dokumentu umieść [klauzulę RODO](/blog/cv/klauzula-rodo-do-cv), jeśli pracodawca jej wymaga.
 
-W zależności od stanowiska rozważ dodanie:
+---
 
-- **Projekty** - szczególnie dla IT, designu, marketingu
-- **Certyfikaty i kursy** - podaj tytuł, instytucję, rok
-- **Wolontariat** - pokazuje wartości i angażowanie się
-- **Zainteresowania** - opcjonalnie, ale może wywołać rozmowę na rozmowie kwalifikacyjnej
+## Co profesjonalne CV musi mieć, a co jest zbędne
+
+| Obowiązkowe | Zależnie od branży | Zwykle niepotrzebne |
+|---|---|---|
+| Telefon i e-mail | Certyfikaty i kursy | Data urodzenia |
+| Profil zawodowy (3-5 zdań) | Projekty | Stan cywilny |
+| Doświadczenie z osiągnięciami | Portfolio, GitHub | Pełny adres i PESEL |
+| Wykształcenie | Wolontariat | Lista referencji |
+| Umiejętności z poziomem | [Zdjęcie](/blog/cv/zdjecie-do-cv) | Wykresy "umiejętności: ●●●○○" |
+
+Profesjonalne CV nie musi wyglądać jak projekt graficzny. Rekruter ma po lekturze pomyśleć "ten kandydat rozumie tę rolę", a nie "ładny szablon". Kolorowe ramki, ikonki i kółkowe wykresy umiejętności nie dodają informacji, a mogą utrudnić odczyt systemom ATS.
 
 ---
 
 ## Jak zoptymalizować CV pod ATS
 
-**Systemy ATS szukają słów kluczowych z ogłoszenia.** Oto jak z nimi wygrać:
-
-1. Dokładnie przeczytaj ogłoszenie i wypisz kluczowe frazy (technologie, metodyki, umiejętności)
-2. Wplecione naturalne te same słowa do swojego CV
-3. Używaj standardowych nagłówków sekcji (Doświadczenie, Wykształcenie, Umiejętności) - ATS ich szuka
-4. Unikaj tabel, ramek i grafik - algorytmy ich nie czytają
-5. Zapisz CV jako PDF z możliwością przeszukiwania tekstu (nie skan)
-
-Przykład: jeśli ogłoszenie mówi "zarządzanie projektami" - nie pisz "koordynacja działań". Dosłowne dopasowanie słów kluczowych ma znaczenie.
-
-Ręczne dopasowywanie CV do każdej oferty jest żmudne. [Dopasowanie CV do oferty w Vocare](/resume-creator) robi to automatycznie - wklejasz treść ogłoszenia, a system generuje wersję CV dopasowaną do wymagań tej oferty.
+1. Przeczytaj ogłoszenie i wypisz 5-7 kluczowych fraz: technologie, metodyki, nazwy umiejętności.
+2. Użyj tych samych sformułowań w CV, jeśli rzeczywiście je znasz. Jeśli ogłoszenie mówi "zarządzanie projektami", nie pisz "koordynacja działań".
+3. Stosuj standardowe nagłówki sekcji: Doświadczenie, Wykształcenie, Umiejętności.
+4. Unikaj tekstu w grafikach, nagłówkach dokumentu i skomplikowanych tabelach - nie każdy system je odczyta.
+5. Zapisz CV jako PDF z zaznaczalnym tekstem, nie jako skan ani obraz.
 
 ---
 
-## Najczęstsze błędy w CV - to rekruterzy widzą od razu
+## Formatowanie: jak powinno wyglądać CV
 
-**Zbyt ogólne osiągnięcia.** "Przyczynił się do wzrostu sprzedaży" - o ile? Kiedy? Jak?
+- **Czcionka:** Arial, Calibri, Lato lub Helvetica; 10-12 pt dla tekstu, 14-16 pt dla imienia i nazwiska
+- **Marginesy:** 1,5-2,5 cm z każdej strony
+- **Hierarchia:** imię największe, wyraźne nagłówki sekcji, jednolity rozmiar treści, odstępy między sekcjami
+- **Kolor:** czarny tekst na białym tle, najwyżej jeden subtelny kolor akcentujący nagłówki
+- **Długość:** 1 strona do ok. 3 lat doświadczenia, 1-2 strony przy 3-10 latach, maksymalnie 2 strony powyżej 10 lat
+- **Plik:** PDF (chyba że oferta prosi o .docx), do 2 MB
+- **Nazwa pliku:** `JanKowalski_CV.pdf` albo `JanKowalski_CV_NazwaFirmy.pdf`, nie `CV_v3_final_NOWY.pdf`
 
-**Brak dopasowania do stanowiska.** Wysyłanie identycznego CV na 50 różnych ofert to najszybsza droga do kosza.
-
-**Zdjęcie z imprezy lub selfie.** Serio, to się zdarza. Używaj zdjęcia w neutralnym tle, w profesjonalnym stroju lub wcale.
-
-**CV w formie graficznej z kolorowymi ramkami.** Ładnie wygląda, ale ATS tego nie przeczyta. Wyjątek: aplikacje do kreatywnych agencji, gdzie portfolio jest ważniejsze.
-
-**Literówki i błędy gramatyczne.** Rekruterzy traktują je jako brak dbałości o szczegóły. Zawsze proś kogoś o przeczytanie CV przed wysłaniem.
-
-**Za długie CV.** Maksymalnie 2 strony dla osób z doświadczeniem, 1 strona dla studentów i świeżo upieczonych absolwentów.
+Nie skracaj CV zmniejszaniem czcionki do 8 pt ani marginesów do pół centymetra. Lepiej usunąć słabsze punkty.
 
 ---
 
-Optymalizacja pod ATS i dobre formatowanie wizualne to w praktyce ta sama zasada zastosowana dwa razy: prostota i przewidywalna struktura czytelna zarówno dla algorytmu, jak i dla człowieka.
+## Gdzie zrobić CV?
 
-## Formatowanie CV - jak powinno wyglądać
+- **Google Docs** - darmowy, gotowe szablony (Nowy → Z szablonu), eksport do PDF jednym kliknięciem.
+- **Word lub LibreOffice Writer** - klasyczne opcje offline, LibreOffice jest darmowy.
+- **Canva** - dla branż kreatywnych, gdzie wygląd ma znaczenie. Eksportuj jako "PDF standardowy", a nie jako obraz, inaczej ATS nie odczyta tekstu.
+- **[Kreator CV w Vocare](/resume-creator)** - kilka wersji CV w jednym miejscu, gotowe szablony i eksport do PDF. Sam kreator jest bezpłatny, a funkcje AI (analiza jakości CV i dopasowanie do oferty) działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
 
-- **Czcionka:** Arial, Calibri lub Helvetica, rozmiar 10-12 pt
-- **Marginesy:** 2-2,5 cm z każdej strony
-- **Długość:** 1-2 strony A4
-- **Kolor:** Dopuszczalne subtelne akcenty kolorystyczne (nagłówki), ale nie przesadzaj
-- **Format:** PDF (chyba że oferta wyraźnie wymaga .docx)
+Zanim zaczniesz pracę w jakimkolwiek kreatorze, sprawdź, czy pobranie gotowego pliku nie jest płatne. Część serwisów pozwala stworzyć CV za darmo, a opłatę pobiera dopiero przy eksporcie.
 
-Nie musisz używać płatnych narzędzi. Google Docs i LibreOffice Writer w zupełności wystarczą jeśli wiesz co robisz.
+---
+
+## Jak dopasować CV do oferty w 10-20 minut
+
+Identyczne CV wysłane na 50 ofert zwykle daje gorsze wyniki niż kilka dopasowanych aplikacji.
+
+1. **Przeczytaj ofertę** i wypisz 5-7 kluczowych fraz (około 5 minut).
+2. **Sprawdź, czy każda fraza jest w Twoim CV.** Jeśli nie, a masz tę umiejętność, dodaj ją naturalnie w doświadczeniu lub umiejętnościach.
+3. **Zmień nazwę stanowiska w profilu zawodowym** tak, żeby odpowiadała ofercie.
+4. **Ustaw kolejność punktów** - na górze to, czego pracodawca szuka najbardziej.
+
+Jeśli nie chcesz robić tego ręcznie, [dopasowanie CV do oferty w Vocare](/resume-creator) przygotowuje wersję CV pod wklejone ogłoszenie (funkcja AI, w planie Premium albo za tokeny).
+
+---
+
+## Najczęstsze błędy w CV
+
+- **Jedno CV do wszystkich ofert.** Dopasowanie do ogłoszenia to minimum.
+- **Lista obowiązków zamiast osiągnięć.** Rekruter chce wiedzieć, co z tego wyszło.
+- **Brak liczb.** "Przyczyniłem się do wzrostu sprzedaży" - o ile, kiedy, jak?
+- **Ogólniki w profilu.** "Komunikatywny, ambitny, proaktywny" pisze prawie każdy.
+- **Nieodpowiednie zdjęcie.** Selfie albo kadr z wakacji. Zdjęcie nie jest wymagane - jeśli je dodajesz, niech będzie profesjonalne.
+- **Grafika zamiast tekstu.** Ładne CV z ramkami może być nieczytelne dla ATS.
+- **Literówki.** Użyj sprawdzania pisowni i [LanguageTool](https://languagetool.org/pl), przeczytaj CV na głos i daj je komuś do przeczytania.
+- **Rozbieżności z LinkedIn.** Rekruterzy sprawdzają profil - daty i nazwy stanowisk powinny się zgadzać.
+
+---
+
+## Checklista przed wysłaniem CV
+
+- [ ] CV jest dopasowane do tej konkretnej oferty
+- [ ] Każdy punkt doświadczenia zaczyna się od czasownika akcji
+- [ ] Przynajmniej połowa punktów ma liczbę lub mierzalny efekt
+- [ ] Profil zawodowy wymienia stanowisko z oferty
+- [ ] Brak literówek i błędów gramatycznych
+- [ ] Daty i stanowiska są spójne z LinkedIn
+- [ ] Plik to PDF z czytelną nazwą, poniżej 2 MB
+- [ ] Na końcu jest klauzula RODO, jeśli pracodawca jej wymaga
 
 ---
 
 ## FAQ - najczęstsze pytania o CV
 
-**Czy do CV trzeba pisać list motywacyjny?**
-Nie zawsze - wiele firm go nie wymaga. Jeśli oferta prosi o list - napisz go. Jeśli nie - możesz dołączyć krótki mail z kilkoma zdaniami o tym, dlaczego aplikujesz.
+**Jak długo powinno być CV?**
+Do ok. 3 lat doświadczenia: 1 strona. Przy 3-10 latach: 1-2 strony. Powyżej 10 lat: maksymalnie 2 strony.
+
+**Czy do CV trzeba dołączać list motywacyjny?**
+Tylko jeśli oferta o niego prosi. W pozostałych przypadkach wystarczy kilka zdań w wiadomości. Jak napisać list, gdy jest wymagany, opisujemy w poradniku o [liście motywacyjnym](/blog/cv/list-motywacyjny).
 
 **Czy mogę mieć kilka wersji CV?**
-Tak, i powinieneś. Stwórz bazowe CV, a potem dostosowuj je do każdej oferty przez zmianę słów kluczowych i kolejności punktów.
+Tak, i warto. Stwórz wersję bazową, a potem dopasowuj ją do ofert, zmieniając słowa kluczowe, nazwę stanowiska w profilu i kolejność punktów.
 
-**Jak długo powinno być CV?**
-Dla studentów i absolwentów: 1 strona. Dla osób z do 10 lat doświadczenia: 1-2 strony. Powyżej 10 lat doświadczenia: maksymalnie 2 strony. Więcej niż 2 strony to zazwyczaj błąd.
+**Czy wpisywać w CV poprzednie wynagrodzenie?**
+Nie, chyba że oferta wprost o to prosi. Oczekiwania finansowe zwykle podaje się w formularzu albo na rozmowie.
 
-**Czy warto umieszczać w CV poprzednią pensję?**
-Nie. Informacje o wynagrodzeniu umieszczasz tylko jeśli oferta o to prosi (co jest coraz rzadszą praktyką). Rekruter nie powinien wiedzieć co zarabiałeś zanim zaproponuje swoje warunki.
+**Czy CV bez zdjęcia jest w porządku?**
+Tak. W Polsce zdjęcie nie jest wymagane. Częściej oczekuje się go w sprzedaży, obsłudze klienta czy hotelarstwie, rzadziej w IT i finansach.
 
-**Czy CV bez zdjęcia jest OK?**
-Tak - szczególnie w IT, finansach i większości branż technicznych. Zdjęcie może wywołać nieświadomą dyskryminację. W sprzedaży i obsłudze klienta jest częściej oczekiwane.
+**Czy AI może napisać za mnie CV?**
+Może pomóc w sformułowaniu zdań i strukturze, ale osiągnięcia, liczby i historia zawodowa muszą być Twoje i prawdziwe. Każdy tekst wygenerowany przez AI przeczytaj i popraw przed wysłaniem.
 
 **Jak często aktualizować CV?**
-Po każdej ważniejszej zmianie w karierze: nowa rola, certyfikat, projekt. Nie czekaj do momentu, gdy potrzebujesz CV pilnie - wtedy zawsze coś się zapomina.
-
-**Jak sprawdzić, czy moje CV jest dobrze dopasowane do konkretnej oferty?**
-[Kreator CV w Vocare](/resume-creator) bezpłatnie analizuje jakość CV - ocenia kompletność sekcji, konkretność osiągnięć i ogólną czytelność dla ATS. Osobna funkcja automatycznie dopasowuje CV do konkretnej oferty po wklejeniu ogłoszenia.
+Po każdej ważniejszej zmianie: nowej roli, certyfikacie, projekcie. Gdy aktualizujesz na bieżąco, nie zapominasz o osiągnięciach.
 
 ---
 
 ## Podsumowanie
 
-Dobre CV w 2026 roku to dokument, który: jest dopasowany do konkretnej oferty, przechodzi przez filtry ATS, pokazuje osiągnięcia w liczbach, ma czytelną strukturę i jest wolne od błędów. To nie talent ani szczęście - to umiejętność, którą można się nauczyć.
-
-Jeśli chcesz, żeby Twoje CV było automatycznie dopasowywane do treści ofert pracy, sprawdź [Kreator CV w Vocare](/resume-creator) - narzędzie AI, które analizuje Twoje CV i sugeruje konkretne zmiany pod każdą ofertę, na którą aplikujesz.
+Dobre CV w 2026 roku jest dopasowane do oferty, czytelne dla ATS, pokazuje osiągnięcia w liczbach i nie ma błędów. Zacznij od zebrania materiałów, trzymaj się prostej struktury chronologicznej, a każdą kolejną aplikację traktuj jako 15 minut dopasowania, a nie pisania od nowa.
 
 ---
 
 ## Powiązane artykuły
-- [Jak zrobić CV 2026 - praktyczny poradnik od zera do gotowego pliku](/blog/cv/jak-zrobic-cv)
-- [CV wzór 2026 - darmowe szablony do pobrania i edycji](/blog/cv/cv-wzor)
-- [Przykładowe CV 2026 - wzory dla różnych stanowisk i branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
 - [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
 - [CV bez doświadczenia 2026 - co wpisać, gdy nie masz stażu](/blog/cv/cv-bez-doswiadczenia)
 - [CV po angielsku 2026 - jak napisać je krok po kroku](/blog/cv/cv-po-angielsku)
 - [Zdjęcie do CV 2026 - czy warto i jak je dobrze zrobić](/blog/cv/zdjecie-do-cv)
-- [Klauzula RODO do CV 2026 - aktualna treść i wzory](/blog/cv/klauzula-rodo-do-cv)
+- [Klauzula RODO do CV 2026 - treść do skopiowania](/blog/cv/klauzula-rodo-do-cv)
 - [List motywacyjny 2026 - czy nadal potrzebny i jak go napisać](/blog/cv/list-motywacyjny)
+- [Referencje zawodowe 2026 - jak i kogo poprosić o rekomendację](/blog/cv/referencje-zawodowe)

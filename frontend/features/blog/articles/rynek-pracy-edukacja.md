@@ -86,7 +86,7 @@ Tak, szczególnie dla osób z doświadczeniem dydaktycznym i zainteresowaniem ko
 
 Rynek pracy w edukacji w 2026 roku wykracza daleko poza tradycyjną szkołę - deficyt nauczycieli przedmiotów ścisłych i języków tworzy realne możliwości, a edukacja cyfrowa (kursy online, korepetycje, L&D korporacyjny) otwiera nowe, często lepiej płatne ścieżki dla osób z kompetencjami dydaktycznymi.
 
-Zastanawiasz się, która ścieżka w edukacji pasuje do Twoich kompetencji? [Rekomendacje ścieżki kariery od Vocare](/roadmap) przeprowadzi bezpłatną analizę i wskaże konkretne kierunki rozwoju.
+Zastanawiasz się, która ścieżka w edukacji pasuje do Twoich kompetencji? [Rekomendacje ścieżki kariery od Vocare](/roadmap) przeprowadzi analizę i wskaże konkretne kierunki rozwoju.
 
 ---
 
