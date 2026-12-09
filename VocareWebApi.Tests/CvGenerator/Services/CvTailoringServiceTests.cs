@@ -52,7 +52,17 @@ namespace VocareWebApi.Tests.CvGenerator.Services
                 Id = id,
                 UserId = UserId,
                 Name = "My CV",
-                CvJson = JsonSerializer.Serialize(new CvDto()),
+                CvJson = JsonSerializer.Serialize(
+                    new CvDto
+                    {
+                        Basics = new CvBasicsDto
+                        {
+                            FirstName = "Ada",
+                            LastName = "Byron",
+                            Email = "ada@example.com",
+                        },
+                    }
+                ),
             };
 
         private static string ChatCompletion(object cvPayload) =>
@@ -123,9 +133,10 @@ namespace VocareWebApi.Tests.CvGenerator.Services
             _cvRepository
                 .Setup(r => r.UpdateAsync(It.IsAny<GeneratedCv>()))
                 .ReturnsAsync((GeneratedCv c) => c);
+            // model zwraca puste pola kontaktowe (tak każe prompt) — serwis przywraca je ze źródła
             var tailored = new
             {
-                basics = new { firstName = "Ada", lastName = "Byron" },
+                basics = new { firstName = "", lastName = "" },
                 skills = new[] { "C#" },
             };
             var handler = FakeHttpMessageHandler.Returning(
@@ -141,7 +152,127 @@ namespace VocareWebApi.Tests.CvGenerator.Services
 
             result.Id.Should().Be(cvId);
             result.CvData.Basics.FirstName.Should().Be("Ada");
+            result.CvData.Basics.Email.Should().Be("ada@example.com");
+            result.CvData.Skills.Should().Equal("C#");
             _cvRepository.Verify(r => r.UpdateAsync(It.IsAny<GeneratedCv>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task TailorCvAsync_DoesNotSendContactDataToModel()
+        {
+            var cvId = Guid.NewGuid();
+            _cvRepository.Setup(r => r.GetByIdAsync(cvId)).ReturnsAsync(Cv(cvId));
+            _cvRepository.Setup(r => r.BelongsToUserAsync(cvId, UserId)).ReturnsAsync(true);
+            _cvRepository
+                .Setup(r => r.UpdateAsync(It.IsAny<GeneratedCv>()))
+                .ReturnsAsync((GeneratedCv c) => c);
+            var handler = FakeHttpMessageHandler.Returning(
+                HttpStatusCode.OK,
+                ChatCompletion(new { skills = new[] { "C#" } })
+            );
+
+            await CreateSut(handler)
+                .TailorCvAsync(
+                    new TailorCvDto { CvId = cvId, JobDescription = "Backend role" },
+                    UserId
+                );
+
+            handler.LastRequestBody.Should().NotContain("Byron");
+            handler.LastRequestBody.Should().NotContain("ada@example.com");
+        }
+
+        // ---------- RestoreFacts / WithoutContactData ----------
+
+        [Fact]
+        public void WithoutContactData_BlanksContactFieldsWithoutTouchingSource()
+        {
+            var source = new CvDto
+            {
+                Basics = new CvBasicsDto
+                {
+                    FirstName = "Ada",
+                    LastName = "Byron",
+                    Email = "ada@example.com",
+                    PhoneNumber = "+48 600 000 000",
+                    Summary = "Analityczka danych",
+                },
+                Social =
+                {
+                    new CvSocialDto { Social = "LinkedIn", Link = "https://x" },
+                },
+            };
+
+            var clone = CvTailoringService.WithoutContactData(source);
+
+            clone.Basics.FirstName.Should().BeEmpty();
+            clone.Basics.LastName.Should().BeEmpty();
+            clone.Basics.Email.Should().BeEmpty();
+            clone.Basics.PhoneNumber.Should().BeEmpty();
+            clone.Basics.Summary.Should().Be("Analityczka danych");
+            clone.Social.Should().BeEmpty();
+            source.Basics.LastName.Should().Be("Byron");
+            source.Social.Should().HaveCount(1);
+        }
+
+        [Fact]
+        public void RestoreFacts_RestoresCompanyAndDatesAndAppendsDroppedEntries()
+        {
+            var source = new CvDto
+            {
+                Basics = new CvBasicsDto
+                {
+                    FirstName = "Ada",
+                    Location = new CvLocationDto { City = "Kraków", Country = "Polska" },
+                },
+                Work =
+                {
+                    new CvWorkEntryDto
+                    {
+                        Company = "Firma A",
+                        Position = "Analityk",
+                        StartDate = "2022-01-01",
+                        EndDate = "Present",
+                    },
+                    new CvWorkEntryDto
+                    {
+                        Company = "Firma B",
+                        Position = "Asystent",
+                        StartDate = "2019-03-01",
+                        EndDate = "2021-12-31",
+                    },
+                },
+                Education = { new CvEducationEntryDto { Institution = "UJ" } },
+                Languages =
+                {
+                    new CvLanguageEntryDto { Language = "Angielski", Fluency = "B2" },
+                },
+            };
+            var tailored = new CvDto
+            {
+                Work =
+                {
+                    // model zmienił nazwę firmy i datę — dopasowanie po firmie przywraca fakty
+                    new CvWorkEntryDto
+                    {
+                        Company = "firma a",
+                        Position = "Data Analyst",
+                        StartDate = "2021-01-01",
+                        EndDate = "Present",
+                    },
+                },
+            };
+
+            CvTailoringService.RestoreFacts(source, tailored);
+
+            tailored.Basics.FirstName.Should().Be("Ada");
+            tailored.Basics.Location.City.Should().Be("Kraków");
+            tailored.Work.Should().HaveCount(2);
+            tailored.Work[0].Company.Should().Be("Firma A");
+            tailored.Work[0].StartDate.Should().Be("2022-01-01");
+            tailored.Work[0].Position.Should().Be("Data Analyst");
+            tailored.Work[1].Company.Should().Be("Firma B");
+            tailored.Education.Should().ContainSingle(e => e.Institution == "UJ");
+            tailored.Languages.Should().HaveCount(1);
         }
 
         // ---------- GenerateCvFromProfileAsync ----------

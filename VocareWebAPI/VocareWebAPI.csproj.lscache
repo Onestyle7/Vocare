@@ -1,4 +1,4 @@
-version=1
+version=2.3
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -8,21 +8,26 @@ version=1
 #   "dotnet.projectsystem.cacheInProjectFolder": true
 
 [project]
+project=VocareWebAPI.csproj
 language=C#
 primary
 lastDtbSucceeded
 
 [properties]
 AssemblyName=VocareWebAPI
-CommandLineArgsForDesignTimeEvaluation=-langversion:preview -define:TRACE
-CompilerGeneratedFilesOutputPath=
+BaseIntermediateOutputPath=<PATH>obj/
+BaseOutputPath=bin/
+DebugSymbols=true
+HotReloadBrowserToolsEnabled=false
+IntermediateOutputPath=obj/Debug/net9.0/
 MaxSupportedLangVersion=13.0
+Optimize=false
+OutputType=Exe
 ProjectAssetsFile=<PATH>obj/project.assets.json
 RootNamespace=VocareWebAPI
-RunAnalyzers=
-RunAnalyzersDuringLiveAnalysis=
-SolutionPath=<PATH>../Vocare.sln
+TargetFramework=net9.0
 TargetFrameworkIdentifier=.NETCoreApp
+TargetFrameworkVersion=v9.0
 TargetPath=<PATH>bin/Debug/net9.0/VocareWebAPI.dll
 TargetRefPath=<PATH>obj/Debug/net9.0/ref/VocareWebAPI.dll
 TemporaryDependencyNodeTargetIdentifier=net9.0
@@ -31,7 +36,7 @@ TemporaryDependencyNodeTargetIdentifier=net9.0
 /noconfig
 /unsafe-
 /checked-
-/nowarn:1701,1702,1701,1702
+/nowarn:1701,1702,1701,1702,8002
 /fullpaths
 /nostdlib+
 /errorreport:prompt
@@ -53,215 +58,340 @@ TemporaryDependencyNodeTargetIdentifier=net9.0
 /warnaserror+:NU1605,SYSLIB0011
 
 [sourceFiles]
-Billing/Configuration/
- SubscriptionPackagesConfiguration.cs
- TokenPackagesConfiguration.cs
 Billing/
+ Configuration/
+  ConsentDiscountConfig.cs
+  LegalOptions.cs
+  SubscriptionPackagesConfiguration.cs
+  TokenPackagesConfiguration.cs
+  TrialConfig.cs
+ Constants/
+  CheckoutMetadataKeys.cs
+  TransactionServiceNames.cs
  Controllers/BillingController.cs
- Models/Dtos/
-  CancelSubscriptionRequestDto.cs
-  CreateCheckoutSessionRequestDto.cs
-  CreateSubscriptionRequestDto.cs
-  PaymentHistoryDto.cs
- Models/Entities/
-  MarketingConsent.cs
-  ServiceCost.cs
-  SubscriptionPackage.cs
-  TokenPackage.cs
-  TokenTransaction.cs
-  UserBilling.cs
- Models/Enums/
-  SubscriptionLevel.cs
-  SubscriptionStatus.cs
-  TransactionType.cs
- Repositories/Implementations/
-  ServiceCostRepository.cs
-  TokenTransactionRepository.cs
-  UserBillingRepository.cs
- Repositories/Interfaces/
-  IServiceCostRepository.cs
-  ITokenTransactionRepository.cs
-  IUserBillingRepository.cs
- Services/Implementations/
-  BillingService.cs
-  StripeService.cs
- Services/Interfaces/
-  IBillingService.cs
-  IStripeService.cs
-CareerAdvisor/Controllers/
- AiController.cs
- MarketAnalysisController.cs
-CareerAdvisor/Models/Config/
- OpenAIConfig.cs
- PerplexityAIConfig.cs
-CareerAdvisor/Models/Dtos/AI/
- AiCareerResponseDto.cs
- CareerRecommendationDto.cs
- FinalRecommendationDto.cs
- PerplexityApiResponseDto.cs
- SwotAnalysisDto.cs
-CareerAdvisor/Models/Dtos/MarketAnalysis/
- AiNarratorDto.cs
- CareerStatisticsDto.cs
- EntryDifficultyDto.cs
- IndustryStatisticsDto.cs
- MarketAnalysisDetailsDto.cs
- MarketAnalysisResponseDto.cs
- MarketTrendsDto.cs
- SalaryProgressionDto.cs
- SkillDemandDto.cs
- WorkAttributesDto.cs
-CareerAdvisor/Models/Entities/AI/
- AiRecommendation.cs
- CareerPath.cs
- NextStep.cs
- SwotAnalysis.cs
-CareerAdvisor/Models/Entities/MarketAnalysis/
- AiNarrator.cs
- CareerStatistics.cs
- EntryDifficulty.cs
- MarketTrends.cs
- SalaryProgression.cs
- SkillDemand.cs
- WorkAttributes.cs
+ Exceptions/
+  CheckoutSessionNotFoundException.cs
+  InActiveSubscriptionException.cs
+  InsufficientTokensException.cs
+  InvalidServiceCostException.cs
+  MissingStripeCustomerException.cs
+  MissingUserEmailException.cs
+  NoActiveSubscriptionException.cs
+  ServiceCostNotFoundException.cs
+  StripeEventInProgressException.cs
+  SubscriptionAlreadyActiveException.cs
+  SubscriptionAlreadyCanceledException.cs
+  SubscriptionPackageNotFoundException.cs
+  TokenPackageNotFoundException.cs
+  UserBillingAlreadyExistsException.cs
+  UserBillingNotFoundException.cs
+  WelcomeBonusAlreadyGrantedException.cs
+ Models/
+  Dtos/
+   CancelSubscriptionRequestDto.cs
+   CheckoutSessionSummaryDto.cs
+   ConsentDiscountInfo.cs
+   ConsentDiscountOffer.cs
+   CreateCheckoutSessionRequestDto.cs
+   CreateSubscriptionRequestDto.cs
+   PaymentHistoryDto.cs
+   PurchaseConfirmationDto.cs
+   SubscriptionDetails.cs
+   TrialSummary.cs
+  Entities/
+   MarketingConsent.cs
+   ProcessedStripeEvent.cs
+   ServiceCost.cs
+   SubscriptionPackage.cs
+   TokenPackage.cs
+   TokenTransaction.cs
+   UserBilling.cs
+  Enums/
+   SubscriptionLevel.cs
+   SubscriptionStatus.cs
+   TransactionType.cs
+ Repositories/
+  Implementations/
+   ServiceCostRepository.cs
+   TokenTransactionRepository.cs
+   UserBillingRepository.cs
+  Interfaces/
+   IServiceCostRepository.cs
+   ITokenTransactionRepository.cs
+   IUserBillingRepository.cs
+ Services/
+  Implementations/
+   BillingService.cs
+   ConsentDiscountService.cs
+   PurchaseConfirmationService.cs
+   StripeService.cs
+   WithdrawalPeriodCalculator.cs
+  Interfaces/
+   IBillingService.cs
+   IConsentDiscountService.cs
+   IPurchaseConfirmationService.cs
+   IStripeService.cs
 CareerAdvisor/
+ Controllers/
+  AiController.cs
+  MarketAnalysisController.cs
+ Exceptions/
+  MarketAnalysisNotFoundException.cs
+  RecommendationNotFoundException.cs
+ Models/
+  Config/
+   OpenAIConfig.cs
+   PerplexityAIConfig.cs
+  Dtos/
+   AI/
+    AiCareerResponseDto.cs
+    CareerRecommendationDto.cs
+    FinalRecommendationDto.cs
+    PerplexityApiResponseDto.cs
+    SwotAnalysisDto.cs
+   MarketAnalysis/
+    AiNarratorDto.cs
+    CareerStatisticsDto.cs
+    EntryDifficultyDto.cs
+    IndustryStatisticsDto.cs
+    MarketAnalysisDetailsDto.cs
+    MarketAnalysisResponseDto.cs
+    MarketTrendsDto.cs
+    SalaryProgressionDto.cs
+    SkillDemandDto.cs
+    WorkAttributesDto.cs
+  Entities/
+   AI/
+    AiRecommendation.cs
+    CareerPath.cs
+    NextStep.cs
+    SwotAnalysis.cs
+   MarketAnalysis/
+    AiNarrator.cs
+    CareerStatistics.cs
+    EntryDifficulty.cs
+    MarketTrends.cs
+    SalaryProgression.cs
+    SkillDemand.cs
+    WorkAttributes.cs
  Profiles/AiRecommendationProfile.cs
- Repositories/Implementations/
-  AiNarratorRepository.cs
-  AiRecommendationRepository.cs
-  CareerStatisticsRepository.cs
-  EntryDifficultyRepository.cs
-  MarketTrendsRepository.cs
-  SalaryProgressionRepository.cs
-  SkillDemandRepository.cs
-  WorkAttributesRepository.cs
- Repositories/Interfaces/
-  IAiNarratorRepository.cs
-  IAiRecommendationRepository.cs
-  ICareerStatisticsRepository.cs
-  IEntryDifficultyRepository.cs
-  IMarketTrendsRepository.cs
-  ISalaryProgressionRepository.cs
-  ISkillDemandRepository.cs
-  IWorkAttributesRepository.cs
- Services/Implementations/
-  MarketAnalysisService.cs
-  OpenAiMarketAnalysisService.cs
-  OpenAIService.cs
-  PerplexityAiService.cs
- Services/Interfaces/
-  IAiService.cs
-  IMarketAnalysisService.cs
+ Repositories/
+  Implementations/
+   AiNarratorRepository.cs
+   AiRecommendationRepository.cs
+   CareerPathRepository.cs
+   CareerStatisticsRepository.cs
+   EntryDifficultyRepository.cs
+   MarketTrendsRepository.cs
+   SalaryProgressionRepository.cs
+   SkillDemandRepository.cs
+   WorkAttributesRepository.cs
+  Interfaces/
+   IAiNarratorRepository.cs
+   IAiRecommendationRepository.cs
+   ICareerPathRepository.cs
+   ICareerStatisticsRepository.cs
+   IEntryDifficultyRepository.cs
+   IMarketTrendsRepository.cs
+   ISalaryProgressionRepository.cs
+   ISkillDemandRepository.cs
+   IWorkAttributesRepository.cs
+ Services/
+  Implementations/
+   CareerRecommendationNormalizer.cs
+   MarketAnalysisNormalizer.cs
+   OpenAiMarketAnalysisService.cs
+   OpenAIService.cs
+   PerplexityAiService.cs
+  Interfaces/
+   IAiService.cs
+   IMarketAnalysisService.cs
 CvGenerator/
  Controllers/CvController.cs
- Models/Dtos/
-  CreateCvDto.cs
-  CvAnalysisResultDto.cs
-  CvBasicsDto.cs
-  CvCertificateEntryDto.cs
-  CvDetailsDto.cs
-  CvDto.cs
-  CvEducationEntryDto.cs
-  CvLanguageEntryDto.cs
-  CvLimitsConfig.cs
-  CvListItemDto.cs
-  CvLocationDto.cs
-  CvProjectDto.cs
-  CvSocialDto.cs
-  CvWorkEntryDto.cs
-  GenerateCvFromProfileDto.cs
-  SectionScoreDto.cs
-  SetDefaultCvDto.cs
-  TailorCvDto.cs
-  UpdateCvDto.cs
- Models/Entities/
-  CvAnalysis.cs
-  GeneratedCvs.cs
- Repositories/Implementations/
-  CvAnalysisRepository.cs
-  GeneratedCvrepository.cs
- Repositories/Interfaces/
-  ICvAnalysisRepository.cs
-  IGeneratedCvRepository.cs
- Services/Implementation/
-  CvAnalysisService.cs
-  CvGenerationService.cs
-  CvManagementService.cs
-  CvTailoringService.cs
- Services/Interfaces/
-  ICvAnalysisService.cs
-  ICvGenerationService.cs
-  ICvManagementService.cs
-  ICvTailoringService.cs
-Extensions/ApplicationBuilderExtensions/
- DatabaseMigrationExtensions.cs
- MiddlewareExtensions.cs
- SecurityHeadersExtensions.cs
-Extensions/ServiceCollectionExtensions/
- AuthenticationExtensions.cs
- ConfigurationsExtensions.cs
- CorsExtensions.cs
- DatabaseExtensions.cs
- DependencyInjectionExtensions.cs
- HttpClientExtensions.cs
- RateLimitingExtensions.cs
- SwaggerExtensions.cs
+ Exceptions/
+  CvAccessDeniedException.cs
+  CvAnalysisNotFoundException.cs
+  CvLimitReachedException.cs
+  CvNotFoundException.cs
+ Models/
+  Dtos/
+   CreateCvDto.cs
+   CvAnalysisResultDto.cs
+   CvBasicsDto.cs
+   CvCertificateEntryDto.cs
+   CvDetailsDto.cs
+   CvDto.cs
+   CvEducationEntryDto.cs
+   CvLanguageEntryDto.cs
+   CvLimitsConfig.cs
+   CvListItemDto.cs
+   CvLocationDto.cs
+   CvProjectDto.cs
+   CvSocialDto.cs
+   CvWorkEntryDto.cs
+   GenerateCvFromProfileDto.cs
+   SectionScoreDto.cs
+   SetDefaultCvDto.cs
+   TailorCvDto.cs
+   UpdateCvDto.cs
+  Entities/
+   CvAnalysis.cs
+   GeneratedCvs.cs
+ Repositories/
+  Implementations/
+   CvAnalysisRepository.cs
+   GeneratedCvrepository.cs
+  Interfaces/
+   ICvAnalysisRepository.cs
+   IGeneratedCvRepository.cs
+ Services/
+  Implementation/
+   CvAnalysisNormalizer.cs
+   CvAnalysisService.cs
+   CvGenerationService.cs
+   CvManagementService.cs
+   CvTailoringService.cs
+  Interfaces/
+   ICvAnalysisService.cs
+   ICvGenerationService.cs
+   ICvManagementService.cs
+   ICvTailoringService.cs
+Extensions/
+ ApplicationBuilderExtensions/
+  DatabaseMigrationExtensions.cs
+  ExceptionHandlingExtensions.cs
+  HangfireExtensions.cs
+  MiddlewareExtensions.cs
+  SecurityHeadersExtensions.cs
+ ServiceCollectionExtensions/
+  AuthenticationExtensions.cs
+  ConfigurationsExtensions.cs
+  CorsExtensions.cs
+  DatabaseExtensions.cs
+  DependencyInjectionExtensions.cs
+  ExceptionHandlingExtensions.cs
+  HangfireExtensions.cs
+  HttpClientExtensions.cs
+  RateLimitingExtensions.cs
+  SwaggerExtensions.cs
 JobOffers/
  BackgroundJobs/JobOfferSyncBackgroundService.cs
  Configuration/JobOfferSyncSettings.cs
  Controllers/
   CronController.cs
   JobOffersController.cs
- Models/Dtos/
-  CareerPathMatchResultDto.cs
-  JobOfferMatchDto.cs
-  MatchDetailsDto.cs
-  ScoredJobOfferDto.cs
- Models/Entities/
-  JobOffer.cs
-  JobOfferLocation.cs
-  JobOfferSkill.cs
-  SkillEmbedding.cs
- Models/Enums/
-  SalaryPeriod.cs
-  SeniorityLevel.cs
- Repositories/Implementations/
-  JobOfferRecommendationRepository.cs
-  JobOfferRepository.cs
-  SkillEmbeddingRepository.cs
- Repositories/Interfaces/
-  IJobOfferRecommendationRepository.cs
-  IJobOfferRepository.cs
-  ISkillEmbeddingRepository.cs
- Services/Implementations/
-  JobOfferMatchingService.cs
-  JobOfferSyncService.cs
-  NoFluffJobsParser.cs
-  ScoringService.cs
-  SkillEmbeddingService.cs
-  SkillMatchingService.cs
- Services/Interfaces/
-  IJobOfferMatchingService.cs
-  IJobOfferSyncService.cs
-  INoFluffJobsParser.cs
-  IScoringService.cs
-  ISkillEmbeddingService.cs
-  ISkillMatchingService.cs
+ Exceptions/
+  CareerPathNotFoundException.cs
+  JobOfferNotFoundException.cs
+  UnsupportedSourceException.cs
+ ExternalClients/SolidJobs/
+  Models/
+   Enums.cs
+   MarketStatistics.cs
+   OfferQuery.cs
+   OfferResponse.cs
+  SolidJobsClient.cs
+  SolidJobsMappingExtensions.cs
+ Models/
+  Dtos/
+   CareerPathMatchResultDto.cs
+   CleanupResult.cs
+   JobOfferDetailsDto.cs
+   JobOfferDtoMappingExtensions.cs
+   JobOfferMatchDto.cs
+   MatchDetailsDto.cs
+   ScoredJobOfferDto.cs
+  Entities/
+   JobOffer.cs
+   JobOfferLocation.cs
+   JobOfferSkill.cs
+   SkillEmbedding.cs
+  Enums/
+   JobOfferSource.cs
+   SalaryPeriod.cs
+   SeniorityLevel.cs
+   SkillLevel.cs
+  Options/NofluffJobsFetchOptions.cs
+  Records/
+   JobOfferSnapshot.cs
+   JobStaleInfo.cs
+ Repositories/
+  Implementations/
+   JobOfferRecommendationRepository.cs
+   JobOfferRepository.cs
+   SkillEmbeddingRepository.cs
+  Interfaces/
+   IJobOfferRecommendationRepository.cs
+   IJobOfferRepository.cs
+   ISkillEmbeddingRepository.cs
+ Services/
+  Implementations/
+   JobOfferDetailsService.cs
+   JobOfferMatchingService.cs
+   JobOfferSyncService.cs
+   NoFluffJobsParser.cs
+   ScoringService.cs
+   SkillEmbeddingService.cs
+   SkillMatchingService.cs
+   SolidJobsParser.cs
+  Interfaces/
+   IJobOfferDetailsService.cs
+   IJobOfferMatchingService.cs
+   IJobOfferProvider.cs
+   IJobOfferSyncService.cs
+   IScoringService.cs
+   ISkillEmbeddingService.cs
+   ISkillMatchingService.cs
+Legal/
+ Configuration/
+  CookieConsentConfig.cs
+  CookieConsentRecordConfiguration.cs
+  LegalDocumentsConfiguration.cs
+  UserConsentsConfiguration.cs
+ Controllers/LegalController.cs
+ Exceptions/
+  EmptyConsentDocumentsException.cs
+  LegalDocumentNotFoundException.cs
+ Jobs/CookieConsentCleanupJob.cs
+ Middlewares/LegalConsentsMiddleware.cs
+ Models/
+  Dtos/
+   AcceptConsentsRequestDto.cs
+   PendingDocumentDto.cs
+   RecordCookieConsentRequestDto.cs
+  Entities/
+   CookieConsentRecord.cs
+   LegalDocument.cs
+   UserConsent.cs
+  Enums/
+   AuthSource.cs
+   ConsentFileType.cs
+   ConsentSource.cs
+   CookieConsentSource.cs
+   LegalDocumentType.cs
+ Repositories/
+  Implementations/LegalRepository.cs
+  Interfaces/ILegalRepository.cs
+ Services/
+  Implementations/LegalService.cs
+  Interfaces/ILegalService.cs
 MarketNews/
  Controllers/MarketNewsController.cs
- Models/Dtos/
-  MarketNewsDetailDto.cs
-  MarketNewsListDto.cs
-  MarketNewsPagedDto.cs
- Models/Entities/MarketNewsEntity.cs
+ Models/
+  Dtos/
+   MarketNewsDetailDto.cs
+   MarketNewsListDto.cs
+   MarketNewsPagedDto.cs
+  Entities/MarketNewsEntity.cs
  Profiles/MarketNewsProfile.cs
  repositories/
   Implementations/MarketNewsRepository.cs
   interfaces/IMarketNewsRepository.cs
- services/Implementations/
-  MarketNewsBackgroundService.cs
-  MarketNewsService.cs
- services/interfaces/IMarketNewsService.cs
+ services/
+  Implementations/
+   MarketNewsBackgroundService.cs
+   MarketNewsService.cs
+  interfaces/IMarketNewsService.cs
 Migrations/
  20250531082919_InitialCreate.cs
  20250531082919_InitialCreate.Designer.cs
@@ -311,439 +441,291 @@ Migrations/
  20260314192928_addSubtitleFieldToEntity.Designer.cs
  20260327195247_AddCvAnalysis.cs
  20260327195247_AddCvAnalysis.Designer.cs
+ 20260409171439_UpdateServiceCostsSeedData.cs
+ 20260409171439_UpdateServiceCostsSeedData.Designer.cs
+ 20260518173715_SplitRoadmapStatus.cs
+ 20260518173715_SplitRoadmapStatus.Designer.cs
+ 20260519172317_addNotoficationSystemEntities.cs
+ 20260519172317_addNotoficationSystemEntities.Designer.cs
+ 20260519195713_addNavigationPropertyToNotifications.cs
+ 20260519195713_addNavigationPropertyToNotifications.Designer.cs
+ 20260606195721_AddMarketAnalysisCount.cs
+ 20260606195721_AddMarketAnalysisCount.Designer.cs
+ 20260606204034_AddProfileAttributes.cs
+ 20260606204034_AddProfileAttributes.Designer.cs
+ 20260722175130_AddUniqueIndexReferenceNumberAndSource.cs
+ 20260722175130_AddUniqueIndexReferenceNumberAndSource.Designer.cs
+ 20260831203333_AddConsentManagementSystem.cs
+ 20260831203333_AddConsentManagementSystem.Designer.cs
+ 20260831211945_SeedBaselineLegalDocuments.cs
+ 20260831211945_SeedBaselineLegalDocuments.Designer.cs
+ 20260901193451_RenameAuthSourceConsentSourceAndConsentFileTypeToLegalDocumentType.cs
+ 20260901193451_RenameAuthSourceConsentSourceAndConsentFileTypeToLegalDocumentType.Designer.cs
+ 20260903193318_AddSkillLevelToJobOffer.cs
+ 20260903193318_AddSkillLevelToJobOffer.Designer.cs
+ 20260919220504_AddUserSoftDeleteAndAntiAbuseRegistry.cs
+ 20260919220504_AddUserSoftDeleteAndAntiAbuseRegistry.Designer.cs
+ 20260926190656_BackfillWelcomeBonusTransactions.cs
+ 20260926190656_BackfillWelcomeBonusTransactions.Designer.cs
+ 20260927182726_AddUniqueWelcomeBonusIndex.cs
+ 20260927182726_AddUniqueWelcomeBonusIndex.Designer.cs
+ 20261001212912_AddUserIdToAccountAntiAbuseRegistry.cs
+ 20261001212912_AddUserIdToAccountAntiAbuseRegistry.Designer.cs
+ 20261003155808_AddCascadeDeleteToCareerAdvisorRelations.cs
+ 20261003155808_AddCascadeDeleteToCareerAdvisorRelations.Designer.cs
+ 20261012143952_UpdateLegalDocumentVersions.cs
+ 20261012143952_UpdateLegalDocumentVersions.Designer.cs
+ 20261023203621_AddTrialAndDiscountFlagsToAntiAbuseRegistry.cs
+ 20261023203621_AddTrialAndDiscountFlagsToAntiAbuseRegistry.Designer.cs
+ 20261023210755_AddProcessedStripeEvents.cs
+ 20261023210755_AddProcessedStripeEvents.Designer.cs
+ 20261030184315_AddCompletedAtToProcessedStripeEvents.cs
+ 20261030184315_AddCompletedAtToProcessedStripeEvents.Designer.cs
+ 20261031141512_AddTermsOfServiceVersion20261102.cs
+ 20261031141512_AddTermsOfServiceVersion20261102.Designer.cs
+ 20261109211242_AddJobOfferSoftDelete.cs
+ 20261109211242_AddJobOfferSoftDelete.Designer.cs
+ 20261115104942_AddCookieConsentRecords.cs
+ 20261115104942_AddCookieConsentRecords.Designer.cs
+ 20261116184037_AddJobOfferIsActiveIndex.cs
+ 20261116184037_AddJobOfferIsActiveIndex.Designer.cs
+ 20261117190720_PostponeTermsOfServiceVersion20261117.cs
+ 20261117190720_PostponeTermsOfServiceVersion20261117.Designer.cs
  AppDbContextModelSnapshot.cs
+Notifications/
+ Controllers/NotificationController.cs
+ Exceptions/NotificationNotFoundException.cs
+ Models/
+  Entities/Notification.cs
+  Enums/NotificationType.cs
+ Repositories/
+  Implementations/NotificationRepository.cs
+  Interfaces/INotificationRepository.cs
+ Services/
+  Implementations/NotificationService.cs
+  Interfaces/INotificationService.cs
 obj/Debug/net9.0/
  .NETCoreApp,Version=v9.0.AssemblyAttributes.cs
  VocareWebAPI.AssemblyInfo.cs
  VocareWebAPI.GlobalUsings.g.cs
-Program.cs
-RoadmapService/Controllers/
- RoadmapController.cs
- RoadmapPhasesController.cs
- RoadmapStepsController.cs
-RoadmapService/Models/Dtos/
- AddStepRequestDto.cs
- GeneratedPhaseDto.cs
- GeneratedRoadmapDto.cs
- GeneratedStepDto.cs
- GenerateRoadmapRequestDto.cs
- RoadmapGenerationRequest.cs
- RoadmapListItemDto.cs
- RoadmapPhaseResponseDto.cs
- RoadmapResponseDto.cs
- RoadmapStepResponseDto.cs
- StepPositionDto.cs
- UpdatePositionsRequestDto.cs
- UpdateStepRequestDto.cs
-RoadmapService/Models/Entities/
- Roadmap.cs
- RoadmapPhase.cs
- RoadmapStep.cs
-RoadmapService/Models/Enums/
- RoadmapStatus.cs
- StepStatus.cs
- StepType.cs
-RoadmapService/Repositories/
- Implementations/RoadmapRepository.cs
- Interfaces/IRoadmapRepository.cs
-RoadmapService/Services/Implementations/
- CareerRoadmapService.cs
- RoadmapGeneratorService.cs
- RoadmapPhaseService.cs
- RoadmapStepService.cs
-RoadmapService/Services/Interfaces/
- ICareerRoadmapService.cs
- IRoadmapGeneratorService.cs
- IRoadmapPhaseService.cs
- IRoadmapStepService.cs
-RoadmapService/Services/Prompts/RoadmapPromptBuilder.cs
-Shared/
- Data/AppDbContext.cs
- Models/Result.cs
+RoadmapService/
+ Controllers/
+  RoadmapController.cs
+  RoadmapPhasesController.cs
+  RoadmapStepsController.cs
+ Exceptions/
+  DuplicateRoadmapException.cs
+  InvalidRoadmapStateException.cs
+  InvalidRoadmapTimeHorizontException.cs
+  PhaseStepLimitReachedException.cs
+  RoadmapAccessDeniedException.cs
+  RoadmapLimitReachedException.cs
+  RoadmapNotFoundException.cs
+  RoadmapPhaseNotFoundException.cs
+  RoadmapStepNotFoundException.cs
+ Jobs/
+  Implementations/RoadmapGenerationJob.cs
+  Interfaces/IRoadmapGenerationJob.cs
+ Models/
+  Dtos/
+   AddStepRequestDto.cs
+   GeneratedPhaseDto.cs
+   GeneratedRoadmapDto.cs
+   GeneratedStepDto.cs
+   GenerateRoadmapRequestDto.cs
+   RoadmapGenerationRequest.cs
+   RoadmapListItemDto.cs
+   RoadmapPhaseResponseDto.cs
+   RoadmapResponseDto.cs
+   RoadmapStepResponseDto.cs
+   StepPositionDto.cs
+   UpdatePositionsRequestDto.cs
+   UpdateStepRequestDto.cs
+  Entities/
+   Roadmap.cs
+   RoadmapPhase.cs
+   RoadmapStep.cs
+  Enums/
+   GenerationStatus.cs
+   LifecycleStatus.cs
+   StepStatus.cs
+   StepType.cs
+ Repositories/
+  Implementations/RoadmapRepository.cs
+  Interfaces/IRoadmapRepository.cs
  Services/
-  Implementations/OpenAIEmbeddingService.cs
-  Interfaces/IEmbeddingService.cs
-UserManagement/Controllers/
- AuthController.cs
- MarketingController.cs
- UserProfileController.cs
-UserManagement/Models/Dtos/
- CertificateEntryDto.cs
- EducationEntryDto.cs
- FinancialSurveyDto.cs
- ForgotPasswordDto.cs
- GoogleTokenRequest.cs
- GoogleUserInfo.cs
- GoogleVerifyRequest.cs
- LanguageEntryDto.cs
- LinkedInVerifyRequest.cs
- LoginRequest.cs
- RefreshRequest.cs
- RegisterRequest.cs
- ResetPasswordDto.cs
- UpdateMarketingConsentDto.cs
- UserProfileDto.cs
- WorkExperienceEntryDto.cs
-UserManagement/Models/Entities/
- CertificateEntry.cs
- CvParseHistory.cs
- EducationEntry.cs
- FinancialSurvey.cs
- LanguageEntry.cs
- User.cs
- UserProfile.cs
- UserRegistrationConfig.cs
- WorkExperienceEntry.cs
-UserManagement/Models/Enums/
- PersonalityType.cs
- Risk.cs
-UserManagement/Models/Results/
- ForgotPassowrdResult.cs
- LoginResult.cs
- LogoutResult.cs
- OAuthLoginResult.cs
- RefreshResult.cs
- RegisterResult.cs
- ResetPasswordResult.cs
- ValidateResetTokenResult.cs
+  Implementations/
+   CareerRoadmapService.cs
+   RoadmapGeneratorService.cs
+   RoadmapPhaseService.cs
+   RoadmapStepService.cs
+  Interfaces/
+   ICareerRoadmapService.cs
+   IRoadmapGeneratorService.cs
+   IRoadmapPhaseService.cs
+   IRoadmapStepService.cs
+  Prompts/RoadmapPromptBuilder.cs
+Shared/
+ Configuration/InternalApiOptions.cs
+ Data/AppDbContext.cs
+ ExceptionHandling/GlobalExceptionHandler.cs
+ Exceptions/
+  AiServiceException.cs
+  BusinessRuleException.cs
+  ConflictException.cs
+  DomainException.cs
+  ForbiddenException.cs
+  NotFoundException.cs
+ Extensions/
+  DateTimeExtensions.cs
+  HtmlTextExtensions.cs
+ Filters/RequireInternalApiKeyAttribute.cs
+ Hangfire/HangfireDashboardAuthFilter.cs
+ Prompts/
+  PromptFormatting.cs
+  UserProfilePromptFormatter.cs
+ Results/
+  Error.cs
+  Result.cs
+  ResultExtensions.cs
+ Services/
+  Implementations/
+   ClientInfoProvider.cs
+   OpenAIEmbeddingService.cs
+  Interfaces/
+   IClientInfoProvider.cs
+   IEmbeddingService.cs
 UserManagement/
+ Configuration/
+  AccountAntiAbuseRegistriesConfiguration.cs
+  AntiAbuseOptions.cs
+ Controllers/
+  AuthController.cs
+  DashboardController.cs
+  MarketingController.cs
+  UserProfileController.cs
+ Exceptions/
+  CvImportLimitReachedException.cs
+  CvParsingFailedException.cs
+  FileSizeExceededException.cs
+  MarketingConsentAlreadyActiveException.cs
+  MarketingConsentNotActiveException.cs
+  ProfileAttributesNotFoundException.cs
+  UnsupportedFileFormatException.cs
+  UserProfileNotFoundException.cs
+ Models/
+  Dtos/
+   CertificateEntryDto.cs
+   DashboardSummaryDto.cs
+   DeleteAccountRequestDto.cs
+   EducationEntryDto.cs
+   EmailAttachment.cs
+   FinancialSurveyDto.cs
+   ForgotPasswordDto.cs
+   GoogleTokenRequest.cs
+   GoogleUserInfo.cs
+   GoogleVerifyRequest.cs
+   LanguageEntryDto.cs
+   LinkedInVerifyRequest.cs
+   LoginRequest.cs
+   ProfileAttributesDto.cs
+   RefreshRequest.cs
+   RegisterRequest.cs
+   ResetPasswordDto.cs
+   SalaryProgressDto.cs
+   UpdateMarketingConsentDto.cs
+   UserProfileDto.cs
+   WorkExperienceEntryDto.cs
+  Entities/
+   AccountAntiAbuseRegistry.cs
+   CertificateEntry.cs
+   CvParseHistory.cs
+   EducationEntry.cs
+   FinancialSurvey.cs
+   LanguageEntry.cs
+   ProfileAttributes.cs
+   User.cs
+   UserProfile.cs
+   UserRegistrationConfig.cs
+   WorkExperienceEntry.cs
+  Enums/
+   PersonalityType.cs
+   Risk.cs
+   WelcomeBonusStatus.cs
+  Results/
+   ForgotPassowrdResult.cs
+   LoginResult.cs
+   LogoutResult.cs
+   OAuthLoginResult.cs
+   RefreshResult.cs
+   RegisterResult.cs
+   ResetPasswordResult.cs
+   ValidateResetTokenResult.cs
+   WelcomeBonusResult.cs
  Profiles/UserProfileMappingProfile.cs
- Repositories/Implementations/
-  CvParseHistoryRepository.cs
-  MarketingConsentRepository.cs
-  UserProfileRepository.cs
- Repositories/Interfaces/
-  ICvParseHistoryRepository.cs
-  IMarketingConsentRepository.cs
-  IUserProfileRepository.cs
- Services/Implementations/
-  AuthenticationService.cs
-  CvParserService.cs
-  EmailService.cs
-  UserProfileService.cs
-  UserSetupService.cs
- Services/Interfaces/
-  IAuthenticationServiceOwn.cs
-  ICvParserService.cs
-  IEmailService.cs
-  IUserSetupService.cs
+ Repositories/
+  Implementations/
+   AccountAntiAbuseRepository.cs
+   CvParseHistoryRepository.cs
+   DashboardRepository.cs
+   MarketingConsentRepository.cs
+   ProfileAttributesRepository.cs
+   UserDataCleanupRepository.cs
+   UserProfileRepository.cs
+  Interfaces/
+   IAccountAntiAbuseReporitory.cs
+   ICvParseHistoryRepository.cs
+   IDashboardRepository.cs
+   IMarketingConsentRepository.cs
+   IProfileAttributesRepository.cs
+   IUserDataCleanupRepository.cs
+   IUserProfileRepository.cs
+ Services/
+  Implementations/
+   AuthenticationService.cs
+   CvParserService.cs
+   DashboardService.cs
+   EmailHashService.cs
+   EmailService.cs
+   PriorAccountService.cs
+   TokenService.cs
+   UserDeletionService.cs
+   UserProfileService.cs
+   UserSetupService.cs
+  Interfaces/
+   IAuthenticationServiceOwn.cs
+   ICvParserService.cs
+   IDashboardService.cs
+   IEmailHashService.cs
+   IEmailService.cs
+   IPriorAccountService.cs
+   ITokenService.cs
+   IUserDeletionService.cs
+   IUserSetupService.cs
  UserRegistrationHandler.cs
+Program.cs
+
+[frameworkPacks]
+Microsoft.AspNetCore.App.Ref
+Microsoft.NETCore.App.Ref
 
 [metadataReferences]
-<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/9.0.1/ref/net9.0/
- Microsoft.AspNetCore.Antiforgery.dll
- Microsoft.AspNetCore.Authentication.Abstractions.dll
- Microsoft.AspNetCore.Authentication.BearerToken.dll
- Microsoft.AspNetCore.Authentication.Cookies.dll
- Microsoft.AspNetCore.Authentication.Core.dll
- Microsoft.AspNetCore.Authentication.dll
- Microsoft.AspNetCore.Authentication.OAuth.dll
- Microsoft.AspNetCore.Authorization.dll
- Microsoft.AspNetCore.Authorization.Policy.dll
- Microsoft.AspNetCore.Components.Authorization.dll
- Microsoft.AspNetCore.Components.dll
- Microsoft.AspNetCore.Components.Endpoints.dll
- Microsoft.AspNetCore.Components.Forms.dll
- Microsoft.AspNetCore.Components.Server.dll
- Microsoft.AspNetCore.Components.Web.dll
- Microsoft.AspNetCore.Connections.Abstractions.dll
- Microsoft.AspNetCore.CookiePolicy.dll
- Microsoft.AspNetCore.Cors.dll
- Microsoft.AspNetCore.DataProtection.Abstractions.dll
- Microsoft.AspNetCore.DataProtection.dll
- Microsoft.AspNetCore.DataProtection.Extensions.dll
- Microsoft.AspNetCore.Diagnostics.Abstractions.dll
- Microsoft.AspNetCore.Diagnostics.dll
- Microsoft.AspNetCore.Diagnostics.HealthChecks.dll
- Microsoft.AspNetCore.dll
- Microsoft.AspNetCore.HostFiltering.dll
- Microsoft.AspNetCore.Hosting.Abstractions.dll
- Microsoft.AspNetCore.Hosting.dll
- Microsoft.AspNetCore.Hosting.Server.Abstractions.dll
- Microsoft.AspNetCore.Html.Abstractions.dll
- Microsoft.AspNetCore.Http.Abstractions.dll
- Microsoft.AspNetCore.Http.Connections.Common.dll
- Microsoft.AspNetCore.Http.Connections.dll
- Microsoft.AspNetCore.Http.dll
- Microsoft.AspNetCore.Http.Extensions.dll
- Microsoft.AspNetCore.Http.Features.dll
- Microsoft.AspNetCore.Http.Results.dll
- Microsoft.AspNetCore.HttpLogging.dll
- Microsoft.AspNetCore.HttpOverrides.dll
- Microsoft.AspNetCore.HttpsPolicy.dll
- Microsoft.AspNetCore.Identity.dll
- Microsoft.AspNetCore.Localization.dll
- Microsoft.AspNetCore.Localization.Routing.dll
- Microsoft.AspNetCore.Metadata.dll
- Microsoft.AspNetCore.Mvc.Abstractions.dll
- Microsoft.AspNetCore.Mvc.ApiExplorer.dll
- Microsoft.AspNetCore.Mvc.Core.dll
- Microsoft.AspNetCore.Mvc.Cors.dll
- Microsoft.AspNetCore.Mvc.DataAnnotations.dll
- Microsoft.AspNetCore.Mvc.dll
- Microsoft.AspNetCore.Mvc.Formatters.Json.dll
- Microsoft.AspNetCore.Mvc.Formatters.Xml.dll
- Microsoft.AspNetCore.Mvc.Localization.dll
- Microsoft.AspNetCore.Mvc.Razor.dll
- Microsoft.AspNetCore.Mvc.RazorPages.dll
- Microsoft.AspNetCore.Mvc.TagHelpers.dll
- Microsoft.AspNetCore.Mvc.ViewFeatures.dll
- Microsoft.AspNetCore.OutputCaching.dll
- Microsoft.AspNetCore.RateLimiting.dll
- Microsoft.AspNetCore.Razor.dll
- Microsoft.AspNetCore.Razor.Runtime.dll
- Microsoft.AspNetCore.RequestDecompression.dll
- Microsoft.AspNetCore.ResponseCaching.Abstractions.dll
- Microsoft.AspNetCore.ResponseCaching.dll
- Microsoft.AspNetCore.ResponseCompression.dll
- Microsoft.AspNetCore.Rewrite.dll
- Microsoft.AspNetCore.Routing.Abstractions.dll
- Microsoft.AspNetCore.Routing.dll
- Microsoft.AspNetCore.Server.HttpSys.dll
- Microsoft.AspNetCore.Server.IIS.dll
- Microsoft.AspNetCore.Server.IISIntegration.dll
- Microsoft.AspNetCore.Server.Kestrel.Core.dll
- Microsoft.AspNetCore.Server.Kestrel.dll
- Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.dll
- Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.dll
- Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.dll
- Microsoft.AspNetCore.Session.dll
- Microsoft.AspNetCore.SignalR.Common.dll
- Microsoft.AspNetCore.SignalR.Core.dll
- Microsoft.AspNetCore.SignalR.dll
- Microsoft.AspNetCore.SignalR.Protocols.Json.dll
- Microsoft.AspNetCore.StaticAssets.dll
- Microsoft.AspNetCore.StaticFiles.dll
- Microsoft.AspNetCore.WebSockets.dll
- Microsoft.AspNetCore.WebUtilities.dll
- Microsoft.Extensions.Configuration.CommandLine.dll
- Microsoft.Extensions.Configuration.EnvironmentVariables.dll
- Microsoft.Extensions.Configuration.Ini.dll
- Microsoft.Extensions.Configuration.KeyPerFile.dll
- Microsoft.Extensions.Configuration.Xml.dll
- Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions.dll
- Microsoft.Extensions.Diagnostics.HealthChecks.dll
- Microsoft.Extensions.Features.dll
- Microsoft.Extensions.FileProviders.Composite.dll
- Microsoft.Extensions.Hosting.Abstractions.dll
- Microsoft.Extensions.Hosting.dll
- Microsoft.Extensions.Localization.Abstractions.dll
- Microsoft.Extensions.Localization.dll
- Microsoft.Extensions.Logging.Configuration.dll
- Microsoft.Extensions.Logging.Console.dll
- Microsoft.Extensions.Logging.Debug.dll
- Microsoft.Extensions.Logging.EventLog.dll
- Microsoft.Extensions.Logging.EventSource.dll
- Microsoft.Extensions.Logging.TraceSource.dll
- Microsoft.Extensions.ObjectPool.dll
- Microsoft.Extensions.Options.DataAnnotations.dll
- Microsoft.Extensions.WebEncoders.dll
- Microsoft.JSInterop.dll
- Microsoft.Net.Http.Headers.dll
- System.Diagnostics.EventLog.dll
- System.Security.Cryptography.Xml.dll
- System.Threading.RateLimiting.dll
-<DOTNET>/packs/Microsoft.NETCore.App.Ref/9.0.1/ref/net9.0/
- Microsoft.CSharp.dll
- Microsoft.VisualBasic.Core.dll
- Microsoft.VisualBasic.dll
- Microsoft.Win32.Primitives.dll
- Microsoft.Win32.Registry.dll
- mscorlib.dll
- netstandard.dll
- System.AppContext.dll
- System.Buffers.dll
- System.Collections.Concurrent.dll
- System.Collections.dll
- System.Collections.Immutable.dll
- System.Collections.NonGeneric.dll
- System.Collections.Specialized.dll
- System.ComponentModel.Annotations.dll
- System.ComponentModel.DataAnnotations.dll
- System.ComponentModel.dll
- System.ComponentModel.EventBasedAsync.dll
- System.ComponentModel.Primitives.dll
- System.ComponentModel.TypeConverter.dll
- System.Configuration.dll
- System.Console.dll
- System.Core.dll
- System.Data.Common.dll
- System.Data.DataSetExtensions.dll
- System.Data.dll
- System.Diagnostics.Contracts.dll
- System.Diagnostics.Debug.dll
- System.Diagnostics.DiagnosticSource.dll
- System.Diagnostics.FileVersionInfo.dll
- System.Diagnostics.Process.dll
- System.Diagnostics.StackTrace.dll
- System.Diagnostics.TextWriterTraceListener.dll
- System.Diagnostics.Tools.dll
- System.Diagnostics.TraceSource.dll
- System.Diagnostics.Tracing.dll
- System.dll
- System.Drawing.dll
- System.Drawing.Primitives.dll
- System.Dynamic.Runtime.dll
- System.Formats.Asn1.dll
- System.Formats.Tar.dll
- System.Globalization.Calendars.dll
- System.Globalization.dll
- System.Globalization.Extensions.dll
- System.IO.Compression.Brotli.dll
- System.IO.Compression.dll
- System.IO.Compression.FileSystem.dll
- System.IO.Compression.ZipFile.dll
- System.IO.dll
- System.IO.FileSystem.AccessControl.dll
- System.IO.FileSystem.dll
- System.IO.FileSystem.DriveInfo.dll
- System.IO.FileSystem.Primitives.dll
- System.IO.FileSystem.Watcher.dll
- System.IO.IsolatedStorage.dll
- System.IO.MemoryMappedFiles.dll
- System.IO.Pipelines.dll
- System.IO.Pipes.AccessControl.dll
- System.IO.Pipes.dll
- System.IO.UnmanagedMemoryStream.dll
- System.Linq.dll
- System.Linq.Expressions.dll
- System.Linq.Parallel.dll
- System.Linq.Queryable.dll
- System.Memory.dll
- System.Net.dll
- System.Net.Http.dll
- System.Net.Http.Json.dll
- System.Net.HttpListener.dll
- System.Net.Mail.dll
- System.Net.NameResolution.dll
- System.Net.NetworkInformation.dll
- System.Net.Ping.dll
- System.Net.Primitives.dll
- System.Net.Quic.dll
- System.Net.Requests.dll
- System.Net.Security.dll
- System.Net.ServicePoint.dll
- System.Net.Sockets.dll
- System.Net.WebClient.dll
- System.Net.WebHeaderCollection.dll
- System.Net.WebProxy.dll
- System.Net.WebSockets.Client.dll
- System.Net.WebSockets.dll
- System.Numerics.dll
- System.Numerics.Vectors.dll
- System.ObjectModel.dll
- System.Reflection.DispatchProxy.dll
- System.Reflection.dll
- System.Reflection.Emit.dll
- System.Reflection.Emit.ILGeneration.dll
- System.Reflection.Emit.Lightweight.dll
- System.Reflection.Extensions.dll
- System.Reflection.Metadata.dll
- System.Reflection.Primitives.dll
- System.Reflection.TypeExtensions.dll
- System.Resources.Reader.dll
- System.Resources.ResourceManager.dll
- System.Resources.Writer.dll
- System.Runtime.CompilerServices.Unsafe.dll
- System.Runtime.CompilerServices.VisualC.dll
- System.Runtime.dll
- System.Runtime.Extensions.dll
- System.Runtime.Handles.dll
- System.Runtime.InteropServices.dll
- System.Runtime.InteropServices.JavaScript.dll
- System.Runtime.InteropServices.RuntimeInformation.dll
- System.Runtime.Intrinsics.dll
- System.Runtime.Loader.dll
- System.Runtime.Numerics.dll
- System.Runtime.Serialization.dll
- System.Runtime.Serialization.Formatters.dll
- System.Runtime.Serialization.Json.dll
- System.Runtime.Serialization.Primitives.dll
- System.Runtime.Serialization.Xml.dll
- System.Security.AccessControl.dll
- System.Security.Claims.dll
- System.Security.Cryptography.Algorithms.dll
- System.Security.Cryptography.Cng.dll
- System.Security.Cryptography.Csp.dll
- System.Security.Cryptography.dll
- System.Security.Cryptography.Encoding.dll
- System.Security.Cryptography.OpenSsl.dll
- System.Security.Cryptography.Primitives.dll
- System.Security.Cryptography.X509Certificates.dll
- System.Security.dll
- System.Security.Principal.dll
- System.Security.Principal.Windows.dll
- System.Security.SecureString.dll
- System.ServiceModel.Web.dll
- System.ServiceProcess.dll
- System.Text.Encoding.CodePages.dll
- System.Text.Encoding.dll
- System.Text.Encoding.Extensions.dll
- System.Text.Encodings.Web.dll
- System.Text.Json.dll
- System.Text.RegularExpressions.dll
- System.Threading.Channels.dll
- System.Threading.dll
- System.Threading.Overlapped.dll
- System.Threading.Tasks.Dataflow.dll
- System.Threading.Tasks.dll
- System.Threading.Tasks.Extensions.dll
- System.Threading.Tasks.Parallel.dll
- System.Threading.Thread.dll
- System.Threading.ThreadPool.dll
- System.Threading.Timer.dll
- System.Transactions.dll
- System.Transactions.Local.dll
- System.ValueTuple.dll
- System.Web.dll
- System.Web.HttpUtility.dll
- System.Windows.dll
- System.Xml.dll
- System.Xml.Linq.dll
- System.Xml.ReaderWriter.dll
- System.Xml.Serialization.dll
- System.Xml.XDocument.dll
- System.Xml.XmlDocument.dll
- System.Xml.XmlSerializer.dll
- System.Xml.XPath.dll
- System.Xml.XPath.XDocument.dll
- WindowsBase.dll
 <NUGET>/
  automapper/14.0.0/lib/net8.0/AutoMapper.dll
+ dapper.aot/1.0.48/lib/net8.0/Dapper.AOT.dll
+ dapper/2.0.123/lib/net5.0/Dapper.dll
+ hangfire.aspnetcore/1.8.23/lib/netcoreapp3.0/Hangfire.AspNetCore.dll
+ hangfire.core/1.8.23/lib/netstandard2.0/Hangfire.Core.dll
+ hangfire.netcore/1.8.23/lib/netstandard2.1/Hangfire.NetCore.dll
+ hangfire.postgresql/1.21.1/lib/netstandard2.0/Hangfire.PostgreSql.dll
  microsoft.aspnetcore.authentication.google/9.0.7/lib/net9.0/Microsoft.AspNetCore.Authentication.Google.dll
- microsoft.aspnetcore.cryptography.internal/9.0.3/lib/net9.0/Microsoft.AspNetCore.Cryptography.Internal.dll
- microsoft.aspnetcore.cryptography.keyderivation/9.0.3/lib/net9.0/Microsoft.AspNetCore.Cryptography.KeyDerivation.dll
  microsoft.aspnetcore.identity.entityframeworkcore/9.0.3/lib/net9.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
  microsoft.aspnetcore.identity.ui/9.0.3/lib/net9.0/Microsoft.AspNetCore.Identity.UI.dll
  microsoft.aspnetcore.openapi/9.0.1/lib/net9.0/Microsoft.AspNetCore.OpenApi.dll
  microsoft.entityframeworkcore.abstractions/9.0.3/lib/net8.0/Microsoft.EntityFrameworkCore.Abstractions.dll
  microsoft.entityframeworkcore.relational/9.0.3/lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll
  microsoft.entityframeworkcore/9.0.3/lib/net8.0/Microsoft.EntityFrameworkCore.dll
- microsoft.extensions.caching.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.Caching.Abstractions.dll
- microsoft.extensions.caching.memory/9.0.3/lib/net9.0/Microsoft.Extensions.Caching.Memory.dll
- microsoft.extensions.configuration.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.Abstractions.dll
- microsoft.extensions.configuration.binder/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.Binder.dll
- microsoft.extensions.configuration.fileextensions/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.FileExtensions.dll
- microsoft.extensions.configuration.json/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.Json.dll
- microsoft.extensions.configuration.usersecrets/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.UserSecrets.dll
- microsoft.extensions.configuration/9.0.3/lib/net9.0/Microsoft.Extensions.Configuration.dll
- microsoft.extensions.dependencyinjection.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
- microsoft.extensions.dependencyinjection/9.0.3/lib/net9.0/Microsoft.Extensions.DependencyInjection.dll
- microsoft.extensions.diagnostics.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.Diagnostics.Abstractions.dll
- microsoft.extensions.diagnostics/9.0.3/lib/net9.0/Microsoft.Extensions.Diagnostics.dll
- microsoft.extensions.fileproviders.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.FileProviders.Abstractions.dll
- microsoft.extensions.fileproviders.embedded/9.0.3/lib/net9.0/Microsoft.Extensions.FileProviders.Embedded.dll
- microsoft.extensions.fileproviders.physical/9.0.3/lib/net9.0/Microsoft.Extensions.FileProviders.Physical.dll
- microsoft.extensions.filesystemglobbing/9.0.3/lib/net9.0/Microsoft.Extensions.FileSystemGlobbing.dll
  microsoft.extensions.http.polly/9.0.3/lib/netstandard2.0/Microsoft.Extensions.Http.Polly.dll
- microsoft.extensions.http/9.0.3/lib/net9.0/Microsoft.Extensions.Http.dll
- microsoft.extensions.identity.core/9.0.3/lib/net9.0/Microsoft.Extensions.Identity.Core.dll
- microsoft.extensions.identity.stores/9.0.3/lib/net9.0/Microsoft.Extensions.Identity.Stores.dll
- microsoft.extensions.logging.abstractions/9.0.3/lib/net9.0/Microsoft.Extensions.Logging.Abstractions.dll
- microsoft.extensions.logging/9.0.3/lib/net9.0/Microsoft.Extensions.Logging.dll
- microsoft.extensions.options.configurationextensions/9.0.3/lib/net9.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll
- microsoft.extensions.options/9.0.3/lib/net9.0/Microsoft.Extensions.Options.dll
- microsoft.extensions.primitives/9.0.3/lib/net9.0/Microsoft.Extensions.Primitives.dll
  microsoft.openapi/1.6.23/lib/netstandard2.0/Microsoft.OpenApi.dll
  netescapades.aspnetcore.securityheaders/1.1.0/lib/netcoreapp3.1/NetEscapades.AspNetCore.SecurityHeaders.dll
  newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll
@@ -771,36 +753,42 @@ UserManagement/
  system.security.cryptography.protecteddata/8.0.0/lib/net8.0/System.Security.Cryptography.ProtectedData.dll
 
 [analyzerReferences]
-<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/9.0.1/analyzers/dotnet/cs/
- Microsoft.AspNetCore.App.Analyzers.dll
- Microsoft.AspNetCore.App.CodeFixes.dll
- Microsoft.AspNetCore.Components.Analyzers.dll
-<DOTNET>/packs/Microsoft.NETCore.App.Ref/9.0.1/analyzers/dotnet/cs/
- Microsoft.Interop.ComInterfaceGenerator.dll
- Microsoft.Interop.JavaScript.JSImportGenerator.dll
- Microsoft.Interop.LibraryImportGenerator.dll
- Microsoft.Interop.SourceGeneration.dll
- System.Text.RegularExpressions.Generator.dll
-<DOTNET>/sdk/9.0.102/Sdks/Microsoft.NET.Sdk.Razor/source-generators/
- Microsoft.AspNetCore.Razor.Utilities.Shared.dll
- Microsoft.CodeAnalysis.Razor.Compiler.dll
- Microsoft.Extensions.ObjectPool.dll
- System.Collections.Immutable.dll
-<DOTNET>/sdk/9.0.102/Sdks/Microsoft.NET.Sdk.Web/analyzers/cs/
- Microsoft.AspNetCore.Analyzers.dll
- Microsoft.AspNetCore.Mvc.Analyzers.dll
-<DOTNET>/sdk/9.0.102/Sdks/Microsoft.NET.Sdk/analyzers/
- Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
- Microsoft.CodeAnalysis.NetAnalyzers.dll
-<NUGET>/microsoft.codeanalysis.analyzers/3.3.4/analyzers/dotnet/cs/
- Microsoft.CodeAnalysis.Analyzers.dll
- Microsoft.CodeAnalysis.CSharp.Analyzers.dll
+<NETSDK>/Sdks/
+ Microsoft.NET.Sdk.Razor/source-generators/
+  Microsoft.AspNetCore.Razor.Utilities.Shared.dll
+  Microsoft.CodeAnalysis.Razor.Compiler.dll
+ Microsoft.NET.Sdk.Web/analyzers/cs/
+  Microsoft.AspNetCore.Analyzers.dll
+  Microsoft.AspNetCore.Mvc.Analyzers.dll
+ Microsoft.NET.Sdk/analyzers/
+  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
+  Microsoft.CodeAnalysis.NetAnalyzers.dll
 <NUGET>/
+ dapper.aot/1.0.48/analyzers/dotnet/
+  Dapper.AOT.Analyzers.dll
+  Microsoft.SqlServer.TransactSql.ScriptDom.dll
+ microsoft.codeanalysis.analyzers/3.3.4/analyzers/dotnet/cs/
+  Microsoft.CodeAnalysis.Analyzers.dll
+  Microsoft.CodeAnalysis.CSharp.Analyzers.dll
  microsoft.entityframeworkcore.analyzers/9.0.3/analyzers/dotnet/cs/Microsoft.EntityFrameworkCore.Analyzers.dll
- microsoft.extensions.logging.abstractions/9.0.3/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Logging.Generators.dll
- microsoft.extensions.options/9.0.3/analyzers/dotnet/roslyn4.4/cs/Microsoft.Extensions.Options.SourceGeneration.dll
- system.text.json/9.0.3/analyzers/dotnet/roslyn4.4/cs/System.Text.Json.SourceGeneration.dll
+
+[sdkAnalyzerConfigPolicy]
+Microsoft.NET.Sdk/analyzers
 
 [analyzerConfigFiles]
-<DOTNET>/sdk/9.0.102/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_9_default.globalconfig
+../.editorconfig
 obj/Debug/net9.0/VocareWebAPI.GeneratedMSBuildEditorConfig.editorconfig
+
+[projectReferences]
+
+[capabilities]
+AspNetCore
+CrossPlatformExecutable
+DotNetCoreRazor
+DotNetCoreWeb
+LocalUserSecrets
+NativeAOT
+OpenApiGenerateDocuments
+Pack
+SupportsHotReload
+Web

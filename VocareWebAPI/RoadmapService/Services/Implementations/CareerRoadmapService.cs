@@ -98,14 +98,12 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
 
             await _roadmapRepository.AddAsync(roadmap);
 
-            var roadmapRequest = new RoadmapGenerationRequest
-            {
-                CareerPathName = careerPath.CareerName,
-                RequiredSkills = userProfile.Skills,
-                UserSkills = userProfile.Skills.Concat(userProfile.SoftSkills).ToList(),
-                SuggestedSeniority = careerPath.SuggestedSeniority,
-                TimeHorizonMonths = timeHorizonMonths,
-            };
+            var roadmapRequest = RoadmapGenerationRequest.Create(
+                careerPath,
+                userProfile,
+                timeHorizonMonths,
+                DateTime.UtcNow
+            );
 
             var jobId = _backgroundJobClient.Enqueue<IRoadmapGenerationJob>(job =>
                 job.GenerateAsync(roadmap.Id, roadmapRequest, null!) // Ustawiam null bo Hangfire go napisze kolejkując joba
@@ -225,14 +223,12 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
             var careerPath = await _careerPathRepository.GetByIdAsync(roadmap.CareerPathId);
             var userProfile = await _userProfileRepository.GetUserProfileByIdAsync(userId);
 
-            var roadmapRequest = new RoadmapGenerationRequest
-            {
-                CareerPathName = careerPath.CareerName,
-                RequiredSkills = userProfile.Skills,
-                UserSkills = userProfile.Skills.Concat(userProfile.SoftSkills).ToList(),
-                SuggestedSeniority = careerPath.SuggestedSeniority,
-                TimeHorizonMonths = roadmap.TimeHorizonMonths,
-            };
+            var roadmapRequest = RoadmapGenerationRequest.Create(
+                careerPath,
+                userProfile,
+                roadmap.TimeHorizonMonths,
+                DateTime.UtcNow
+            );
 
             var jobId = _backgroundJobClient.Enqueue<IRoadmapGenerationJob>(job =>
                 job.GenerateAsync(roadmap.Id, roadmapRequest, null!)
