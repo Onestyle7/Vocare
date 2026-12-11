@@ -11,6 +11,7 @@ using VocareWebAPI.Models.OpenAIConfig;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.Repositories.Interfaces;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.Shared.Prompts;
 
 namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 {
@@ -26,6 +27,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
         private readonly IWorkAttributesRepository _workAttributesRepository;
         private readonly IEntryDifficultyRepository _entryDifficultyRepository;
         private readonly IAiNarratorRepository _aiNarratorRepository;
+        private readonly IUserProfileRepository _userProfileRepository;
         private readonly ILogger<OpenAiMarketAnalysisService> _logger;
 
         public OpenAiMarketAnalysisService(
@@ -39,7 +41,8 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             ISalaryProgressionRepository salaryProgressionRepository,
             IWorkAttributesRepository workAttributesRepository,
             IEntryDifficultyRepository entryDifficultyRepository,
-            IAiNarratorRepository aiNarratorRepository
+            IAiNarratorRepository aiNarratorRepository,
+            IUserProfileRepository userProfileRepository
         )
         {
             _httpClient = httpClient;
@@ -52,6 +55,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             _workAttributesRepository = workAttributesRepository;
             _entryDifficultyRepository = entryDifficultyRepository;
             _aiNarratorRepository = aiNarratorRepository;
+            _userProfileRepository = userProfileRepository;
             _logger = logger;
         }
 
@@ -66,21 +70,20 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                     $"Recommendation {recommendation.Id} has no userprofile loaded"
                 ); // Nie obsługujemy customowo bo nigdy nie powinnien się wydarzyć, ale dobrze to zostawić na przyszłość, jeśli zmienimy sposób pobierania rekomendacji
 
-            var prompt = BuildPrompt(recommendation);
+            // Repozytorium rekomendacji ładuje profil bez kolekcji (doświadczenie, edukacja, języki, finanse),
+            // a prompt potrzebuje pełnego profilu, żeby ocenić brakujące umiejętności i realne widełki.
+            var fullProfile = await _userProfileRepository.GetUserProfileByIdAsync(userId);
+            if (fullProfile != null)
+                recommendation.UserProfile = fullProfile;
 
+            var today = DateTime.UtcNow;
             var requestBody = new
             {
                 model = _config.Model,
                 messages = new[]
                 {
-                    new
-                    {
-                        role = "system",
-                        content = "Jesteś ekspertem analuzy rynku pracy z wieloletnią widzą o trendach zatrudnienia. "
-                            + "Twoje analizy są oparte na realnych danych statystycznych. "
-                            + "Zawsze odpowiadasz w formacie JSON z konkretnymi wartościami liczbowymi.",
-                    },
-                    new { role = "user", content = prompt },
+                    new { role = "system", content = BuildSystemPrompt(today) },
+                    new { role = "user", content = BuildUserPrompt(recommendation, today) },
                 },
                 response_format = new { type = "json_object" },
             };
@@ -92,7 +95,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                 );
 
                 var responseContent = await response.Content.ReadAsStringAsync();
-                _logger.LogInformation("OpenAI API Response: {responseContent}", responseContent);
+                _logger.LogDebug("OpenAI API Response: {responseContent}", responseContent);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -126,13 +129,18 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 
                 var result = JsonSerializer.Deserialize<MarketAnalysisResponseDto>(
                     jsonContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    PromptFormatting.AiJsonOptions
                 );
 
                 if (result == null)
                     throw new AiServiceException("Failed to parse market analysis JSON.");
 
                 InitializeNullProperties(result);
+                MarketAnalysisNormalizer.Normalize(
+                    result,
+                    recommendation.CareerPaths,
+                    UserProfilePromptFormatter.AllSkills(recommendation.UserProfile)
+                );
                 await SaveMarketAnalysisToDatabase(result, recommendation.Id);
 
                 return result;
@@ -144,165 +152,111 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             }
         }
 
-        private string BuildPrompt(AiRecommendation recommendation)
+        internal static string BuildSystemPrompt(DateTime today) =>
+            $"""
+                Jesteś analitykiem polskiego rynku pracy. Przekładasz wiedzę o rynku na uczciwe, praktyczne wnioski dla osoby, która wybiera ścieżkę kariery. Nie zawyżasz stawek, nie koloryzujesz szans na zatrudnienie i nie piszesz ogólników. Zwracasz się do użytkownika w 2. osobie ("masz", "możesz"), bez używania imienia. Wszystkie teksty piszesz po polsku.
+                {PromptFormatting.TodayLine(today)}
+                Odpowiadasz wyłącznie poprawnym JSON-em.
+                """;
+
+        internal static string BuildUserPrompt(AiRecommendation recommendation, DateTime today)
         {
+            var paths = string.Join(
+                "\n",
+                recommendation.CareerPaths.Select(
+                    (cp, i) =>
+                        $"{i + 1}. \"{cp.CareerName}\" — poziom: {cp.SuggestedSeniority}; dopasowanie profilu: {cp.Probability}%; wymagane umiejętności: {(cp.RequiredSkills.Any() ? string.Join(", ", cp.RequiredSkills) : "nie podano")}"
+                )
+            );
+
             return $$"""
-                Jesteś analitykiem rynku pracy, który przekłada surowe dane na zrozumiałe wnioski dla osoby szukającej pracy. Twoim priorytetem jest uczciwość: nie zawyżaj stawek (podawaj realne widełki dla poziomu stanowiska z rekomendacji) i nie koloryzuj szans na zatrudnienie. Twoje analizy mają pomóc użytkownikowi podjąć świadomą decyzję o ścieżce kariery.
+                PROFIL UŻYTKOWNIKA
+                {{UserProfilePromptFormatter.Describe(
+                    recommendation.UserProfile,
+                    today,
+                    includeFinances: true
+                )}}
 
-                Rekomendowane ścieżki kariery:
-                {{string.Join(", ", recommendation.CareerPaths.Select(cp => cp.CareerName))}}
+                REKOMENDOWANE ŚCIEŻKI KARIERY
+                {{paths}}
+                Ścieżka główna: {{recommendation.PrimaryPath}}
+                Uzasadnienie doradcy: {{recommendation.Justification}}
+                Cel długoterminowy: {{recommendation.LongTermGoal}}
 
-                Uzasadnienie rekomendacji:
-                {{recommendation.Justification}}
-
-                Długoterminowy cel użytkownika:
-                {{recommendation.LongTermGoal}}
-
-                Zaplanowane kolejne kroki:
-                {{string.Join(", ", recommendation.NextSteps.Select(ns => ns.Step))}}
-
-                Lokalizacja użytkownika:
-                {{recommendation.UserProfile.Country}}, {{recommendation.UserProfile.Address}}
-
-                Wygeneruj SZCZEGÓŁOWĄ analizę rynku pracy w formacie JSON (język polski):
-
+                Przygotuj analizę rynku pracy dla powyższych ścieżek. Zwróć JSON w dokładnie tej strukturze:
                 {
-                "marketAnalysis": {
-                    "industryStatistics": [
-                    {
-                        "industry": "Nazwa branży",(nazwa branży jest nazwą rekomendowanej ściezki kariery)
-                        "minSalary": 6000,
-                        "maxSalary": 18000,
-                        "employmentRate": 85,
-                        "growthForecast": "Wysoki wzrost - 15% rocznie",
-                        
-                        "salaryProgression": [
-                        {
-                            "careerLevel": "Junior",
-                            "yearsOfExperience": "0-2",
-                            "minSalary": 5000,
-                            "maxSalary": 7000,
-                            "averageSalary": 6000
-                        },
-                        {
-                            "careerLevel": "Mid",
-                            "yearsOfExperience": "2-5",
-                            "minSalary": 8000,
-                            "maxSalary": 12000,
-                            "averageSalary": 10000
-                        },
-                        {
-                            "careerLevel": "Senior",
-                            "yearsOfExperience": "5-8",
-                            "minSalary": 12000,
-                            "maxSalary": 18000,
-                            "averageSalary": 15000
-                        },
-                        {
-                            "careerLevel": "Lead/Expert",
-                            "yearsOfExperience": "8+",
-                            "minSalary": 18000,
-                            "maxSalary": 30000,
-                            "averageSalary": 24000
-                        }
+                    "marketAnalysis": {
+                        "industryStatistics": [
+                            {
+                                "industry": "string",
+                                "minSalary": 0,
+                                "maxSalary": 0,
+                                "employmentRate": 0,
+                                "growthForecast": "string",
+                                "salaryProgression": [
+                                    { "careerLevel": "Junior", "yearsOfExperience": "0-2", "minSalary": 0, "maxSalary": 0, "averageSalary": 0 },
+                                    { "careerLevel": "Mid", "yearsOfExperience": "2-5", "minSalary": 0, "maxSalary": 0, "averageSalary": 0 },
+                                    { "careerLevel": "Senior", "yearsOfExperience": "5-8", "minSalary": 0, "maxSalary": 0, "averageSalary": 0 },
+                                    { "careerLevel": "Lead/Expert", "yearsOfExperience": "8+", "minSalary": 0, "maxSalary": 0, "averageSalary": 0 }
+                                ],
+                                "workAttributes": {
+                                    "stressLevel": 0,
+                                    "analyticalThinking": 0,
+                                    "creativity": 0,
+                                    "teamwork": 0,
+                                    "independence": 0,
+                                    "routineVsDynamic": 0,
+                                    "customerFacing": 0,
+                                    "technicalDepth": 0
+                                },
+                                "entryDifficulty": {
+                                    "difficultyScore": 0,
+                                    "difficultyLevel": "string",
+                                    "missingSkillsCount": 0,
+                                    "missingSkills": ["string"],
+                                    "matchingSkillsCount": 0,
+                                    "estimatedTimeToReady": "string",
+                                    "explanation": "string"
+                                },
+                                "aiNarrator": {
+                                    "salaryInsight": "string",
+                                    "workStyleInsight": "string",
+                                    "entryAdvice": "string",
+                                    "motivationalMessage": "string",
+                                    "personalizedRecommendation": "string"
+                                }
+                            }
                         ],
-                        
-                        "workAttributes": {
-                        "stressLevel": 7,
-                        "analyticalThinking": 9,
-                        "creativity": 6,
-                        "teamwork": 8,
-                        "independence": 7,
-                        "routineVsDynamic": 8,
-                        "customerFacing": 4,
-                        "technicalDepth": 9
-                        },
-                        
-                        "entryDifficulty": {
-                        "difficultyScore": 65,
-                        "difficultyLevel": "Średnie",
-                        "missingSkillsCount": 2,
-                        "missingSkills": ["React", "TypeScript"],
-                        "matchingSkillsCount": 5,
-                        "estimatedTimeToReady": "3-6 miesięcy",
-                        "explanation": "Masz solidne podstawy w programowaniu, ale brakuje Ci znajomości nowoczesnych frameworków frontendowych. Po 3-6 miesiącach intensywnej nauki będziesz gotowy na pierwsze aplikacje."
-                        },
-                        
-                        "aiNarrator": {
-                        "salaryInsight": "Widzę, że początkowe zarobki na poziomie Junior (5000-7000 PLN) mogą wydawać się skromne, ale ta ścieżka ma jedną z najszybszych progresji w branży IT. Już po 2-3 latach możesz zarabiać dwukrotnie więcej, a doświadczeni specjaliści osiągają 15000-18000 PLN. To inwestycja, która naprawdę się opłaca.",
-                        
-                        "workStyleInsight": "Ten zawód wymaga wysokiego poziomu myślenia analitycznego (9/10) i oferuje sporą dynamikę pracy (8/10). Będziesz mieć przestrzeń na samodzielną pracę (7/10), ale również wiele okazji do współpracy zespołowej (8/10). Poziom stresu jest umiarkowany (7/10), co oznacza challenging work, ale z możliwością zarządzania obciążeniem.",
-                        
-                        "entryAdvice": "Twój profil pasuje do tej ścieżki w 75%. Widzę, że masz {{recommendation.UserProfile.Skills.Count}} umiejętności z listy wymaganych, co jest bardzo dobrym startem. Aby zwiększyć swoje szanse w tej branży, skoncentruj się na zdobyciu 2-3 brakujących umiejętności w ciągu najbliższych 3-6 miesięcy. Polecam kursy online i projekty osobiste - to najszybsza droga do pierwszej pracy.",
-                        
-                        "motivationalMessage": "Pamiętaj - każdy ekspert w tej branży kiedyś był początkującym. Twoje obecne umiejętności w {{string.Join(
-                    ", ",
-                    recommendation.UserProfile.Skills.Take(3)
-                )}} to solidna podstawa. Rynek pracy w {{recommendation.UserProfile.Country}} jest bardzo przyjazny dla osób wchodzących do tej branży. Nie bój się aplikować nawet jeśli nie spełniasz 100%% wymagań - większość pracodawców stawia na potencjał i chęć rozwoju.",
-                        
-                        "personalizedRecommendation": "Na podstawie Twojego profilu, widzę że ta branża oferuje najlepsze perspektywy. {{(
-                    recommendation.UserProfile.WorkExperience?.Any() == true
-                        ? "Twoje doświadczenie w "
-                            + recommendation.UserProfile.WorkExperience.First().Position
-                            + " będzie dodatkowym atutem."
-                        : "Brak doświadczenia nie jest przeszkodą - wiele firm szuka właśnie osób z Twoim profilem."
-                )}} Ta ścieżka pozwoli Ci wykorzystać Twoje mocne strony."
-                        }
+                        "skillDemand": [
+                            { "skill": "string", "demandLevel": "string", "industry": "string" }
+                        ],
+                        "marketTrends": [
+                            { "trendName": "string", "description": "string", "impact": "string" }
+                        ]
                     }
-                    ],
-                    
-                    "skillDemand": [
-                    {
-                        "skill": "Nazwa umiejętności",
-                        "demandLevel": "bardzo wysoki",
-                        "industry": "IT"
-                    }
-                    ],
-                    
-                    "marketTrends": [
-                    {
-                        "trendName": "Nazwa trendu",
-                        "description": "Szczegółowy opis trendu",
-                        "impact": "Konkretny wpływ na kandydatów"
-                    }
-                    ]
                 }
-                }
-                 KLUCZOWE WYMAGANIA:
 
-                1. SALARY PROGRESSION - Wygeneruj REALISTYCZNE zarobki dla 4 poziomów
-                2. WORK ATTRIBUTES - Oceń każdy atrybut w skali 0-10
-                3. ENTRY DIFFICULTY - Oblicz trudność na podstawie porównania umiejętności
-                4. AI NARRATOR - Spersonalizowane, empatyczne komentarze
-                5. Min 3 branże, 5 umiejętności, 3 trendy
-
-                WYMAGANIA:
-                1. Wygeneruj dokładnie taki format JSON z danymi dla:
-                   - CO NAJMNIEJ 3 branż powiązanych z rekomendowanymi ścieżkami
-                   - CO NAJMNIEJ 5 umiejętności związanych z rekomendowanymi ścieżkami
-                   - CO NAJMNIEJ 3 trendy rynkowe istotne dla rekomendowanych ścieżek
-
-                2. Wszystkie dane muszą być:
-                   - Realistyczne i oparte na aktualnej wiedzy o rynku pracy
-                   - Dostosowane do lokalizacji użytkownika ({{recommendation.UserProfile.Country}})
-                   - Spójne z rekomendowanymi ścieżkami kariery
-                   - Konkretne (używaj liczb, procentów, konkretnych prognoz)
-
-                3. Dla statystyk branżowych:
-                   - employmentRate: Traktuj to jako "Wskaźnik łatwości wejścia". 100 = biorą każdego chętnego, 20 = bardzo duża konkurencja, trudno o pierwszą pracę. Dostosuj tę liczbę do poziomu Junior/Mid/Senior wynikającego z rekomendacji.
-                   - Wynagrodzenia w PLN (brutto miesięcznie) minSalary/maxSalary: MUSZĄ dotyczyć poziomu stanowiska z rekomendacji. Jeśli rekomendacja to "Młodszy Specjalista", podaj stawki dla juniora, a nie średnią rynkową dla seniorów.
-                   - growthForecast: Unikaj korpo-bełkotu. Napisz prosto, np. "Stabilnie, ale mało nowych rekrutacji" zamiast "Saturacja rynku na poziomie ujemnym".
-
-                4. Dla umiejętności:
-                   - Używaj dokładnie skali: niski/średni/wysoki/bardzo wysoki
-                   - Przypisz do konkretnej branży
-
-                5. Dla trendów:
-                   - Skup się na trendach rekrutacyjnych, a nie tylko technologicznych (np. "Wydłużone procesy rekrutacyjne", "Wymagane portfolio", "Powrót do biur").
-                   - W polu impact napisz, co to oznacza dla kandydata (np. "Będziesz musiał wysłać 2x więcej CV niż rok temu" zamiast "Wzrost konkurencyjności o 15%").
-
-                WAŻNE: Zwróć TYLKO czysty JSON bez żadnych dodatkowych objaśnień, komentarzy czy tekstu.
-                Pamiętaj: odpowiedź musi być w języku polskim i zawierać realistyczne dane rynkowe(wszystkie teksty, nazwy, opisy po polsku).
+                ZASADY
+                1. industryStatistics: DOKŁADNIE jeden element na każdą rekomendowaną ścieżkę, w tej samej kolejności. Pole "industry" = nazwa ścieżki skopiowana dokładnie (bez cudzysłowów).
+                2. salaryProgression: 4 poziomy jak w strukturze; kwoty w PLN brutto miesięcznie (umowa o pracę), realne dla lokalizacji użytkownika; min ≤ average ≤ max i rosnąco między poziomami. Każda ścieżka ma własne, uczciwie oszacowane stawki.
+                3. minSalary/maxSalary karty = widełki z salaryProgression dla poziomu tej ścieżki (pole "poziom" powyżej).
+                4. employmentRate (0-100) = łatwość wejścia na rynek na poziomie tej ścieżki: 100 = łatwo o pierwszą ofertę, 20 = bardzo duża konkurencja.
+                5. growthForecast: jedno proste zdanie, np. "Stabilnie, ale mało nowych rekrutacji".
+                6. workAttributes: każdy atrybut w skali 0-10 dla tej konkretnej roli; routineVsDynamic: 0 = rutyna, 10 = duża dynamika.
+                7. entryDifficulty:
+                   - difficultyScore 0-100, gdzie 100 = bardzo trudno;
+                   - missingSkills: umiejętności z wymagań ścieżki (lub typowe dla roli), których użytkownik NIE ma w profilu; krótkie nazwy 1-4 słowa, np. "Power BI", "SQL zaawansowany". Nie wpisuj umiejętności, które użytkownik już ma na wystarczającym poziomie, ani języka, który zna na wymaganym poziomie;
+                   - missingSkillsCount i matchingSkillsCount zostaw 0 (liczymy je automatycznie);
+                   - estimatedTimeToReady: np. "2-3 miesiące";
+                   - explanation: 2-3 zdania odnoszące się do konkretnego doświadczenia użytkownika.
+                8. aiNarrator: każde pole 2-4 zdania, konkretnie o tym użytkowniku i tej ścieżce, bez frazesów i obietnic:
+                   - salaryInsight: zarobki na starcie w porównaniu z obecnym i oczekiwanym wynagrodzeniem użytkownika oraz tempo progresji;
+                   - workStyleInsight: jak wygląda ta praca (odwołaj się do workAttributes) w porównaniu z tym, co użytkownik robi teraz;
+                   - entryAdvice: 2-3 najważniejsze działania zwiększające szanse użytkownika. Jeśli podajesz procent dopasowania, użyj wartości "dopasowanie profilu" z listy ścieżek;
+                   - motivationalMessage: wspierająco, ale uczciwie; nie pisz, że rynek jest przyjazny, jeśli konkurencja jest duża;
+                   - personalizedRecommendation: czy i kiedy wybrać tę ścieżkę na tle pozostałych.
+                9. skillDemand: 5-10 umiejętności istotnych dla tych ścieżek; "skill" krótko (1-4 słowa); "demandLevel" dokładnie jedno z: niski, średni, wysoki, bardzo wysoki; "industry" = dokładna nazwa jednej ze ścieżek.
+                10. marketTrends: 3-5 trendów rekrutacyjnych (nie tylko technologicznych) istotnych dla tych ścieżek; "impact" mówi wprost, co to oznacza dla użytkownika.
                 """;
         }
 

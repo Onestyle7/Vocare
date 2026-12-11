@@ -8,6 +8,7 @@ using VocareWebAPI.CvGenerator.Repositories.Interfaces;
 using VocareWebAPI.CvGenerator.Services.Interfaces;
 using VocareWebAPI.Models.OpenAIConfig;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.Shared.Prompts;
 using static VocareWebAPI.Services.PerplexityAiService;
 
 namespace VocareWebAPI.CvGenerator.Services.Implementation
@@ -51,7 +52,10 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
             {
                 throw new CvAccessDeniedException(cvId);
             }
-            var prompt = BuildPrompt(cv.CvJson, cv.TargetPosition);
+            var prompt = BuildPrompt(
+                CvAnalysisNormalizer.SanitizeCvJson(cv.CvJson),
+                cv.TargetPosition
+            );
             var requestBody = new
             {
                 model = _config.Model,
@@ -60,9 +64,10 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
                     new
                     {
                         role = "system",
-                        content = "Jesteś ekspertem doradztwa zawodowego z wieloletnim doświadczeniem. "
-                            + "Twoje analizy są oparte na aktualnych trendach rynkowych i realnych danych. "
-                            + "Zawsze odpowiadasz w formacie JSON.",
+                        content = "Jesteś doświadczoną rekruterką i doradczynią kariery na polskim rynku pracy. "
+                            + "Oceniasz treść CV tak, jak zrobiłby to rekruter dla danego stanowiska: uczciwie, konsekwentnie i konkretnie. "
+                            + PromptFormatting.TodayLine(DateTime.UtcNow)
+                            + " Odpowiadasz wyłącznie poprawnym JSON-em.",
                     },
                     new { role = "user", content = prompt },
                 },
@@ -101,20 +106,28 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
 
                 var result = JsonSerializer.Deserialize<CvAnalysisResultDto>(
                     content,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    PromptFormatting.AiJsonOptions
                 );
                 if (result == null)
                 {
-                    throw new AiServiceException(
-                        "Failed to parse career recommendations from JSON"
-                    );
+                    throw new AiServiceException("Failed to parse CV analysis from JSON");
                 }
+                CvAnalysisNormalizer.Normalize(
+                    result,
+                    hasTargetPosition: !string.IsNullOrWhiteSpace(cv.TargetPosition)
+                );
 
                 var analysis = new CvAnalysis
                 {
                     Id = Guid.NewGuid(),
                     CvId = cvId,
-                    ResultJson = content,
+                    ResultJson = JsonSerializer.Serialize(
+                        result,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                        }
+                    ),
                     CvVersionAtAnalysis = cv.Version,
                 };
                 await _cvAnalysisRepository.SaveAsync(analysis);
@@ -147,50 +160,58 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
                 ) ?? throw new AiServiceException("Failed to deserialize reulst");
         }
 
-        private string BuildPrompt(string cvJson, string? targetPosition)
+        internal static string BuildPrompt(string cvJson, string? targetPosition)
         {
-            var positionContext = !string.IsNullOrEmpty(targetPosition)
-                ? $"STANOWISKO DOCELOWE: {targetPosition}\nOceń dopasowanie CV do tego stanowiska w targetPositionScore."
-                : "Brak stanowiska docelowego — ustaw targetPositionScore na 0.";
+            var hasTarget = !string.IsNullOrWhiteSpace(targetPosition);
+            var positionContext = hasTarget
+                ? $"STANOWISKO DOCELOWE: {targetPosition}\nOceniaj sekcje, wynik ogólny i rekomendacje pod kątem tego stanowiska."
+                : "STANOWISKO DOCELOWE: brak. Ustaw targetPositionScore na 0 i oceniaj CV pod kątem zawodu wynikającego z doświadczenia.";
 
             return $$"""
-                Przeanalizuj poniższe CV i oceń jego jakość. Odpowiedz WYŁĄCZNIE poprawnym JSONem.
+                Przeanalizuj poniższe CV i oceń jakość jego treści. Odpowiedz WYŁĄCZNIE poprawnym JSON-em po polsku.
 
+                {{positionContext}}
 
+                SKALA OCEN (dla sekcji i wyniku ogólnego):
+                - 90-100: wzorcowo — kompletne, konkretne, z mierzalnymi efektami, dopasowane do stanowiska
+                - 70-89: dobrze — drobne braki
+                - 40-69: przeciętnie — ogólnikowe opisy, brak konkretów lub istotne braki
+                - 1-39: słabo — szczątkowe lub mało wiarygodne informacje
+                - 0: sekcja pusta (wtedy jeden insight: "Sekcja pusta — uzupełnij dane" lub krótka informacja, czy w tym zawodzie warto ją uzupełnić)
 
                 ZASADY OCENY:
-                1. OverallScore (0-100) — ogólna jakość CV.
-                2. TargetPositionScore (0-100) — dopasowanie do stanowiska docelowego (jeśli podane w CV). Jeśli brak stanowiska, ustaw 0.
-                3. Oceń każdą sekcję osobno w SectionScores. Sekcje: Basics, Work, Education, Certificates, Skills, Languages, Projects, Social.                
-                4. Dla każdej sekcji podaj konkretne, actionable insighty — co poprawić, czego brakuje.
-                5. TopImprovements — 3 najważniejsze zmiany, które najbardziej podniosą jakość CV.
+                1. sectionScores: dokładnie 8 sekcji w kolejności: Basics, Work, Education, Certificates, Skills, Languages, Projects, Social (nazwy dokładnie takie).
+                2. overallScore (0-100): ocena całości z perspektywy rekrutera. Największą wagę mają Work, Skills i podsumowanie w Basics. Puste sekcje opcjonalne (Projects, Certificates, Social) obniżają wynik ogólny tylko wtedy, gdy w tym zawodzie są typowo oczekiwane (np. projekty/portfolio dla juniorów IT, analityków i ról kreatywnych; LinkedIn praktycznie zawsze).
+                3. targetPositionScore (0-100): jaki odsetek kluczowych wymagań typowych dla stanowiska docelowego CV wiarygodnie pokazuje (umiejętności, doświadczenie, poziom).
+                4. Kryteria sekcji:
+                   - Basics: kompletność danych kontaktowych i lokalizacji (wartości oznaczone "[podano]" są wypełnione — ich treść ukryto ze względów prywatności), jakość podsumowania zawodowego.
+                   - Work: konkretne obowiązki i osiągnięcia (najlepiej mierzalne), daty, progresja.
+                   - Education: uczelnia, kierunek, stopień, daty.
+                   - Certificates: trafność dla stanowiska, rozpoznawalność wydawcy, aktualność.
+                   - Skills: liczba, konkret, dopasowanie do stanowiska.
+                   - Languages: czy podano języki ważne dla stanowiska i czy każdy ma poziom. Poziom wybiera się z listy: Beginner, Conversational, Advanced, Proficient, Native speaker. Język z wybranym poziomem jest kompletny. Nie proponuj skali CEFR ani innego opisu poziomu, bo edytor tego nie pozwala; możesz zaproponować inny poziom z tej listy lub dodanie języka.
+                   - Projects: opisy, linki, powiązanie z kompetencjami.
+                   - Social: LinkedIn; GitHub lub portfolio tylko dla ról technicznych, analitycznych i kreatywnych.
+                   Sekcji hobbies nie oceniaj.
+                5. Daty z bieżącego miesiąca lub wcześniejsze oraz "Present" są poprawne — nie zgłaszaj ich jako błędu.
 
-                KRYTERIA OCENY SEKCJI:
-                - Basics: kompletność danych (imię, email, telefon, lokalizacja, podsumowanie zawodowe)
-                - Work: opisy obowiązków (konkretne, z mierzalnymi efektami), daty, progresja kariery
-                - Education: kompletność (uczelnia, kierunek, stopień, daty)
-                - Skills: ilość, różnorodność, dopasowanie do stanowiska docelowego
-                - Languages: poziomy biegłości
-                - Projects: opisy, linki, powiązanie z kompetencjami
-                - Social: obecność LinkedIn, GitHub, portfolio
-                - Certificates: aktualność, renoma wydawcy, dopasowanie do stanowiska docelowego
+                ZASADY REKOMENDACJI (insights i topImprovements):
+                - Każda rekomendacja ma być konkretna i wykonalna; gdy to możliwe, odwołuj się do konkretnej pozycji CV (np. stanowiska lub firmy) i podaj przykład lepszego sformułowania.
+                - Proponuj wyłącznie zmiany możliwe w edytorze CV, który ma tylko te pola: basics (imię, nazwisko, e-mail, telefon, podsumowanie, miasto, kraj), work (firma, stanowisko, daty, lista obowiązków), education (uczelnia, stopień, kierunek, daty, opis), certificates (nazwa, data), skills (lista nazw), languages (język, poziom wybierany z listy: Beginner, Conversational, Advanced, Proficient, Native speaker), projects (nazwa, opis, link), social (nazwa serwisu, link), hobbies. Np. wydawcę certyfikatu można dopisać w jego nazwie, a poziom umiejętności w nazwie umiejętności.
+                - Nie zachęcaj do wpisywania umiejętności ani doświadczenia, których CV nie potwierdza. Brakującą kompetencję opisz jako lukę do uzupełnienia (np. "Jeśli znasz Power BI, dopisz go; jeśli nie, to najważniejsza luka do nadrobienia").
+                - insights: 1-4 na sekcję.
+                - topImprovements: dokładnie 3 zmiany o największym wpływie na ocenę, od najważniejszej; każda zaczyna się od czasownika w trybie rozkazującym.
 
                 WYMAGANY FORMAT JSON:
                 {
-                    "overallScore": 75,
-                    "targetPositionScore": 60,
+                    "overallScore": 0,
+                    "targetPositionScore": 0,
                     "sectionScores": [
-                        {
-                            "sectionName": "Work",
-                            "score": 80,
-                            "insights": ["Dodaj mierzalne efekty do opisu stanowiska", "Brak opisu obowiązków w jednej pozycji"]
-                        }
+                        { "sectionName": "Basics", "score": 0, "insights": ["string"] }
                     ],
-                    "topImprovements": ["Dodaj podsumowanie zawodowe", "Rozwiń opisy doświadczenia o konkretne liczby", "Dodaj link do portfolio"]
+                    "topImprovements": ["string", "string", "string"]
                 }
 
-                Jeśli sekcja jest pusta lub nie istnieje, daj score 0 i insight "Sekcja pusta — uzupełnij dane".
-                {{positionContext}}
                 CV DO ANALIZY:
                 {{cvJson}}
                 """;

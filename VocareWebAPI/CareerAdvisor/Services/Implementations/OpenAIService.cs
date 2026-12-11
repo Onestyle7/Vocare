@@ -10,6 +10,7 @@ using VocareWebAPI.Models.OpenAIConfig;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.Services;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.Shared.Prompts;
 using VocareWebAPI.Shared.Services.Interfaces;
 
 namespace VocareWebAPI.CareerAdvisor.Services.Implementations
@@ -46,20 +47,14 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 
         public async Task<AiCareerResponseDto> GetCareerRecommendationsAsync(UserProfile profile)
         {
-            var prompt = BuildPrompt(profile);
+            var today = DateTime.UtcNow;
             var requestBody = new
             {
                 model = _config.Model,
                 messages = new[]
                 {
-                    new
-                    {
-                        role = "assistant",
-                        content = "Jesteś ekspertem doradztwa zawodowego z wieloletnim doświadczeniem. "
-                            + "Twoje analizy są oparte na aktualnych trendach rynkowych i realnych danych. "
-                            + "Zawsze odpowiadasz w formacie JSON.",
-                    },
-                    new { role = "user", content = prompt },
+                    new { role = "system", content = BuildSystemPrompt(today) },
+                    new { role = "user", content = BuildUserPrompt(profile, today) },
                 },
                 response_format = new { type = "json_object" },
             };
@@ -97,7 +92,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                 //Parsowanie JSON z odpowiedzi OpenAI
                 var result = JsonSerializer.Deserialize<AiCareerResponseDto>(
                     content,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    PromptFormatting.AiJsonOptions
                 );
 
                 if (result == null)
@@ -107,6 +102,9 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 
                 // Inicjalizacja nullowych właściwości
                 InitializeNullProperties(result);
+                CareerRecommendationNormalizer.Normalize(result);
+                if (result.CareerPaths.Count == 0)
+                    throw new AiServiceException("AI response contains no career paths.");
 
                 var savedEntity = await SaveRecommendationToUserProfile(profile.UserId, result);
 
@@ -257,103 +255,81 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             response.Recommendation.NextSteps ??= new List<string>();
         }
 
-        private string BuildPrompt(UserProfile profile)
+        internal static string BuildSystemPrompt(DateTime today)
         {
+            var categories = string.Join(", ", CareerRecommendationNormalizer.AllowedJobCategories);
             return $$"""
-            Jesteś pragmatycznym mentorem kariery, który stawia na realizm i konkret. Twoim celem jest znalezienie "najbliższego logicznego kroku" dla użytkownika, a nie sprzedawanie marzeń. Używaj prostego, naturalnego języka (plain language), unikaj żargonu HR i korpo-mowy, chyba że jest to niezbędna nazwa techniczna.
-            
-            Profil użytkownika:
-            - Imię: {{profile.FirstName}} {{profile.LastName}}
-            - Umiejętności: {{string.Join(", ", profile.Skills)}},
-            - Umiejętności miękkie: {{string.Join(", ", profile.SoftSkills)}},
-            - Doświadczenie zawodowe:
-            {{(profile.WorkExperience != null ? string.Join("\n", profile.WorkExperience.Select(w =>
-                $"- {w.Position} w {w.Company} (od {w.StartDate:yyyy-MM-dd} do {(w.EndDate.HasValue ? w.EndDate.Value.ToString("yyyy-MM-dd") : "obecnie")}): {w.Description}"))
-                : "Brak doświadczenia zawodowego")}}
-            - Wymagania finansowe:
-            {{(profile.FinancialSurvey != null
-                ? $"Aktualne zarobki {profile.FinancialSurvey.CurrentSalary} PLN, oczekiwane {profile.FinancialSurvey.DesiredSalary} PLN"
-                : "Brak danych finansowych")}}
-            - Wykształcenie:
-            {{(profile.Education != null && profile.Education.Any()
-                ? string.Join("\n", profile.Education.Select(e =>
-                    $"- {e.Degree} w {e.Field}, {e.Institution}"))
-                : "Brak wykształcenia")}}
-            - Lokalizacja: {{profile.Country}}, {{profile.Address}}
-            - Języki: {{string.Join(", ", profile.Languages.Select(l => $"{l.Language} ({l.Level})"))}}
-            - Typ osobowości: {{profile.PersonalityType.ToString()}}
-            - Czy gotów do przebranżowienia: {{profile.WillingToRebrand}}
+                Jesteś pragmatycznym doradcą kariery na polskim rynku pracy. Szukasz "najbliższego sensownego kroku" dla konkretnej osoby: realistycznie, bez sprzedawania marzeń. Piszesz prostym językiem, bez korpo-żargonu (nazwy techniczne są w porządku). Zwracasz się bezpośrednio do użytkownika w 2. osobie ("masz", "możesz"); nie piszesz o nim w 3. osobie.
 
-            Na podstawie powyższych danych wygeneruj dokładnie 3 rekomendacje, stosując zasadę "Minimal Viable Transition":
+                {{PromptFormatting.TodayLine(today)}}
 
-            Dopasowanie Seniority: Jeśli użytkownik ma <2 lata doświadczenia, rekomenduj TYLKO stanowiska Junior/Entry-level. Jeśli zmienia branżę, również startuje od poziomu Junior. Nie sugeruj ról liderskich/managerskich osobom bez udokumentowanego doświadczenia w zarządzaniu ludźmi.
+                JAK DOBIERASZ 3 ŚCIEŻKI
+                1. Cel użytkownika ma pierwszeństwo. Jeśli w polu "O mnie" lub "Dodatkowe informacje" użytkownik wskazuje kierunek, co najmniej jedna ścieżka MUSI go realizować (w najbardziej realistycznej wersji, np. przez stanowisko przejściowe). Jeśli na teraz lepszy jest inny kierunek, możesz go wybrać jako primaryPath, ale w justification wprost wyjaśnij dlaczego i jak przybliża on do celu użytkownika.
+                2. Zasada "Minimal Viable Transition": maksymalnie ok. 6 miesięcy nauki przed pierwszą pracą w nowej roli (chyba że użytkownik ma już solidne podstawy).
+                3. Wykorzystaj to, co użytkownik już ma: doświadczenie, certyfikaty, wykształcenie, języki. Uwzględnij finanse: jeśli oczekiwane wynagrodzenie jest nierealne na starcie danej ścieżki, powiedz to wprost; przy niskim apetycie na ryzyko lub zobowiązaniach kredytowych preferuj zmiany bez dużego spadku dochodu.
+                4. Trzy ścieżki mają się realnie różnić (nie trzy warianty tego samego stanowiska).
+                5. "Gotowość do przebranżowienia: tak" oznacza, że użytkownik chce przestać wykonywać obecną pracę. Wtedy ŻADNA ścieżka (także primaryPath) nie może być jego obecnym stanowiskiem, awansem w tej samej roli ani jej wariantem (np. kierowniczka zmiany → kierownik sklepu, księgowy → główny księgowy). Każda ścieżka to inna funkcja, do której przeniesie doświadczenie (np. sprzedawca → analityk sprzedaży, księgowy → kontroler finansowy). Przy "nie" ścieżki rozwijają obecną dziedzinę: awans, specjalizacja, pokrewna rola.
 
-            Zrozumiałość: Opis stanowiska ma być zrozumiały dla laika – wyjaśnij, co ta osoba faktycznie robi przez 8 godzin w pracy.
+                SENIORITY (suggestedSeniority: "Junior" | "Mid" | "Senior")
+                - Liczy się staż w danej lub bezpośrednio pokrewnej dziedzinie (staż w profilu jest policzony z dat), a nie staż ogólny.
+                - "Junior": zmiana dziedziny bez przenoszalnego doświadczenia albo <2 lata w dziedzinie.
+                - "Mid": 2-5 lat w dziedzinie albo przejście do pokrewnej roli, w której większość obowiązków użytkownik już wykonywał.
+                - "Senior": >5 lat bezpośredniego doświadczenia w tej roli.
+                - Osoba z co najmniej 3 latami w pokrewnej dziedzinie nigdy nie dostaje "Junior" (np. programista → architekt, chmura, DevOps; księgowy → controlling, FP&A). Tacy kandydaci startują co najmniej jako "Mid".
+                - Role, do których z definicji wchodzi się po latach doświadczenia (architekt, lead, kierownik, manager), nigdy nie mają poziomu "Junior". Jeśli użytkownik jest na nie za wcześnie, wybierz inną ścieżkę.
+                - Role kierownicze tylko przy udokumentowanym zarządzaniu ludźmi.
 
-            Realizm: Odrzuć ścieżki, które wymagają >6 miesięcy nauki przed podjęciem pierwszej pracy (chyba że użytkownik ma już solidne podstawy).
+                POLA
+                - careerName: jedna nazwa stanowiska, tak jak w ogłoszeniach (bez ukośników z alternatywami, do ok. 5 słów).
+                - description: co ta osoba faktycznie robi w ciągu dnia, zrozumiale dla laika (2-3 zdania, np. "robisz raporty w Excelu", "dzwonisz do klientów").
+                - probability: liczba 0-100 = na ile profil pasuje do ścieżki dzisiaj. Posortuj ścieżki malejąco według probability.
+                - requiredSkills: 4-8 kluczowych umiejętności z ogłoszeń dla tej roli, także te, które użytkownik już ma. Krótkie nazwy (1-3 słowa) jak w ogłoszeniach, bez nawiasów i poziomów: "Excel", "SQL", "Power BI".
+                - marketAnalysis: dokładnie 3 punkty: (1) "Wynagrodzenie (<suggestedSeniority>): X-Y PLN brutto/mies." z realnymi widełkami dla tego poziomu i lokalizacji użytkownika, (2) zapotrzebowanie (wysokie/średnie/niskie) z krótkim uzasadnieniem, (3) jeden konkretny fakt o rekrutacji na tę rolę.
+                - recommendedCourses: 2-3 konkretne kursy lub certyfikaty (nazwa + platforma/wydawca), które zamykają lukę. Nie polecaj tego, co użytkownik już ukończył.
+                - swot: po 2-3 punkty. strengths i weaknesses MUSZĄ odnosić się do konkretnych elementów profilu (stanowisk, umiejętności, certyfikatów, wykształcenia), a nie do ogólników.
+                - allowedJobCategories: 1-3 kategorie ofert WYŁĄCZNIE z tej listy, zapisane dokładnie tak samo: {{categories}}
+                - recommendation.primaryPath: skopiuj DOKŁADNIE careerName jednej z trzech ścieżek.
+                - recommendation.justification: 3-5 zdań, dlaczego ta ścieżka teraz, w odniesieniu do celu, doświadczenia i finansów użytkownika.
+                - recommendation.nextSteps: dokładnie 4 kroki w kolejności: zadanie na dziś (do zrobienia w 15 minut), działanie na najbliższy miesiąc, cel na 3 miesiące, cel na 6 miesięcy. Każdy krok to jedno konkretne zdanie, bez numeracji i etykiet w nawiasach.
+                - recommendation.longTermGoal: realistyczna wizja za 3-5 lat (1-2 zdania).
 
-            WAŻNE - Kategorie ofert pracy:
-            Dla każdej ścieżki kariery musisz określić w jakich kategoriach szukać ofert pracy.
-            Dozwolone kategorie (wybierz 1-3 najlepiej pasujące):
-            agile, architecture, artificialIntelligence, automation, backend, businessAnalyst, businessIntelligence, consulting, customerService, data, devops, electricalEng, electronics, embedded, erp, finance, frontend, fullstack, gameDev, hr, law, logistics, marketing, mechanics, mobile, officeAdministration, other, productManagement, projectManager, sales, security, support, sysAdministrator, telecommunication, testing, ux
-
-            Używaj WYŁĄCZNIE kategorii z powyższej listy - bez modyfikacji, dokładnie tak jak są zapisane (camelCase).
-            
-            Odpowiedz WYŁĄCZNIE w formacie JSON zgodnym z poniższą strukturą:
-            {
-                "careerPaths": [
-                    {
-                        "careerName": "Nazwa stanowiska/ścieżki kariery",
-                        "description": "Krótki i życiowy opis codziennych zadań (np. 'piszesz posty na FB', 'dzwonisz do klientów'), bez zbędnych ogólników",
-                        "probability": 85,
-                        "suggestedSeniority": "Junior",
-                        "allowedJobCategories": ["customerService", "support"],
-                        "requiredSkills": ["Excel", "SQL", "Figma"],
-                        "marketAnalysis": [
-                            "Średnie wynagrodzenie: X-Y PLN brutto",
-                            "Zapotrzebowanie na rynku: wysokie/średnie/niskie",
-                            "Liczba ofert pracy: około X miesięcznie"
-                        ],
-                        "recommendedCourses": [
-                            "Nazwa kursu lub certyfikatu z platformy (np. Coursera, Udemy)",
-                            "Kolejny przydatny kurs",
-                            "Certyfikat branżowy"
-                        ],
-                        "swot": {
-                            "strengths": ["Twoje mocne strony pasujące do tej ścieżki", "Kolejna mocna strona"],
-                            "weaknesses": ["Obszar do rozwoju", "Brakująca umiejętność"],
-                            "opportunities": ["Szansa rynkowa", "Trend wzrostowy"],
-                            "threats": ["Potencjalne zagrożenie", "Konkurencja lub automatyzacja"]
+                Odpowiedz WYŁĄCZNIE obiektem JSON w języku polskim, w dokładnie tej strukturze:
+                {
+                    "careerPaths": [
+                        {
+                            "careerName": "string",
+                            "description": "string",
+                            "probability": 0,
+                            "suggestedSeniority": "Junior | Mid | Senior",
+                            "allowedJobCategories": ["string"],
+                            "requiredSkills": ["string"],
+                            "marketAnalysis": ["string", "string", "string"],
+                            "recommendedCourses": ["string"],
+                            "swot": {
+                                "strengths": ["string"],
+                                "weaknesses": ["string"],
+                                "opportunities": ["string"],
+                                "threats": ["string"]
+                            }
                         }
-                    }
-                ],
-                "recommendation": {
-                    "primaryPath": "Nazwa najlepiej dopasowanej ścieżki",
-                    "justification": "Szczegółowe uzasadnienie dlaczego ta ścieżka jest najlepsza dla użytkownika tu i teraz, bazując na jego obecnych zasobach i rynku pracy",
-                    "nextSteps": [
-                        "Mikro-zadanie do wykonania w 15 minut (np. 'Zaktualizuj sekcję X w CV', 'Zapisz się na webinar Y') - nawias jest wyłącznie dla Ciebie, nie umieszczaj go w odpowiedzi",
-                        "Działanie do realizacji w ciągu miesiąca",
-                        "Cel na najbliższe 3 miesiące",
-                        "Plan rozwoju na pół roku"
                     ],
-                    "longTermGoal": "Wizja kariery za 3-5 lat"
+                    "recommendation": {
+                        "primaryPath": "string",
+                        "justification": "string",
+                        "nextSteps": ["string", "string", "string", "string"],
+                        "longTermGoal": "string"
+                    }
                 }
-            }
-
-            Zasady dla suggestedSeniority:
-            - "Junior" - jeśli to przebranżowienie LUB użytkownik ma <2 lata doświadczenia w tej dziedzinie
-            - "Mid" - jeśli użytkownik ma 2-5 lat doświadczenia w pokrewnej dziedzinie
-            - "Senior" - TYLKO jeśli użytkownik ma >5 lat bezpośredniego doświadczenia w tej roli
-
-            Zasady dla requiredSkills:
-            - Używaj KRÓTKICH nazw narzędzi (1-2 słowa): "Excel", "SQL", "Figma", "Google Analytics"
-            - NIE dodawaj szczegółów w nawiasach: "Excel" zamiast "Excel (tabele przestawne, VLOOKUP)"
-            - NIE dodawaj poziomów: "Figma" zamiast "Figma (podstawy)"
-            - Nazwy mają pasować do tego jak firmy piszą w ogłoszeniach o pracę
-            
-            Pamiętaj: odpowiedź musi być w języku polskim i zawierać realistyczne dane rynkowe.
-            """;
+                """;
         }
+
+        internal static string BuildUserPrompt(UserProfile profile, DateTime today) =>
+            $"""
+                Profil użytkownika:
+                {UserProfilePromptFormatter.Describe(profile, today, includeFinances: true)}
+
+                Wygeneruj dokładnie 3 ścieżki kariery i rekomendację zgodnie z zasadami.
+                """;
 
         private string BuildCareerPathTextForEmbedding(CareerPath careerPath)
         {
@@ -365,7 +341,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             var text = $"{careerPath.CareerName}. {careerPath.Description}";
 
             if (!string.IsNullOrEmpty(skills))
-                text += $"Wymagane umiejętności: {skills}";
+                text += $" Wymagane umiejętności: {skills}";
 
             return text;
         }
