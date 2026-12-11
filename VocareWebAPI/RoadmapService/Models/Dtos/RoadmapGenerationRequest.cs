@@ -4,8 +4,8 @@ using VocareWebAPI.Shared.Prompts;
 namespace VocareWebAPI.RoadmapService.Models.Dtos
 {
     /// <summary>
-    /// Argument joba Hangfire (serializowany do JSON) — nowe pola muszą być opcjonalne,
-    /// żeby joby zakolejkowane przed zmianą nadal się deserializowały.
+    /// Dane wejściowe generatora roadmapy. Zawiera dane z profilu, więc nie może być argumentem
+    /// joba Hangfire (argumenty są zapisywane w bazie jawnym tekstem) — buduje go dopiero sam job.
     /// </summary>
     public class RoadmapGenerationRequest
     {

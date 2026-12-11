@@ -141,21 +141,9 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
         {
             if (paths.Count == 0)
                 return primary?.Trim() ?? string.Empty;
-            var p = (primary ?? string.Empty).Trim();
-            var exact = paths.FirstOrDefault(c =>
-                string.Equals(c.CareerName, p, StringComparison.OrdinalIgnoreCase)
-            );
-            if (exact != null)
-                return exact.CareerName;
-            if (p.Length > 0)
-            {
-                var partial = paths.FirstOrDefault(c =>
-                    p.Contains(c.CareerName, StringComparison.OrdinalIgnoreCase)
-                    || c.CareerName.Contains(p, StringComparison.OrdinalIgnoreCase)
-                );
-                if (partial != null)
-                    return partial.CareerName;
-            }
+            var match = CareerNameMatcher.Find(primary, paths, c => c.CareerName);
+            if (match != null)
+                return match.CareerName;
             return paths.OrderByDescending(c => c.Probability).First().CareerName;
         }
 

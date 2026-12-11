@@ -3,8 +3,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using VocareWebAPI.CareerAdvisor.Repositories.Interfaces;
+using VocareWebAPI.JobOffers.Exceptions;
+using VocareWebAPI.Models.Entities;
 using VocareWebAPI.Notifications.Models.Enums;
 using VocareWebAPI.Notifications.Services.Interfaces;
+using VocareWebAPI.Repositories;
 using VocareWebAPI.RoadmapService.Exceptions;
 using VocareWebAPI.RoadmapService.Jobs.Implementations;
 using VocareWebAPI.RoadmapService.Models.Dtos;
@@ -13,6 +17,7 @@ using VocareWebAPI.RoadmapService.Models.Enums;
 using VocareWebAPI.RoadmapService.Repositories.Interfaces;
 using VocareWebAPI.RoadmapService.Services.Interfaces;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.UserManagement.Models.Entities;
 using Xunit;
 
 namespace VocareWebApi.Tests.RoadmapService
@@ -24,10 +29,13 @@ namespace VocareWebApi.Tests.RoadmapService
     public sealed class RoadmapGenerationJobTests
     {
         private const string UserId = "user-123";
+        private static readonly Guid CareerPathId = Guid.NewGuid();
 
         private readonly Mock<IRoadmapRepository> _roadmaps = new();
         private readonly Mock<IRoadmapGeneratorService> _generator = new();
         private readonly Mock<INotificationService> _notifications = new();
+        private readonly Mock<ICareerPathRepository> _careerPaths = new();
+        private readonly Mock<IUserProfileRepository> _profiles = new();
         private readonly RoadmapGenerationJob _sut;
 
         public RoadmapGenerationJobTests()
@@ -35,8 +43,34 @@ namespace VocareWebApi.Tests.RoadmapService
             _sut = new RoadmapGenerationJob(
                 _roadmaps.Object,
                 _generator.Object,
-                _notifications.Object
+                _notifications.Object,
+                _careerPaths.Object,
+                _profiles.Object
             );
+            _careerPaths
+                .Setup(r => r.GetByIdAsync(CareerPathId))
+                .ReturnsAsync(
+                    new CareerPath
+                    {
+                        Id = CareerPathId,
+                        CareerName = "Backend Developer",
+                        SuggestedSeniority = "Junior",
+                        RequiredSkills = new List<string> { "SQL" },
+                    }
+                );
+            _profiles
+                .Setup(r => r.GetUserProfileByIdAsync(UserId))
+                .ReturnsAsync(
+                    new UserProfile
+                    {
+                        UserId = UserId,
+                        Skills = new List<string> { "C#" },
+                        Languages = new List<LanguageEntry>
+                        {
+                            new() { Language = "Angielski", Level = "B2" },
+                        },
+                    }
+                );
         }
 
         private static Roadmap PendingRoadmap(Guid id) =>
@@ -44,18 +78,10 @@ namespace VocareWebApi.Tests.RoadmapService
             {
                 Id = id,
                 UserId = UserId,
+                CareerPathId = CareerPathId,
+                TimeHorizonMonths = 12,
                 GenerationStatus = GenerationStatus.Pending,
                 Phases = new List<RoadmapPhase>(),
-            };
-
-        private static RoadmapGenerationRequest Request() =>
-            new()
-            {
-                CareerPathName = "Backend Developer",
-                SuggestedSeniority = "Junior",
-                TimeHorizonMonths = 12,
-                UserSkills = new List<string>(),
-                RequiredSkills = new List<string>(),
             };
 
         [Fact]
@@ -63,7 +89,7 @@ namespace VocareWebApi.Tests.RoadmapService
         {
             _roadmaps.Setup(r => r.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((Roadmap?)null);
 
-            await _sut.Invoking(j => j.GenerateAsync(Guid.NewGuid(), Request(), null!))
+            await _sut.Invoking(j => j.GenerateAsync(Guid.NewGuid(), null!))
                 .Should()
                 .ThrowAsync<RoadmapNotFoundException>();
         }
@@ -83,7 +109,7 @@ namespace VocareWebApi.Tests.RoadmapService
                     }
                 );
 
-            await _sut.GenerateAsync(id, Request(), null!);
+            await _sut.GenerateAsync(id, null!);
 
             _generator.Verify(
                 g => g.GenerateAsync(It.IsAny<RoadmapGenerationRequest>()),
@@ -129,7 +155,7 @@ namespace VocareWebApi.Tests.RoadmapService
                     }
                 );
 
-            await _sut.GenerateAsync(id, Request(), null!);
+            await _sut.GenerateAsync(id, null!);
 
             roadmap.GenerationStatus.Should().Be(GenerationStatus.Ready);
             roadmap.Title.Should().Be("Plan kariery");
@@ -159,7 +185,7 @@ namespace VocareWebApi.Tests.RoadmapService
                 .Setup(g => g.GenerateAsync(It.IsAny<RoadmapGenerationRequest>()))
                 .ThrowsAsync(new InvalidOperationException("openai down"));
 
-            await _sut.Invoking(j => j.GenerateAsync(id, Request(), null!))
+            await _sut.Invoking(j => j.GenerateAsync(id, null!))
                 .Should()
                 .ThrowAsync<AiServiceException>();
 
@@ -175,6 +201,52 @@ namespace VocareWebApi.Tests.RoadmapService
                     ),
                 Times.Never
             );
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)] // job zakolejkowany przed wdrożeniem, ze starą sygnaturą
+        public async Task GenerateAsync_BuildsRequestFromCurrentDatabaseData(bool legacySignature)
+        {
+            var id = Guid.NewGuid();
+            _roadmaps.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(PendingRoadmap(id));
+            RoadmapGenerationRequest? sent = null;
+            _generator
+                .Setup(g => g.GenerateAsync(It.IsAny<RoadmapGenerationRequest>()))
+                .Callback<RoadmapGenerationRequest>(r => sent = r)
+                .ReturnsAsync(
+                    new GeneratedRoadmapDto
+                    {
+                        Title = "Plan",
+                        Phases = new List<GeneratedPhaseDto>(),
+                    }
+                );
+
+            if (legacySignature)
+                await _sut.GenerateAsync(id, new RoadmapGenerationRequest(), null!);
+            else
+                await _sut.GenerateAsync(id, null!);
+
+            sent!.CareerPathName.Should().Be("Backend Developer");
+            sent.RequiredSkills.Should().Equal("SQL");
+            sent.UserSkills.Should().Equal("C#");
+            sent.UserBackground.Should().Contain("Angielski (B2)");
+            sent.TimeHorizonMonths.Should().Be(12);
+        }
+
+        [Fact]
+        public async Task GenerateAsync_WhenCareerPathMissing_DoesNotLeaveRoadmapGenerating()
+        {
+            var id = Guid.NewGuid();
+            var roadmap = PendingRoadmap(id);
+            _roadmaps.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(roadmap);
+            _careerPaths.Setup(r => r.GetByIdAsync(CareerPathId)).ReturnsAsync((CareerPath?)null);
+
+            await _sut.Invoking(j => j.GenerateAsync(id, null!))
+                .Should()
+                .ThrowAsync<CareerPathNotFoundException>();
+
+            roadmap.GenerationStatus.Should().NotBe(GenerationStatus.Generating);
         }
     }
 }

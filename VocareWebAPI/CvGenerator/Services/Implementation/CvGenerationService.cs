@@ -2,6 +2,7 @@ using VocareWebAPI.CvGenerator.Models.Dtos;
 using VocareWebAPI.CvGenerator.Services.Interfaces;
 using VocareWebAPI.Models.Entities;
 using VocareWebAPI.Repositories;
+using VocareWebAPI.Shared.Prompts;
 using VocareWebAPI.UserManagement.Exceptions;
 using VocareWebAPI.UserManagement.Models.Entities;
 
@@ -77,7 +78,7 @@ namespace VocareWebAPI.CvGenerator.Services.Implementations
                 Email = profile.User?.Email ?? $"user-{profile.FirstName}@gmail.com",
                 Location = new CvLocationDto
                 {
-                    City = profile.Address ?? string.Empty,
+                    City = UserProfilePromptFormatter.CityFromAddress(profile.Address),
                     Country = profile.Country,
                 },
                 Summary = profile.AboutMe ?? string.Empty,
@@ -93,10 +94,11 @@ namespace VocareWebAPI.CvGenerator.Services.Implementations
                         Position = work.Position,
                         StartDate = FormatDate(work.StartDate),
                         EndDate = FormatDate(work.EndDate) ?? "Present",
-                        Responsibilities = work.Responsibilities?.Any() == true ? work.Responsibilities.ToList()
-                        : !string.IsNullOrWhiteSpace(work.Description)
-                        ? new List<string> { work.Description }
-                        : new List<string>(),
+                        Responsibilities =
+                            work.Responsibilities?.Any() == true ? work.Responsibilities.ToList()
+                            : !string.IsNullOrWhiteSpace(work.Description)
+                                ? new List<string> { work.Description }
+                            : new List<string>(),
                     })
                     .ToList() ?? new List<CvWorkEntryDto>();
         }

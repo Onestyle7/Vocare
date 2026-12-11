@@ -279,7 +279,9 @@ namespace VocareWebAPI.CvGenerator.Implementations
             generatedCv.Basics.PhoneNumber = userProfileDto.PhoneNumber ?? string.Empty;
             generatedCv.Basics.Location ??= new CvLocationDto();
             if (string.IsNullOrWhiteSpace(generatedCv.Basics.Location.City))
-                generatedCv.Basics.Location.City = userProfileDto.Address ?? string.Empty;
+                generatedCv.Basics.Location.City = UserProfilePromptFormatter.CityFromAddress(
+                    userProfileDto.Address
+                );
             if (string.IsNullOrWhiteSpace(generatedCv.Basics.Location.Country))
                 generatedCv.Basics.Location.Country = userProfileDto.Country ?? string.Empty;
             generatedCv.Social ??= new List<CvSocialDto>();

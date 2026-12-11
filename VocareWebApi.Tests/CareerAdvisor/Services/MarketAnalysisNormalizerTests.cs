@@ -129,6 +129,18 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
             demand.DemandLevel.Should().Be("wysoki");
         }
 
+        [Fact]
+        public void Normalize_DoesNotMapShortIndustryToPathContainingItsLetters()
+        {
+            var response = Response(Card("Analityk danych"));
+            response.MarketAnalysis.SkillDemand[0].Industry = "IT";
+
+            MarketAnalysisNormalizer.Normalize(response, new[] { Analyst }, Array.Empty<string>());
+
+            // "IT" to nie "AnalITyk danych"
+            response.MarketAnalysis.SkillDemand[0].Industry.Should().Be("IT");
+        }
+
         [Theory]
         [InlineData("Excel", "Excel zaawansowany", true)]
         [InlineData("SQL", "SQL (podstawy)", true)]

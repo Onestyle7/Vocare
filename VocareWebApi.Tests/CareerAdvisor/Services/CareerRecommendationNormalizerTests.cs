@@ -104,5 +104,26 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
 
             response.Recommendation.PrimaryPath.Should().Be("Analityk");
         }
+
+        [Theory]
+        [InlineData("IT")] // litery wewnątrz "Analityk", a nie osobne słowo
+        [InlineData("Analityk danych lub Tester")] // pasują dwie ścieżki — nie zgadujemy
+        public void Normalize_WhenPrimaryPathAmbiguous_FallsBackToMostProbablePath(string primary)
+        {
+            var response = new AiCareerResponseDto
+            {
+                CareerPaths =
+                {
+                    new CareerPathDto { CareerName = "Analityk danych", Probability = 40 },
+                    new CareerPathDto { CareerName = "Tester", Probability = 50 },
+                    new CareerPathDto { CareerName = "Księgowy", Probability = 70 },
+                },
+                Recommendation = new FinalRecommendationDto { PrimaryPath = primary },
+            };
+
+            CareerRecommendationNormalizer.Normalize(response);
+
+            response.Recommendation.PrimaryPath.Should().Be("Księgowy");
+        }
     }
 }

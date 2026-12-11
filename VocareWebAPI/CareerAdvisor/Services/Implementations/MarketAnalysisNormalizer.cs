@@ -32,7 +32,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 
             foreach (var stat in details.IndustryStatistics)
             {
-                var path = MatchPath(stat.Industry, careerPaths);
+                var path = CareerNameMatcher.Find(stat.Industry, careerPaths, p => p.CareerName);
                 if (path != null)
                     stat.Industry = path.CareerName;
 
@@ -93,7 +93,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
 
             foreach (var skill in details.SkillDemand)
             {
-                var path = MatchPath(skill.Industry, careerPaths);
+                var path = CareerNameMatcher.Find(skill.Industry, careerPaths, p => p.CareerName);
                 if (path != null)
                     skill.Industry = path.CareerName;
                 var demand = (skill.DemandLevel ?? string.Empty).Trim().ToLowerInvariant();
@@ -129,20 +129,6 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             var (shorter, longer) = x.Length <= y.Length ? (x, y) : (y, x);
             return shorter.Length >= 3
                 && Regex.IsMatch(longer, $@"(^|[\s/,-]){Regex.Escape(shorter)}($|[\s/,-])");
-        }
-
-        private static CareerPath? MatchPath(string? name, IReadOnlyList<CareerPath> paths)
-        {
-            var n = (name ?? string.Empty).Trim().Trim('"');
-            if (n.Length == 0)
-                return null;
-            return paths.FirstOrDefault(p =>
-                    string.Equals(p.CareerName.Trim(), n, StringComparison.OrdinalIgnoreCase)
-                )
-                ?? paths.FirstOrDefault(p =>
-                    n.Contains(p.CareerName.Trim(), StringComparison.OrdinalIgnoreCase)
-                    || p.CareerName.Contains(n, StringComparison.OrdinalIgnoreCase)
-                );
         }
 
         private static void NormalizeProgression(List<SalaryProgressionDto>? progression)
