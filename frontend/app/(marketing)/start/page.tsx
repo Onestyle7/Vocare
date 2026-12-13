@@ -16,6 +16,7 @@ const PREMIUM_PRICE = pricingPlans.find((plan) => plan.type === 'subscription')?
 const TRIAL_TERMS = `0 zł przez ${DEFAULT_TRIAL_DAYS} dni, potem ${PREMIUM_PRICE} zł/mies.`;
 
 const CV_CREATOR_VIDEO = '/videos/Kreator%20CV%20Motion%20Design.mp4';
+const CV_CREATOR_POSTER = '/videos/kreator-cv-poster.webp';
 
 const GRADIENT_TEXT =
   'bg-[linear-gradient(180deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)] bg-clip-text text-transparent';
@@ -129,6 +130,7 @@ export default function StartLandingPage() {
               <div className="relative aspect-[1548/1000] w-full overflow-hidden rounded-[23px] bg-[#F4F3F8]">
                 <video
                   src={CV_CREATOR_VIDEO}
+                  poster={CV_CREATOR_POSTER}
                   autoPlay
                   muted
                   loop
