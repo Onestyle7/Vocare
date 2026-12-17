@@ -1,29 +1,25 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 
+import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordForm';
+import { ResetPasswordForm } from '@/features/auth/components/ResetPasswordForm';
 import { validateResetPassword } from '@/features/auth/dal/queries';
 import { parseResetPasswordLink, RESET_PASSWORD_COOKIE } from '@/features/auth/reset-password-link';
 
-import { ResetPasswordForm } from '../../../features/auth/components/ResetPasswordForm';
+export const metadata: Metadata = { title: { absolute: 'Ustaw nowe hasło · Vocare' } };
 
-// The token and email arrive in a cookie set by proxy.ts, never in the address (see reset-password-link.ts)
 export default async function ResetPasswordPage() {
-  const cookieStore = await cookies();
-  const link = parseResetPasswordLink(cookieStore.get(RESET_PASSWORD_COOKIE)?.value);
-
-  if (!link) {
-    redirect('/sign-in?error=' + encodeURIComponent('Brak poprawnego linku resetującego hasło.'));
-  }
+  const link = parseResetPasswordLink((await cookies()).get(RESET_PASSWORD_COOKIE)?.value);
+  if (!link) return <ForgotPasswordForm reason="invalid-link" />;
 
   const [error] = await validateResetPassword(link);
-
   if (error) {
-    redirect(`/sign-in?error=${encodeURIComponent(error.message)}`);
+    return (
+      <ForgotPasswordForm
+        reason={error.type === 'GenericApiError' ? 'unavailable' : 'invalid-link'}
+      />
+    );
   }
 
-  return (
-    <>
-      <ResetPasswordForm email={link.email} />
-    </>
-  );
+  return <ResetPasswordForm email={link.email} />;
 }

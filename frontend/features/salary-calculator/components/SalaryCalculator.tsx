@@ -26,9 +26,8 @@ import {
   LUMP_SUM_RATES,
 } from '../constants';
 import { calculateAll } from '../lib/calculate';
+import { parseSalary } from '../lib/parse-salary';
 import type { ContractResult, ContractType } from '../lib/types';
-
-const MAX_INPUT_AMOUNT = 1_000_000;
 
 const currencyFormatter = new Intl.NumberFormat('pl-PL', {
   style: 'currency',
@@ -58,10 +57,14 @@ export default function SalaryCalculator({ className }: SalaryCalculatorProps) {
   const [selectedType, setSelectedType] = useState<ContractType>('employment');
   const usageReported = useRef(false);
 
-  const amount = Number(amountText) || 0;
+  const { amount, error: amountError } = parseSalary(amountText);
+  const inSliderRange = amount !== null && amount >= AMOUNT_MIN && amount <= AMOUNT_MAX;
 
   const results = useMemo(
-    () => calculateAll({ monthlyGross: amount, under26, student, copyrightCosts, lumpSumRate }),
+    () =>
+      amount === null
+        ? []
+        : calculateAll({ monthlyGross: amount, under26, student, copyrightCosts, lumpSumRate }),
     [amount, under26, student, copyrightCosts, lumpSumRate]
   );
 
@@ -85,12 +88,6 @@ export default function SalaryCalculator({ className }: SalaryCalculatorProps) {
       update(value);
     };
 
-  const handleAmountChange = (value: string) => {
-    reportUsage();
-    const digits = value.replace(/\D/g, '').slice(0, 7);
-    setAmountText(String(Math.min(Number(digits) || 0, MAX_INPUT_AMOUNT) || ''));
-  };
-
   return (
     <section
       aria-label="Kalkulator wynagrodzeń brutto netto"
@@ -107,24 +104,48 @@ export default function SalaryCalculator({ className }: SalaryCalculatorProps) {
           <div className="relative">
             <Input
               id={`${id}-amount`}
-              inputMode="numeric"
+              inputMode="decimal"
+              aria-invalid={!!amountError}
+              aria-describedby={amountError ? `${id}-amount-error` : `${id}-amount-help`}
               autoComplete="off"
               value={amountText}
-              onChange={(event) => handleAmountChange(event.target.value)}
+              onChange={(event) => withUsage(setAmountText)(event.target.value)}
               className="rounded-xl border pr-12 text-lg font-semibold"
             />
-            <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm">
-              zł
-            </span>
+            {!/zł$/iu.test(amountText.trim()) && (
+              <span
+                aria-hidden
+                className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm"
+              >
+                zł
+              </span>
+            )}
           </div>
-          <Slider
-            aria-label="Wynagrodzenie brutto"
-            min={AMOUNT_MIN}
-            max={AMOUNT_MAX}
-            step={AMOUNT_STEP}
-            value={[Math.min(Math.max(amount, AMOUNT_MIN), AMOUNT_MAX)]}
-            onValueChange={withUsage(([value]: number[]) => setAmountText(String(value)))}
-          />
+          {amountError && (
+            <p
+              id={`${id}-amount-error`}
+              role="alert"
+              className="text-sm text-red-700 dark:text-red-300"
+            >
+              {amountError}
+            </p>
+          )}
+          {inSliderRange && (
+            <Slider
+              aria-label="Wynagrodzenie brutto"
+              aria-valuetext={formatCurrency(amount)}
+              min={AMOUNT_MIN}
+              max={AMOUNT_MAX}
+              step={AMOUNT_STEP}
+              value={[amount]}
+              onValueChange={withUsage(([value]: number[]) => setAmountText(String(value)))}
+            />
+          )}
+          <p id={`${id}-amount-help`} className="text-muted-foreground text-xs">
+            Suwak działa od {AMOUNT_MIN.toLocaleString('pl-PL')} do{' '}
+            {AMOUNT_MAX.toLocaleString('pl-PL')} zł, co {AMOUNT_STEP} zł. Inne kwoty wpisz w polu
+            powyżej.
+          </p>
           <p className="text-muted-foreground text-xs">
             Dla B2B kwota jest traktowana jako wartość netto faktury.
           </p>
@@ -181,7 +202,7 @@ export default function SalaryCalculator({ className }: SalaryCalculatorProps) {
         </div>
       </div>
 
-      {results.length === 0 ? (
+      {amountError ? null : results.length === 0 ? (
         <p className="text-muted-foreground mt-8 text-center text-sm">
           Wpisz kwotę wynagrodzenia, aby porównać typy umów.
         </p>
@@ -236,7 +257,7 @@ function ContractCard({ result, isSelected, isBest, onSelect }: ContractCardProp
       <span className="flex w-full items-center justify-between gap-2 text-sm font-medium">
         {CONTRACT_META[result.type].label}
         {isBest && (
-          <span className="rounded-full bg-[#915EFF] px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full bg-[#6741ca] px-2 py-0.5 text-xs font-semibold text-white">
             Najwięcej
           </span>
         )}

@@ -100,6 +100,8 @@ export interface CvAnalysisSectionScore {
 }
 
 export interface CvAnalysisResult {
+  analyzedAt?: string | null;
+  analyzedTargetPosition?: string | null;
   overallScore: number;
   targetPositionScore: number;
   sectionScores: CvAnalysisSectionScore[];

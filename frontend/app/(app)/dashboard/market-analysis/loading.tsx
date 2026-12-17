@@ -2,8 +2,8 @@ import MarketAnalysisSkeleton from '@/features/market-analysis/components/Market
 
 export default function Loading() {
   return (
-    <main>
+    <div role="status" aria-label="Wczytywanie">
       <MarketAnalysisSkeleton />
-    </main>
+    </div>
   );
 }

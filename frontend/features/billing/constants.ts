@@ -19,6 +19,8 @@ export const ASSISTANT_RECOMMENDATIONS_PRICE = 60;
 export const MARKET_ANALYSIS_PRICE = 50;
 // Backend Roadmap nie korzysta obecnie z BillingService.
 export const ROADMAP_GENERATION_PRICE = 0;
+export const TOKEN_PACK_SIZE = 500;
+export const FREE_CV_LIMIT = 3;
 
 export const pricingPlans: readonly PricingPlan[] = [
   {
@@ -30,7 +32,7 @@ export const pricingPlans: readonly PricingPlan[] = [
     // Funkcje AI wymagają tokenów lub subskrypcji – plan darmowy nie zawiera już tokenów na start
     features: [
       { text: 'Nielimitowana edycja i pobieranie CV' },
-      { text: 'Do 3 CV na koncie' },
+      { text: `Do ${FREE_CV_LIMIT} CV na koncie` },
       {
         text: `${CONSENT_DISCOUNT_PERCENT}% rabatu na pakiet tokenów za zgodę marketingową (ważny ${CONSENT_DISCOUNT_VALIDITY_DAYS} dni)`,
       },
@@ -66,7 +68,7 @@ export const pricingPlans: readonly PricingPlan[] = [
   },
   {
     type: 'tokens',
-    name: 'Pakiet 500 tokenów',
+    name: `Pakiet ${TOKEN_PACK_SIZE} tokenów`,
     price: 19,
     priceLabel: 'jednorazowo',
     description: 'Dla kogoś, kto chce skorzystać z AI bez subskrypcji.',
@@ -80,7 +82,7 @@ export const pricingPlans: readonly PricingPlan[] = [
       { text: 'Do 25 dopracowań CV na bazie profilu', alternative: true },
       { text: 'Dowolna kombinacja powyższych - Ty decydujesz, na co wydać' },
     ],
-    ctaLabel: 'Dokup 500 tokenów',
+    ctaLabel: `Dokup ${TOKEN_PACK_SIZE} tokenów`,
     microcopy: 'Tokeny nie wygasają.',
     popular: false,
   },

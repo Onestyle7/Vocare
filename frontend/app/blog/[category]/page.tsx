@@ -150,12 +150,13 @@ export default async function BlogCategoryPage({ params }: CategoryProps) {
         </p>
       </section>
 
-      <section className="mx-auto grid max-w-275 grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-stretch gap-7 pb-16">
+      <section className="mx-auto grid max-w-275 grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] items-stretch gap-3 pb-16 sm:gap-7">
         {articles.map((article) => (
           <Link
             href={`/blog/${article.category}/${article.slug}`}
             key={article.slug}
-            className="block h-full w-full"
+            className="block h-full w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+            aria-label={article.title}
           >
             <ArticleCard article={article} />
           </Link>

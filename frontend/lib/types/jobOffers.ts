@@ -46,3 +46,12 @@ export interface CareerPathMatchResult {
   totalOffersInCategory: number;
   dataQualityWarning?: string | null;
 }
+
+export type MatchedCvOffer = {
+  id: string;
+  title: string;
+  companyName: string;
+  sourceLabel: string | null;
+  description: string;
+  previewOnly: boolean;
+};

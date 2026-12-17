@@ -40,9 +40,10 @@ const TermsOfService = () => {
         </>
       }
       sections={termsOfServiceSections}
+      annex={{ id: 'formularz-odstapienia', title: withdrawalFormAnnex.title }}
       pdfHref="/terms-of-service/pdf"
     >
-      <section id="formularz-odstapienia">
+      <section id="formularz-odstapienia" tabIndex={-1} className="scroll-mt-6">
         <h2 className="mb-4 text-xl font-semibold text-neutral-100">{withdrawalFormAnnex.title}</h2>
         <div className="space-y-2 rounded-lg border border-neutral-800 p-5 text-sm leading-relaxed text-neutral-300">
           <p className="text-neutral-400 italic">{withdrawalFormAnnex.intro}</p>
@@ -51,6 +52,12 @@ const TermsOfService = () => {
           ))}
           <p className="text-neutral-400">{withdrawalFormAnnex.footnote}</p>
         </div>
+        <a
+          className="mt-3 inline-flex min-h-11 items-center text-sm text-violet-200 underline underline-offset-4"
+          href="#spis-tresci"
+        >
+          Wróć do spisu treści
+        </a>
       </section>
     </LegalDocument>
   );

@@ -92,6 +92,7 @@ namespace VocareWebAPI.Data
         public DbSet<JobOfferSkill> JobOfferSkills { get; set; }
         public DbSet<SkillEmbedding> SkillEmbeddings { get; set; }
         public DbSet<Roadmap> Roadmaps { get; set; }
+        public DbSet<RoadmapNote> RoadmapNotes { get; set; }
         public DbSet<RoadmapPhase> RoadmapPhases { get; set; }
         public DbSet<RoadmapStep> RoadmapSteps { get; set; }
         public DbSet<CareerPath> CareerPaths { get; set; }
@@ -455,6 +456,17 @@ namespace VocareWebAPI.Data
                 e.HasKey(e => e.Id);
                 e.HasIndex(e => e.NormalizedSkillName).IsUnique();
             });
+            builder.Entity<RoadmapNote>(e =>
+            {
+                e.HasKey(n => new { n.RoadmapId, n.Id });
+                e.HasOne<Roadmap>()
+                    .WithMany(r => r.Notes)
+                    .HasForeignKey(n => n.RoadmapId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                e.Property(n => n.Title).HasMaxLength(200);
+                e.Property(n => n.Summary).HasMaxLength(5000);
+                e.Property(n => n.Theme).HasMaxLength(16);
+            });
             builder.Entity<RoadmapStep>(e =>
             {
                 e.HasOne(ps => ps.ParentStep)
@@ -462,6 +474,7 @@ namespace VocareWebAPI.Data
                     .HasForeignKey(ps => ps.ParentStepId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+                e.Property(s => s.OrderIndex).IsConcurrencyToken();
                 e.Property(r => r.Topics).HasColumnType("jsonb");
             });
             builder.Entity<Roadmap>(e =>

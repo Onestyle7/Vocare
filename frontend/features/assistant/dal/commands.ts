@@ -3,6 +3,7 @@
 import { invalidateUserTag } from '@/lib/tags';
 import { actionErr, actionOk } from '@/lib/types/result';
 
+import { getMatchedCvOfferQuery } from './queries';
 import { generateRecommendationsService } from './services';
 
 export async function generateRecommendationsCommand() {
@@ -30,4 +31,10 @@ export async function generateRecommendationsCommand() {
       return actionErr(error);
     }
   );
+}
+
+// Recheck the match immediately before a paid operation, without returning a second copy of the offer.
+export async function checkMatchedCvOfferCommand(offerId: string) {
+  const [error] = await getMatchedCvOfferQuery(offerId);
+  return error ? actionErr(error) : actionOk(true);
 }

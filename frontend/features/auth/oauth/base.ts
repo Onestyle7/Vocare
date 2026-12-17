@@ -6,6 +6,7 @@ import env from '@/lib/env/server';
 import { Cookies } from '@/lib/types/api';
 import { BaseAppError } from '@/lib/types/result';
 
+import { safeCallbackPath } from '../session-marker';
 import { createGoogleOAuthClient } from './google';
 import type { OAuthProvider } from './providers';
 
@@ -65,14 +66,14 @@ export class OAuthClient {
     url.searchParams.set('scope', this.scopes.join(' '));
     url.searchParams.set('state', createState(cookies));
 
-    if (params && params.callbackUrl) {
-      cookies.set('oauthCallbackUrl', params.callbackUrl, {
-        secure: true,
-        httpOnly: true,
-        sameSite: 'lax',
-        expires: Date.now() + COOKIE_EXPIRATION_SECONDS * 1000,
-      });
-    }
+    // A previous, abandoned OAuth attempt must not choose the next destination.
+    cookies.set('oauthCallbackUrl', safeCallbackPath(params?.callbackUrl) ?? '/dashboard', {
+      path: '/',
+      secure: true,
+      httpOnly: true,
+      sameSite: 'lax',
+      expires: Date.now() + COOKIE_EXPIRATION_SECONDS * 1000,
+    });
 
     return url.toString();
   }

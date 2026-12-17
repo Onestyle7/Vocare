@@ -63,7 +63,7 @@ function ConsentToggleCard({
         <label htmlFor={id} className="text-foreground cursor-pointer text-sm font-medium">
           {label}
         </label>
-        <p className="text-muted-foreground text-xs leading-relaxed">
+        <p className="text-foreground/75 text-xs leading-relaxed">
           {granted ? grantedDescription : deniedDescription}
         </p>
       </div>

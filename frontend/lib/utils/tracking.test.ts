@@ -176,20 +176,17 @@ describe('trackEvent', () => {
     expect(fbq).not.toHaveBeenCalled();
   });
 
-  it('should send a CV export to GA4 under its own name and to Meta as a custom event', () => {
+  it('measures print requests and failures without recording a download or ad conversion', () => {
     grantAnalytics();
     const { ttq, fbq, gtag } = installMocks();
-
-    trackEvent('Download');
-
-    expect(gtag).toHaveBeenCalledWith('event', 'cv_export', {});
-    expect(ttq.track).toHaveBeenCalledWith('Download', {}, { event_id: expect.any(String) });
-    expect(fbq).toHaveBeenCalledWith(
-      'trackCustom',
-      'Download',
-      {},
-      { eventID: expect.any(String) }
-    );
+    trackEvent('CvPrintRequested');
+    trackEvent('CvPrintFailed');
+    expect(gtag.mock.calls).toEqual([
+      ['event', 'cv_print_requested', {}],
+      ['event', 'cv_print_failed', {}],
+    ]);
+    expect(ttq.track).not.toHaveBeenCalled();
+    expect(fbq).not.toHaveBeenCalled();
   });
 
   it('should leave the pricing view to the automatic GA4 page_view', () => {

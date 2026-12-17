@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 
 import Button from '@/components/ui/assistant-button';
+import { TOOL_DESTINATIONS } from '@/features/auth/tool-destination';
 import { ai_icon, arrow_icon, path_icon, user_icon_1 } from '@/features/marketing/constants';
 
 import JobAttributesChart from './charts/JobAttributesChart';
@@ -111,7 +112,10 @@ const Features = () => {
   );
 
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5" ref={rightSectionRef}>
+    <div
+      className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5"
+      ref={rightSectionRef}
+    >
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-16 md:px-12 lg:px-16 lg:py-20 2xl:py-24">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">
@@ -124,14 +128,14 @@ const Features = () => {
               <span className="opacity-[0.79]">Analizie Rynkowej</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-75 sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Nie analizujemy całego rynku, tylko Twoje konkretne ścieżki. Algorytm bierze
               rekomendacje z Doradcy AI, Twoją lokalizację i profil - i buduje raport, który mówi
               nie tylko ile zarobisz, ale też kiedy będziesz gotów.
             </p>
 
             <Button
-              href="/dashboard"
+              href={TOOL_DESTINATIONS['/market-analysis']}
               variant="secondary"
               size="sm"
               icon={<Image src={arrow_icon} alt="expand" width={20} height={20} />}
@@ -176,7 +180,7 @@ const Features = () => {
 
           <div className="z-10 flex w-full flex-col gap-4 rounded-[14px] bg-[#16171B] p-4 lg:h-[450px] lg:flex-row lg:items-center lg:justify-between lg:gap-0">
             <div className="flex w-full flex-col justify-center space-y-4 rounded-[10px] bg-[#202125] p-6 lg:h-full lg:w-1/2">
-              <p className="text-[28px] opacity-50">01</p>
+              <p className="text-[28px] opacity-75">01</p>
               <div className="space-y-4">
                 <p className="text-[20px] sm:text-[24px]">AI łączy Twoje dane w jedną analizę</p>
                 <p className="text-[15px] font-light opacity-75 sm:text-[18px]">
@@ -253,13 +257,13 @@ const Features = () => {
           </div>
 
           <div className="z-10 flex w-full flex-col items-start justify-center p-2 sm:p-4">
-            <p className="mb-4 ml-2 text-[28px] opacity-50 sm:ml-6">02</p>
+            <p className="mb-4 ml-2 text-[28px] opacity-75 sm:ml-6">02</p>
 
             <div
               ref={card02Ref}
               className="flex min-h-[600px] w-full flex-col space-y-4 rounded-[14px] bg-[#16171B] [mask-image:linear-gradient(to_bottom,#000_0%,#000_92%,transparent_100%)] p-4 [-webkit-mask-image:linear-gradient(to_bottom,#000_0%,#000_92%,transparent_100%)] sm:p-6 lg:[mask-image:linear-gradient(to_bottom,#000_0%,#000_62%,transparent_100%)] lg:[-webkit-mask-image:linear-gradient(to_bottom,#000_0%,#000_62%,transparent_100%)]"
             >
-              <p className="opacity-50">Ścieżka kariery</p>
+              <p className="opacity-75">Ścieżka kariery</p>
               <p className="w-fit max-w-full rounded-[10px] bg-[#D9D9D9] px-4 py-3 text-[14px] font-medium text-black sm:text-[16px] lg:text-[18px]">
                 Inżynier ds. jakości w produkcji (Quality Engineer, Industry 4.0)
               </p>

@@ -32,7 +32,7 @@ export default function ArticleNextSteps({
           </div>
           <Button
             asChild
-            className="shrink-0 rounded-full bg-[#915EFF] px-6 text-white hover:bg-[#915EFF]/90"
+            className="bg-action-primary hover:bg-action-primary-hover min-h-11 max-w-full shrink-0 rounded-full px-5 whitespace-normal text-white"
           >
             <Link href={cta.href}>{cta.label}</Link>
           </Button>
@@ -46,9 +46,10 @@ export default function ArticleNextSteps({
               <Link
                 href={`/blog/${encodeURIComponent(article.category)}/${encodeURIComponent(article.slug)}`}
                 key={article.slug}
-                className="block h-full w-full"
+                className="block h-full w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+                aria-label={article.title}
               >
-                <ArticleCard article={article} />
+                <ArticleCard article={article} heading="h3" />
               </Link>
             ))}
           </div>

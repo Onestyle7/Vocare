@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -26,10 +27,12 @@ import { getRegistrationToastMessage } from '@/features/marketing/utils/welcomeB
 import { trackEvent } from '@/lib/utils/tracking';
 
 import { SignUpFormType, signUpSchema } from '../dal/schemas';
+import { useRegistrationEmail } from './RegistrationEmailProvider';
 
 export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
   const [isRegisterPending, startTransition] = useTransition();
   const router = useRouter();
+  const registrationEmail = useRegistrationEmail();
   // Keeps the tool the visitor came for, so signing in after registration lands them there
   const signInHref = callbackUrl
     ? `/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`
@@ -58,25 +61,31 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
       }
 
       trackEvent('CompleteRegistration', { method: 'email' });
-      toast.success(getRegistrationToastMessage(data.welcomeBonus, data.consentDiscount));
+      if (registrationEmail) registrationEmail.current = formValues.email;
+      if (data.welcomeBonus || data.consentDiscount) {
+        toast.success(getRegistrationToastMessage(data.welcomeBonus, data.consentDiscount));
+      }
       router.push(signInHref);
     });
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSignUp)} className="auth-form font-poppins">
+      <form
+        noValidate
+        onSubmit={form.handleSubmit(handleSignUp)}
+        className="auth-form font-poppins max-h-none space-y-5 lg:h-auto lg:space-y-5"
+      >
         <h1 className="form-title">Zarejestruj się</h1>
-        {/* Arriving from a protected page: may be a returning user whose session expired before
-            vc_session existed, so offer sign-in up front instead of only below the form */}
-        {callbackUrl && (
-          <p className="text-muted-foreground text-sm">
-            Masz już konto?{' '}
-            <Link href={signInHref} className="font-semibold text-[#915EFF]">
-              Zaloguj się
-            </Link>
-          </p>
-        )}
+        <p className="text-foreground/80 text-sm">
+          Masz już konto?{' '}
+          <Link
+            href={signInHref}
+            className="font-semibold text-violet-700 underline underline-offset-4 dark:text-violet-300"
+          >
+            Zaloguj się
+          </Link>
+        </p>
 
         <FormField
           control={form.control}
@@ -85,7 +94,12 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
             <FormItem>
               <FormLabel>Imię i nazwisko</FormLabel>
               <FormControl>
-                <Input placeholder="John Doe" {...field} className="input-profile" />
+                <Input
+                  autoComplete="name"
+                  placeholder="Jan Kowalski"
+                  {...field}
+                  className="input-profile"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -97,9 +111,15 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Adres e-mail</FormLabel>
               <FormControl>
-                <Input placeholder="johndoe@gmail.com" {...field} className="input-profile" />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="jan@example.com"
+                  {...field}
+                  className="input-profile"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -113,8 +133,18 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
             <FormItem>
               <FormLabel>Hasło</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Hasło" {...field} className="input-profile" />
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Hasło"
+                  {...field}
+                  className="input-profile"
+                />
               </FormControl>
+              <FormDescription className="text-foreground/75 text-sm">
+                Użyj co najmniej 6 znaków, w tym małej i wielkiej litery, cyfry oraz znaku
+                specjalnego.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -129,6 +159,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
               <FormControl>
                 <Input
                   type="password"
+                  autoComplete="new-password"
                   placeholder="Potwierdź hasło"
                   {...field}
                   className="input-profile"
@@ -139,33 +170,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
           )}
         />
 
-        <ButtonForm type="submit" disabled={isRegisterPending} className="group form-button">
-          Dołącz do Vocare
-          <span className="arrow-animation">
-            <ArrowRight />
-          </span>
-          {isRegisterPending && (
-            <Image
-              src="/svg/loader.svg"
-              alt="loader"
-              width={24}
-              height={24}
-              className="ml-2 animate-spin"
-            />
-          )}
-        </ButtonForm>
-
-        <div className="mt-4 flex flex-col gap-4">
-          <div className="flex items-center">
-            <p>Masz już konto?</p>
-            <Link
-              href={signInHref}
-              className="relative ml-2 font-semibold text-[#915EFF] transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#915EFF] after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
-            >
-              Zaloguj się
-            </Link>
-          </div>
-
+        <div className="flex flex-col gap-4">
           <FormField
             control={form.control}
             name="acceptTermsAndConditions"
@@ -174,6 +179,9 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                 <div className="flex items-start gap-3">
                   <FormControl>
                     <Checkbox
+                      className="border-foreground/50 size-5"
+                      ref={field.ref}
+                      aria-required="true"
                       id="acceptTermsAndConditions"
                       checked={field.value}
                       onCheckedChange={(checked) => field.onChange(checked === true)}
@@ -182,7 +190,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                   <div className="space-y-2 text-sm leading-snug">
                     <FormLabel
                       htmlFor="acceptTermsAndConditions"
-                      className="text-foreground block font-medium"
+                      className="text-foreground block leading-relaxed font-normal"
                     >
                       Akceptuję{' '}
                       <Link href="/terms-of-service" className="underline hover:text-[#915EFF]">
@@ -209,6 +217,8 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                 <div className="flex items-start gap-3">
                   <FormControl>
                     <Checkbox
+                      className="border-foreground/50 size-5"
+                      ref={field.ref}
                       id="acceptMarketingConsent"
                       checked={field.value}
                       onCheckedChange={(checked) => field.onChange(checked === true)}
@@ -217,12 +227,13 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                   <div className="space-y-2 text-sm leading-snug">
                     <FormLabel
                       htmlFor="acceptMarketingConsent"
-                      className="text-foreground font-medium"
+                      className="text-foreground block leading-relaxed font-normal"
                     >
+                      <span className="font-semibold">Opcjonalnie. </span>
                       Wyrażam zgodę na otrzymywanie od Vocare informacji o nowościach i ofertach na
                       podany adres e-mail. Zgodę mogę wycofać w każdej chwili.
                     </FormLabel>
-                    <p className="text-xs font-medium text-[#915EFF]">
+                    <p className="text-xs font-medium text-violet-800 dark:text-violet-300">
                       W podziękowaniu za zgodę otrzymasz {CONSENT_DISCOUNT_OFFER}.
                     </p>
                   </div>
@@ -232,6 +243,25 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
             )}
           />
         </div>
+        <ButtonForm
+          type="submit"
+          disabled={isRegisterPending}
+          className="group bg-[#6741ca] text-base text-white hover:bg-[#5733b9]"
+        >
+          {isRegisterPending ? 'Tworzę konto…' : 'Utwórz konto'}
+          <span className="arrow-animation">
+            <ArrowRight />
+          </span>
+          {isRegisterPending && (
+            <Image
+              src="/svg/loader.svg"
+              alt=""
+              width={24}
+              height={24}
+              className="ml-2 motion-safe:animate-spin"
+            />
+          )}
+        </ButtonForm>
       </form>
     </Form>
   );

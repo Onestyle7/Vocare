@@ -167,6 +167,53 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
             await _context.SaveChangesAsync();
         }
 
+        public async Task SwapStepOrderAsync(
+            Guid roadmapId,
+            string userId,
+            Guid earlierStepId,
+            Guid laterStepId
+        )
+        {
+            var phase = await _context
+                .RoadmapPhases.Include(p => p.Steps)
+                .Include(p => p.Roadmap)
+                .FirstOrDefaultAsync(p =>
+                    p.RoadmapId == roadmapId
+                    && p.Roadmap.UserId == userId
+                    && p.Roadmap.LifecycleStatus != LifecycleStatus.Archived
+                    && p.Steps.Any(s => s.Id == earlierStepId)
+                );
+            if (phase == null)
+                throw new RoadmapStepNotFoundException(earlierStepId);
+
+            var earlier = phase.Steps.Single(s => s.Id == earlierStepId);
+            var siblings = phase
+                .Steps.Where(s => s.ParentStepId == earlier.ParentStepId)
+                .OrderBy(s => s.OrderIndex)
+                .ThenBy(s => s.Id)
+                .ToList();
+            var index = siblings.IndexOf(earlier);
+            if (index + 1 >= siblings.Count || siblings[index + 1].Id != laterStepId)
+                throw new RoadmapStepOrderConflictException();
+
+            var later = siblings[index + 1];
+            // Imported plans may have repeated or non-contiguous order numbers.
+            (siblings[index], siblings[index + 1]) = (later, earlier);
+            for (var i = 0; i < siblings.Count; i++)
+                siblings[i].OrderIndex = i;
+            (earlier.PositionX, later.PositionX) = (later.PositionX, earlier.PositionX);
+            (earlier.PositionY, later.PositionY) = (later.PositionY, earlier.PositionY);
+            phase.Roadmap.UpdatedAt = DateTime.UtcNow;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new RoadmapStepOrderConflictException();
+            }
+        }
+
         public async Task UpdateStepPositionAsync(
             string userId,
             Dictionary<Guid, (double x, double y)> positions

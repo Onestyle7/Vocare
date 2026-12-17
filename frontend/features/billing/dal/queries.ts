@@ -6,6 +6,7 @@ import { CACHE_TAGS } from '@/lib/tags';
 import { actionErr, actionOk } from '@/lib/types/result';
 import { getUserFromCookie } from '@/lib/utils/get-user-from-cookie';
 
+import { isCheckoutSessionId } from '../checkoutReturn';
 import {
   getCheckoutSessionSummaryService,
   getPaymentHistoryService,
@@ -87,15 +88,12 @@ export async function getPaymentHistoryQuery(limit: number = 50) {
   );
 }
 
-// The shape of a Stripe Checkout session ID, checked before asking the API about an address param
-const CHECKOUT_SESSION_ID_PATTERN = /^cs_[A-Za-z0-9_]{1,250}$/;
-
 /**
  * The checkout the visitor has just returned from, verified by the backend. Stripe appends
  * `session_id` to the return address; anything that isn't the visitor's own session gives an error.
  */
 export async function getCheckoutSessionSummaryQuery(sessionId: string) {
-  if (!CHECKOUT_SESSION_ID_PATTERN.test(sessionId)) {
+  if (!isCheckoutSessionId(sessionId)) {
     return actionErr({
       type: 'CheckoutSessionNotFound',
       message: 'Nieprawidłowy identyfikator płatności',
@@ -103,6 +101,12 @@ export async function getCheckoutSessionSummaryQuery(sessionId: string) {
   }
 
   const result = await getCheckoutSessionSummaryService(sessionId);
+  if (result.isOk() && result.value.sessionId !== sessionId) {
+    return actionErr({
+      type: 'GenericApiError',
+      message: 'Nie udało się potwierdzić sesji płatności.',
+    } as const);
+  }
 
   return result.match(
     (summary) => actionOk(summary),

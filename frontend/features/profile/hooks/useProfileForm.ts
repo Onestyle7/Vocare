@@ -12,6 +12,7 @@ import { UserProfile } from '@/lib/types/profile';
 import { Risk } from '@/lib/types/risk';
 import { normalizeResponsibilitiesForPayload } from '@/lib/utils/workResponsibilities';
 
+import { useProfileDraft } from '../components/ProfileProvider';
 import { clearProfileCommand, createProfileCommand, updateProfileCommand } from '../dal/commands';
 import { CreateProfileFormType } from '../profileSchema';
 
@@ -39,7 +40,11 @@ export function useProfileForm(
 ) {
   const [isPending, startTransition] = useTransition();
   const [isEditMode, setEditMode] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
+  const { draft, setDraft } = useProfileDraft();
+  const [restored] = useState(draft);
+  const [currentStep, setCurrentStep] = useState(restored?.step ?? 1);
+  const [initialProfile] = useState(initialData);
+  const { isDirty } = form.formState;
   const [showRecommendDialog, setShowRecommendDialog] = useState(false);
   const { unauthorizedToast } = useUnauthorizedToast();
   const totalSteps = 5;
@@ -83,6 +88,7 @@ export function useProfileForm(
             current: work.current === true || normalizedEndDate === '',
           };
         }) ?? [],
+      address: data.address ?? '',
       phoneNumber: data.phoneNumber ?? '',
       additionalInformation: data.additionalInformation ?? '',
       aboutMe: data.aboutMe ?? '',
@@ -115,11 +121,24 @@ export function useProfileForm(
   );
 
   useEffect(() => {
-    if (initialData) {
+    if (initialProfile) {
       setEditMode(true);
-      form.reset(formatProfileDates(initialData));
+      form.reset(formatProfileDates(initialProfile));
     }
-  }, [form, initialData, formatProfileDates]);
+    if (restored) form.reset(restored.values, { keepDefaultValues: true });
+  }, [form, initialProfile, restored, formatProfileDates]);
+
+  useEffect(() => {
+    if (!isDirty) {
+      setDraft(null);
+      return;
+    }
+    const remember = () =>
+      setDraft({ step: currentStep, values: structuredClone(form.getValues()) });
+    remember();
+    const subscription = form.watch(remember);
+    return () => subscription.unsubscribe();
+  }, [currentStep, form, isDirty, setDraft]);
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, totalSteps));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
@@ -127,6 +146,9 @@ export function useProfileForm(
   const onSubmit = (data: CreateProfileFormType) => {
     const wasDirty = form.formState.isDirty;
     const formattedData = formatProfileDates(data);
+    // The API accepts missing fields. Its [Phone] validator rejects an empty string.
+    formattedData.phoneNumber = data.phoneNumber || undefined;
+    formattedData.address = data.address || undefined;
 
     startTransition(async () => {
       let error;
@@ -145,6 +167,8 @@ export function useProfileForm(
         return;
       }
 
+      form.reset(data);
+      setDraft(null);
       toast.success(
         isEditMode ? 'Profil zaktualizowany pomyślnie!' : 'Profil utworzony pomyślnie!'
       );
@@ -179,6 +203,7 @@ export function useProfileForm(
         return;
       }
 
+      setDraft(null);
       setIsEditing(false);
       toast.success('Profil wyczyszczony pomyślnie!');
       router.push('/dashboard/profile');
@@ -190,6 +215,7 @@ export function useProfileForm(
     isEditMode,
     currentStep,
     totalSteps,
+    clearDraft: () => setDraft(null),
     nextStep,
     prevStep,
     onSubmit,

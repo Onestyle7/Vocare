@@ -117,6 +117,10 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
                     hasTargetPosition: !string.IsNullOrWhiteSpace(cv.TargetPosition)
                 );
 
+                // Only the stored CV and server clock supply the context of this score.
+                var analyzedAt = DateTime.UtcNow;
+                result.AnalyzedAt = analyzedAt;
+                result.AnalyzedTargetPosition = cv.TargetPosition?.Trim() ?? string.Empty;
                 var analysis = new CvAnalysis
                 {
                     Id = Guid.NewGuid(),
@@ -129,6 +133,7 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
                         }
                     ),
                     CvVersionAtAnalysis = cv.Version,
+                    AnalyzedAt = analyzedAt,
                 };
                 await _cvAnalysisRepository.SaveAsync(analysis);
                 return result;
@@ -154,10 +159,13 @@ namespace VocareWebAPI.CvGenerator.Services.Implementation
             if (analysis == null)
                 throw new CvAnalysisNotFoundException(cvId);
 
-            return JsonSerializer.Deserialize<CvAnalysisResultDto>(
+            var result =
+                JsonSerializer.Deserialize<CvAnalysisResultDto>(
                     analysis.ResultJson,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                ) ?? throw new AiServiceException("Failed to deserialize reulst");
+                ) ?? throw new AiServiceException("Failed to deserialize CV analysis");
+            result.AnalyzedAt = analysis.AnalyzedAt;
+            return result;
         }
 
         internal static string BuildPrompt(string cvJson, string? targetPosition)

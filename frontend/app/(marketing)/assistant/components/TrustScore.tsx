@@ -2,7 +2,7 @@ import SocialProof from './ui/social-proof';
 
 const TrustScore = () => {
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5">
+    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5">
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-16 md:px-12 lg:px-16 lg:py-20 2xl:py-24">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">

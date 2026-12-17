@@ -1,7 +1,8 @@
 import 'server-only';
 
-import { Result } from 'neverthrow';
+import { err, Result } from 'neverthrow';
 import { RequestInit } from 'next/dist/server/web/spec-extension/request';
+import { z } from 'zod';
 
 import { BaseAppError } from '@/lib/types/result';
 
@@ -256,6 +257,18 @@ export async function getPaymentHistoryService(
     });
 }
 
+const checkoutSummarySchema = z.object({
+  sessionId: z.string(),
+  status: z.string(),
+  paymentStatus: z.string(),
+  mode: z.string(),
+  isTrial: z.boolean(),
+  amountTotal: z.number().finite().nonnegative(),
+  currency: z.string().regex(/^[A-Za-z]{3}$/),
+  priceId: z.string(),
+  packageName: z.string(),
+});
+
 export async function getCheckoutSessionSummaryService(
   sessionId: string
 ): Promise<Result<CheckoutSessionSummary, CheckoutSessionError>> {
@@ -264,6 +277,9 @@ export async function getCheckoutSessionSummaryService(
     `/checkout-session/${encodeURIComponent(sessionId)}`,
     { cache: 'no-store' }
   );
+  if (result.isOk() && !checkoutSummarySchema.safeParse(result.value.data).success) {
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać danych płatności.' });
+  }
 
   return result
     .map((response) => response.data)

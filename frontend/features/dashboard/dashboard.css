@@ -1,4 +1,13 @@
 :root {
+  --dashboard: var(--background);
+  --dashboard-foreground: var(--foreground);
+  --dashboard-primary: var(--color-action-link);
+  --dashboard-primary-foreground: var(--foreground);
+  --dashboard-secondary-foreground: var(--muted-foreground);
+  --dashboard-accent: var(--muted);
+  --dashboard-accent-foreground: var(--muted-foreground);
+  --dashboard-border: var(--border);
+  --dashboard-ring: var(--ring);
   --header-h-sm: 4.5625rem;
   --header-h-lg: 5.5rem;
   --dashboard-primary-gradient: linear-gradient(

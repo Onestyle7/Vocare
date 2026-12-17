@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
+
 import SalaryCalculator from '@/features/salary-calculator/components/SalaryCalculator';
+
+export const metadata: Metadata = { title: { absolute: 'Kalkulator wynagrodzeń · Vocare' } };
 
 export default function DashboardSalaryCalculatorPage() {
   return (

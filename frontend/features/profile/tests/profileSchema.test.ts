@@ -51,3 +51,32 @@ describe('profileSchema workExperience', () => {
     expect(result.workExperience?.[0].responsibilities).toEqual([]);
   });
 });
+
+describe('optional profile information', () => {
+  it('allows a profile with no contact data or personality assessment', () => {
+    const parsed = createProfileSchema.parse({
+      firstName: 'Ala',
+      lastName: 'Testowa',
+      country: 'Poland',
+    });
+    expect(parsed.personalityType).toBe(PersonalityType.Unknown);
+    expect(parsed.phoneNumber).toBeUndefined();
+    expect(parsed.address).toBeUndefined();
+  });
+  it.each([
+    ['Poland', '123 456 789', '123456789'],
+    ['Polska', '+48 123-456-789', '+48123456789'],
+    ['Germany', '(030) 12345678', '03012345678'],
+    ['Poland', '+49 151 23456789', '+4915123456789'],
+  ])('normalizes %s numbers like %s', (country, phoneNumber, expected) => {
+    expect(createProfileSchema.parse({ ...baseProfile, country, phoneNumber }).phoneNumber).toBe(
+      expected
+    );
+  });
+  it.each(['123', '1234567890', '+48 55555', 'abc', '+1234567890123456'])(
+    'rejects malformed or incomplete phone %s',
+    (phoneNumber) => {
+      expect(createProfileSchema.safeParse({ ...baseProfile, phoneNumber }).success).toBe(false);
+    }
+  );
+});

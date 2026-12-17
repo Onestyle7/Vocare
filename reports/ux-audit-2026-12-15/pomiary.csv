@@ -1,0 +1,219 @@
+﻿proba,trasa_wejsciowa,wariant,trasa_koncowa_bez_parametrow,http_koncowy,szerokosc_px,wysokosc_px,scrollWidth_px,scrollHeight_px,liczba_main,liczba_h1,tytul_karty,axe_wersja,axe_reguly_i_liczba_wezlow,transfer_zasobow_lokalnych_B,w_tym_js_B
+public-home-360,/,public,/,200,360,800,360,12449,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",,,975811,362925
+public-home-390,/,public,/,200,390,844,390,12133,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",4.11.1,color-contrast (10),5729074,362925
+public-home-768,/,public,/,200,768,1024,768,11907,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",,,5733883,362925
+public-home-1024,/,public,/,200,1024,768,1024,11212,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",,,945825,362925
+public-home-1440,/,public,/,200,1440,900,1440,10193,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",4.11.1,color-contrast (8),1244027,570944
+public-home-1920,/,public,/,200,1920,1080,1920,10080,2,1,"Vocare - AI doradca kariery, analiza rynku pracy i kreator CV",,,5953569,570944
+public-start-360,/start,public,/start,200,360,800,360,3753,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,,,2470734,365383
+public-start-390,/start,public,/start,200,390,844,390,3748,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,4.11.1,color-contrast (4),2470738,365383
+public-start-768,/start,public,/start,200,768,1024,768,3138,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,,,2470734,365383
+public-start-1024,/start,public,/start,200,1024,768,1024,3167,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,,,2515104,365383
+public-start-1440,/start,public,/start,200,1440,900,1440,2681,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,4.11.1,color-contrast (4),2515107,365383
+public-start-1920,/start,public,/start,200,1920,1080,1920,2681,2,1,Kreator CV za darmo – załóż konto bez karty | Vocare,,,2470734,365383
+public-advisor-360,/assistant,public,/assistant,200,360,800,360,9260,1,1,Inteligentny Asystent Kariery AI | Vocare,,,628011,369544
+public-advisor-390,/assistant,public,/assistant,200,390,844,390,8963,1,1,Inteligentny Asystent Kariery AI | Vocare,4.11.1,color-contrast (10),673253,369544
+public-advisor-768,/assistant,public,/assistant,200,768,1024,768,6609,1,1,Inteligentny Asystent Kariery AI | Vocare,,,688669,369544
+public-advisor-1024,/assistant,public,/assistant,200,1024,768,1024,6037,1,1,Inteligentny Asystent Kariery AI | Vocare,,,758627,369544
+public-advisor-1440,/assistant,public,/assistant,200,1440,900,1440,5286,1,1,Inteligentny Asystent Kariery AI | Vocare,4.11.1,color-contrast (7),983566,571448
+public-advisor-1920,/assistant,public,/assistant,200,1920,1080,1920,5223,1,1,Inteligentny Asystent Kariery AI | Vocare,,,960672,571448
+public-market-360,/market-analysis,public,/market-analysis,200,360,800,360,6745,1,1,Analiza Rynku Pracy AI | Vocare,,,703459,489379
+public-market-390,/market-analysis,public,/market-analysis,200,390,844,390,6477,1,1,Analiza Rynku Pracy AI | Vocare,4.11.1,color-contrast (9),706371,489379
+public-market-768,/market-analysis,public,/market-analysis,200,768,1024,768,6368,1,1,Analiza Rynku Pracy AI | Vocare,,,702509,489379
+public-market-1024,/market-analysis,public,/market-analysis,200,1024,768,1024,5307,1,1,Analiza Rynku Pracy AI | Vocare,,,709094,489379
+public-market-1440,/market-analysis,public,/market-analysis,200,1440,900,1440,4644,1,1,Analiza Rynku Pracy AI | Vocare,4.11.1,color-contrast (7),839412,571448
+public-market-1920,/market-analysis,public,/market-analysis,200,1920,1080,1920,4565,1,1,Analiza Rynku Pracy AI | Vocare,,,844019,571448
+public-cv-360,/resume-creator,public,/resume-creator,200,360,800,363,7267,1,1,Kreator CV z AI i audytem ATS | Vocare,,,3854094,367503
+public-cv-390,/resume-creator,public,/resume-creator,200,390,844,390,7131,1,1,Kreator CV z AI i audytem ATS | Vocare,4.11.1,color-contrast (9) | scrollable-region-focusable (1),3855700,367503
+public-cv-768,/resume-creator,public,/resume-creator,200,768,1024,768,6166,1,1,Kreator CV z AI i audytem ATS | Vocare,,,3820054,367503
+public-cv-1024,/resume-creator,public,/resume-creator,200,1024,768,1024,5954,1,1,Kreator CV z AI i audytem ATS | Vocare,,,3863751,367503
+public-cv-1440,/resume-creator,public,/resume-creator,200,1440,900,1440,5806,1,1,Kreator CV z AI i audytem ATS | Vocare,4.11.1,color-contrast (7),4119933,570944
+public-cv-1920,/resume-creator,public,/resume-creator,200,1920,1080,1920,5723,1,1,Kreator CV z AI i audytem ATS | Vocare,,,4075560,570944
+public-plan-360,/roadmap,public,/roadmap,200,360,800,360,6858,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,,,570230,370132
+public-plan-390,/roadmap,public,/roadmap,200,390,844,390,6681,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,4.11.1,color-contrast (11),570228,370132
+public-plan-768,/roadmap,public,/roadmap,200,768,1024,936,5801,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,,,533657,370132
+public-plan-1024,/roadmap,public,/roadmap,200,1024,768,1024,5682,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,,,578519,370132
+public-plan-1440,/roadmap,public,/roadmap,200,1440,900,1440,5109,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,4.11.1,color-contrast (9),829741,570944
+public-plan-1920,/roadmap,public,/roadmap,200,1920,1080,1920,5100,1,1,Interaktywna Mapa Rozwoju Kariery | Vocare,,,785366,570944
+public-salary-360,/salary-calculator,public,/salary-calculator,200,360,800,360,4259,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,,,571819,411872
+public-salary-390,/salary-calculator,public,/salary-calculator,200,390,844,390,4200,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,4.11.1,aria-input-field-name (1) | color-contrast (1),571819,411872
+public-salary-768,/salary-calculator,public,/salary-calculator,200,768,1024,768,3315,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,,,745254,537822
+public-salary-1024,/salary-calculator,public,/salary-calculator,200,1024,768,1024,2866,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,,,702059,537822
+public-salary-1440,/salary-calculator,public,/salary-calculator,200,1440,900,1440,2854,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,4.11.1,aria-input-field-name (1) | color-contrast (1),817733,570944
+public-salary-1920,/salary-calculator,public,/salary-calculator,200,1920,1080,1920,2854,2,1,Kalkulator wynagrodzeń brutto netto 2026 | Vocare,,,817733,570944
+public-price-360,/pricing,public,/pricing,200,360,800,360,5999,1,1,Cennik – plany i tokeny | Vocare,,,630097,368480
+public-price-390,/pricing,public,/pricing,200,390,844,390,5743,1,1,Cennik – plany i tokeny | Vocare,4.11.1,,630097,368480
+public-price-768,/pricing,public,/pricing,200,768,1024,768,5156,1,1,Cennik – plany i tokeny | Vocare,,,676381,368480
+public-price-1024,/pricing,public,/pricing,200,1024,768,1027,3719,1,1,Cennik – plany i tokeny | Vocare,,,679913,368480
+public-price-1440,/pricing,public,/pricing,200,1440,900,1440,3592,1,1,Cennik – plany i tokeny | Vocare,4.11.1,,887548,570944
+public-price-1920,/pricing,public,/pricing,200,1920,1080,1920,3592,1,1,Cennik – plany i tokeny | Vocare,,,931919,570944
+public-blog-360,/blog,public,/blog,200,360,800,360,15840,1,1,"Blog o karierze, CV i rynku pracy | Vocare",,,798702,387646
+public-blog-390,/blog,public,/blog,200,390,844,390,15545,1,1,"Blog o karierze, CV i rynku pracy | Vocare",4.11.1,target-size (14),957513,387646
+public-blog-768,/blog,public,/blog,200,768,1024,768,8586,1,1,"Blog o karierze, CV i rynku pracy | Vocare",,,1219072,397779
+public-blog-1024,/blog,public,/blog,200,1024,768,1024,8558,1,1,"Blog o karierze, CV i rynku pracy | Vocare",,,1015787,397779
+public-blog-1440,/blog,public,/blog,200,1440,900,1440,6140,1,1,"Blog o karierze, CV i rynku pracy | Vocare",4.11.1,target-size (12),1053637,397779
+public-blog-1920,/blog,public,/blog,200,1920,1080,1920,6140,1,1,"Blog o karierze, CV i rynku pracy | Vocare",,,1106038,397779
+public-category-360,/blog/cv,public,/blog/cv,200,360,800,360,19856,1,1,CV - poradniki i artykuły | Vocare,,,781315,390111
+public-category-390,/blog/cv,public,/blog/cv,200,390,844,390,19458,1,1,CV - poradniki i artykuły | Vocare,4.11.1,target-size (14),822766,390111
+public-category-768,/blog/cv,public,/blog/cv,200,768,1024,768,10494,1,1,CV - poradniki i artykuły | Vocare,,,941370,400244
+public-category-1024,/blog/cv,public,/blog/cv,200,1024,768,1024,10584,1,1,CV - poradniki i artykuły | Vocare,,,855642,400244
+public-category-1440,/blog/cv,public,/blog/cv,200,1440,900,1440,7609,1,1,CV - poradniki i artykuły | Vocare,4.11.1,target-size (12),949689,400244
+public-category-1920,/blog/cv,public,/blog/cv,200,1920,1080,1920,7609,1,1,CV - poradniki i artykuły | Vocare,,,955077,400244
+public-article-360,/blog/cv/cv,public,/blog/cv/cv,200,360,800,360,17995,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,,,751067,390111
+public-article-390,/blog/cv/cv,public,/blog/cv/cv,200,390,844,390,17077,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,4.11.1,color-contrast (1) | label (8) | scrollable-region-focusable (3) | target-size (14),749461,390111
+public-article-768,/blog/cv/cv,public,/blog/cv/cv,200,768,1024,768,11199,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,,,768136,395666
+public-article-1024,/blog/cv/cv,public,/blog/cv/cv,200,1024,768,1024,9915,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,,,768137,395666
+public-article-1440,/blog/cv/cv,public,/blog/cv/cv,200,1440,900,1440,10287,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,4.11.1,color-contrast (1) | label (8) | target-size (12),768135,395666
+public-article-1920,/blog/cv/cv,public,/blog/cv/cv,200,1920,1080,1920,10287,1,1,CV 2026 - jak napisać dobre CV krok po kroku | Vocare,,,781420,400244
+public-page2-360,/blog/strona/2,public,/blog/strona/2,200,360,800,360,15512,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",,,699680,387646
+public-page2-390,/blog/strona/2,public,/blog/strona/2,200,390,844,390,15327,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",4.11.1,target-size (14),703591,387646
+public-page2-768,/blog/strona/2,public,/blog/strona/2,200,768,1024,768,8428,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",,,1135394,397779
+public-page2-1024,/blog/strona/2,public,/blog/strona/2,200,1024,768,1024,8386,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",,,962342,397779
+public-page2-1440,/blog/strona/2,public,/blog/strona/2,200,1440,900,1440,6092,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",4.11.1,target-size (12),1063784,397779
+public-page2-1920,/blog/strona/2,public,/blog/strona/2,200,1920,1080,1920,6092,1,1,"Blog o karierze, CV i rynku pracy – strona 2 | Vocare",,,1063784,397779
+public-prefs-360,/preferences,public,/preferences,200,360,800,360,800,2,1,Preferencje Prywatności | Vocare,,,606086,365841
+public-prefs-390,/preferences,public,/preferences,200,390,844,390,844,2,1,Preferencje Prywatności | Vocare,4.11.1,color-contrast (1),606086,365841
+public-prefs-768,/preferences,public,/preferences,200,768,1024,768,1024,2,1,Preferencje Prywatności | Vocare,,,606086,365841
+public-prefs-1024,/preferences,public,/preferences,200,1024,768,1024,768,2,1,Preferencje Prywatności | Vocare,,,606086,365841
+public-prefs-1440,/preferences,public,/preferences,200,1440,900,1440,900,2,1,Preferencje Prywatności | Vocare,4.11.1,color-contrast (1),606086,365841
+public-prefs-1920,/preferences,public,/preferences,200,1920,1080,1920,1080,2,1,Preferencje Prywatności | Vocare,,,606086,365841
+public-privacy-360,/privacy-policy,public,/privacy-policy,200,360,800,360,11600,2,1,Polityka Prywatności | Vocare,,,603674,363429
+public-privacy-390,/privacy-policy,public,/privacy-policy,200,390,844,390,10616,2,1,Polityka Prywatności | Vocare,4.11.1,color-contrast (1),603674,363429
+public-privacy-768,/privacy-policy,public,/privacy-policy,200,768,1024,768,6240,2,1,Polityka Prywatności | Vocare,,,603674,363429
+public-privacy-1024,/privacy-policy,public,/privacy-policy,200,1024,768,1024,5716,2,1,Polityka Prywatności | Vocare,,,603674,363429
+public-privacy-1440,/privacy-policy,public,/privacy-policy,200,1440,900,1440,5716,2,1,Polityka Prywatności | Vocare,4.11.1,color-contrast (1),603674,363429
+public-privacy-1920,/privacy-policy,public,/privacy-policy,200,1920,1080,1920,5716,2,1,Polityka Prywatności | Vocare,,,603674,363429
+public-terms-360,/terms-of-service,public,/terms-of-service,200,360,800,360,22871,2,1,Regulamin Serwisu | Vocare,,,619582,363429
+public-terms-390,/terms-of-service,public,/terms-of-service,200,390,844,390,20904,2,1,Regulamin Serwisu | Vocare,4.11.1,color-contrast (1),619582,363429
+public-terms-768,/terms-of-service,public,/terms-of-service,200,768,1024,768,12200,2,1,Regulamin Serwisu | Vocare,,,619582,363429
+public-terms-1024,/terms-of-service,public,/terms-of-service,200,1024,768,1024,11068,2,1,Regulamin Serwisu | Vocare,,,663954,363429
+public-terms-1440,/terms-of-service,public,/terms-of-service,200,1440,900,1440,11068,2,1,Regulamin Serwisu | Vocare,4.11.1,color-contrast (1),619582,363429
+public-terms-1920,/terms-of-service,public,/terms-of-service,200,1920,1080,1920,11068,2,1,Regulamin Serwisu | Vocare,,,619582,363429
+public-termsold-360,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,360,800,360,5610,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,,,620019,363429
+public-termsold-390,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,390,844,390,5195,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,4.11.1,color-contrast (1),620019,363429
+public-termsold-768,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,768,1024,768,3291,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,,,664391,363429
+public-termsold-1024,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,1024,768,1024,3046,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,,,664391,363429
+public-termsold-1440,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,1440,900,1440,3046,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,4.11.1,color-contrast (1),664391,363429
+public-termsold-1920,/terms-of-service/2025-12-22,public,/terms-of-service/2025-12-22,200,1920,1080,1920,3046,2,1,Regulamin Serwisu – wersja archiwalna z 22.12.2025 | Vocare,,,664391,363429
+public-terms2-360,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,360,800,360,20794,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,,,664391,363429
+public-terms2-390,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,390,844,390,19082,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,4.11.1,color-contrast (1),664391,363429
+public-terms2-768,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,768,1024,768,11288,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,,,620019,363429
+public-terms2-1024,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,1024,768,1024,10292,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,,,620019,363429
+public-terms2-1440,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,1440,900,1440,10292,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,4.11.1,color-contrast (1),664391,363429
+public-terms2-1920,/terms-of-service/2026-10-13,public,/terms-of-service/2026-10-13,200,1920,1080,1920,10292,2,1,Regulamin Serwisu – wersja archiwalna z 13.10.2026 | Vocare,,,620019,363429
+public-signup-360,/sign-up,public,/sign-up,200,360,800,360,1023,0,2,Vocare,,,1048409,873286
+public-signup-390,/sign-up,public,/sign-up,200,390,844,390,993,0,2,Vocare,4.11.1,color-contrast (1),1048409,873286
+public-signup-768,/sign-up,public,/sign-up,200,768,1024,768,1024,0,2,Vocare,,,1048409,873286
+public-signup-1024,/sign-up,public,/sign-up,200,1024,768,1024,845,0,2,Vocare,,,1113670,873286
+public-signup-1440,/sign-up,public,/sign-up,200,1440,900,1440,900,0,2,Vocare,4.11.1,color-contrast (1),1113668,873286
+public-signup-1920,/sign-up,public,/sign-up,200,1920,1080,1920,1080,0,2,Vocare,,,1113669,873286
+public-login-360,/sign-in,public,/sign-in,200,360,800,360,863,0,2,Vocare,,,1055886,874953
+public-login-390,/sign-in,public,/sign-in,200,390,844,390,863,0,2,Vocare,4.11.1,color-contrast (7),1055887,874953
+public-login-768,/sign-in,public,/sign-in,200,768,1024,768,1024,0,2,Vocare,,,1055885,874953
+public-login-1024,/sign-in,public,/sign-in,200,1024,768,1024,809,0,2,Vocare,,,1121148,874953
+public-login-1440,/sign-in,public,/sign-in,200,1440,900,1440,900,0,2,Vocare,4.11.1,color-contrast (7),1121147,874953
+public-login-1920,/sign-in,public,/sign-in,200,1920,1080,1920,1080,0,2,Vocare,,,1121147,874953
+public-forgot-360,/forgot-password,public,/forgot-password,200,360,800,360,800,0,2,Vocare,,,1012451,867461
+public-forgot-390,/forgot-password,public,/forgot-password,200,390,844,390,844,0,2,Vocare,4.11.1,,1012451,867461
+public-forgot-768,/forgot-password,public,/forgot-password,200,768,1024,768,1024,0,2,Vocare,,,1012449,867461
+public-forgot-1024,/forgot-password,public,/forgot-password,200,1024,768,1024,809,0,2,Vocare,,,1077711,867461
+public-forgot-1440,/forgot-password,public,/forgot-password,200,1440,900,1440,900,0,2,Vocare,4.11.1,,1077711,867461
+public-forgot-1920,/forgot-password,public,/forgot-password,200,1920,1080,1920,1080,0,2,Vocare,,,1077713,867461
+public-reset-360,/reset-password,public,/sign-in,200,360,800,360,863,0,2,Vocare,,,1055887,874953
+public-reset-390,/reset-password,public,/sign-in,200,390,844,390,863,0,2,Vocare,4.11.1,color-contrast (7),1055887,874953
+public-reset-768,/reset-password,public,/sign-in,200,768,1024,768,1024,0,2,Vocare,,,1055885,874953
+public-reset-1024,/reset-password,public,/sign-in,200,1024,768,1024,809,0,2,Vocare,,,1121148,874953
+public-reset-1440,/reset-password,public,/sign-in,200,1440,900,1440,900,0,2,Vocare,4.11.1,color-contrast (7),1121147,874953
+public-reset-1920,/reset-password,public,/sign-in,200,1920,1080,1920,1080,0,2,Vocare,,,1121148,874953
+public-oops-360,/nie-istnieje,public,/nie-istnieje,404,360,800,360,800,0,1,Nie znaleziono strony | Vocare,,,506038,362925
+public-oops-390,/nie-istnieje,public,/nie-istnieje,404,390,844,390,844,0,1,Nie znaleziono strony | Vocare,4.11.1,,506038,362925
+public-oops-768,/nie-istnieje,public,/nie-istnieje,404,768,1024,768,1024,0,1,Nie znaleziono strony | Vocare,,,506038,362925
+public-oops-1024,/nie-istnieje,public,/nie-istnieje,404,1024,768,1024,768,0,1,Nie znaleziono strony | Vocare,,,506038,362925
+public-oops-1440,/nie-istnieje,public,/nie-istnieje,404,1440,900,1440,900,0,1,Nie znaleziono strony | Vocare,4.11.1,,506038,362925
+public-oops-1920,/nie-istnieje,public,/nie-istnieje,404,1920,1080,1920,1080,0,1,Nie znaleziono strony | Vocare,,,506038,362925
+public-maint-360,/maintenance,public,/maintenance,200,360,800,360,800,1,1,Przerwa techniczna | Vocare,,,615131,364622
+public-maint-390,/maintenance,public,/maintenance,200,390,844,390,844,1,1,Przerwa techniczna | Vocare,4.11.1,,615131,364622
+public-maint-768,/maintenance,public,/maintenance,200,768,1024,768,1024,1,1,Przerwa techniczna | Vocare,,,615131,364622
+public-maint-1024,/maintenance,public,/maintenance,200,1024,768,1024,768,1,1,Przerwa techniczna | Vocare,,,615131,364622
+public-maint-1440,/maintenance,public,/maintenance,200,1440,900,1440,900,1,1,Przerwa techniczna | Vocare,4.11.1,,615131,364622
+public-maint-1920,/maintenance,public,/maintenance,200,1920,1080,1920,1080,1,1,Przerwa techniczna | Vocare,,,615131,364622
+empty-dash-360,/dashboard,empty,/dashboard,200,360,800,360,800,2,0,Vocare,,,677452,488257
+empty-dash-390,/dashboard,empty,/dashboard,200,390,844,390,844,2,0,Vocare,4.11.1,link-name (1) | svg-img-alt (2),677455,488257
+empty-dash-768,/dashboard,empty,/dashboard,200,768,1024,768,1024,2,0,Vocare,,,636968,488257
+empty-dash-1024,/dashboard,empty,/dashboard,200,1024,768,1024,768,2,0,Vocare,,,679413,488257
+empty-dash-1440,/dashboard,empty,/dashboard,200,1440,900,1440,900,2,0,Vocare,4.11.1,color-contrast (2) | link-name (1) | svg-img-alt (2),677624,491559
+empty-dash-1920,/dashboard,empty,/dashboard,200,1920,1080,1920,1080,2,0,Vocare,,,722001,491559
+empty-assistant-360,/dashboard/assistant,empty,/dashboard/assistant,200,360,800,360,800,3,1,Vocare,,,547194,401732
+empty-assistant-390,/dashboard/assistant,empty,/dashboard/assistant,200,390,844,390,844,3,1,Vocare,4.11.1,color-contrast (11) | link-name (1),592202,401732
+empty-assistant-768,/dashboard/assistant,empty,/dashboard/assistant,200,768,1024,768,1024,3,1,Vocare,,,561989,402236
+empty-assistant-1024,/dashboard/assistant,empty,/dashboard/assistant,200,1024,768,1024,768,3,1,Vocare,,,604915,402236
+empty-assistant-1440,/dashboard/assistant,empty,/dashboard/assistant,200,1440,900,1440,900,3,1,Vocare,4.11.1,color-contrast (9) | link-name (1),590846,405034
+empty-assistant-1920,/dashboard/assistant,empty,/dashboard/assistant,200,1920,1080,1920,1080,3,1,Vocare,,,590846,405034
+empty-analysis-360,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,360,800,360,800,3,0,Vocare,,,897051,687327
+empty-analysis-390,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,390,844,390,844,3,0,Vocare,4.11.1,link-name (1),941424,687327
+empty-analysis-768,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,768,1024,768,1024,3,0,Vocare,,,943383,687327
+empty-analysis-1024,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,1024,768,1024,768,3,0,Vocare,,,899011,687327
+empty-analysis-1440,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,1440,900,1440,900,3,0,Vocare,4.11.1,color-contrast (2) | link-name (1),941127,690629
+empty-analysis-1920,/dashboard/market-analysis,empty,/dashboard/market-analysis,200,1920,1080,1920,1080,3,0,Vocare,,,985497,690629
+empty-profile-360,/dashboard/profile,empty,/dashboard/profile,200,360,800,360,800,2,1,Vocare,,,1877258,1590541
+empty-profile-390,/dashboard/profile,empty,/dashboard/profile,200,390,844,390,844,2,1,Vocare,4.11.1,button-name (2) | color-contrast (4) | link-name (1),1877257,1590541
+empty-profile-768,/dashboard/profile,empty,/dashboard/profile,200,768,1024,768,1024,2,1,Vocare,,,1879215,1590541
+empty-profile-1024,/dashboard/profile,empty,/dashboard/profile,200,1024,768,1024,768,2,1,Vocare,,,1877257,1590541
+empty-profile-1440,/dashboard/profile,empty,/dashboard/profile,200,1440,900,1440,900,2,1,Vocare,4.11.1,color-contrast (2) | link-name (1),1922271,1593843
+empty-profile-1920,/dashboard/profile,empty,/dashboard/profile,200,1920,1080,1920,1080,2,0,Vocare,,,1922270,1593843
+empty-payments-360,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,360,800,360,800,3,1,Vocare,,,562373,385315
+empty-payments-390,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,390,844,390,844,3,1,Vocare,4.11.1,link-name (1),606743,385315
+empty-payments-768,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,768,1024,768,1024,3,1,Vocare,,,564330,385315
+empty-payments-1024,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,1024,768,1024,768,3,1,Vocare,,,562371,385315
+empty-payments-1440,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,1440,900,1440,900,3,1,Vocare,4.11.1,color-contrast (2) | link-name (1),607385,388617
+empty-payments-1920,/dashboard/profile/payments,empty,/dashboard/profile/payments,200,1920,1080,1920,1080,3,1,Vocare,,,651755,388617
+empty-resumes-360,/dashboard/resume,empty,/dashboard/resume,200,360,800,360,800,2,0,Vocare,,,680883,394554
+empty-resumes-390,/dashboard/resume,empty,/dashboard/resume,200,390,844,390,844,2,0,Vocare,4.11.1,link-name (1),680886,394554
+empty-resumes-768,/dashboard/resume,empty,/dashboard/resume,200,768,1024,768,1024,2,0,Vocare,,,638467,394554
+empty-resumes-1024,/dashboard/resume,empty,/dashboard/resume,200,1024,768,1024,768,2,0,Vocare,,,638470,394554
+empty-resumes-1440,/dashboard/resume,empty,/dashboard/resume,200,1440,900,1440,900,2,0,Vocare,4.11.1,color-contrast (2) | link-name (1),722435,395562
+empty-resumes-1920,/dashboard/resume,empty,/dashboard/resume,200,1920,1080,1920,1080,2,0,Vocare,,,722427,395562
+empty-roads-360,/dashboard/roadmap,empty,/dashboard/roadmap,200,360,800,360,800,2,0,Vocare,,,616683,406958
+empty-roads-390,/dashboard/roadmap,empty,/dashboard/roadmap,200,390,844,390,844,2,0,Vocare,4.11.1,link-name (1),661055,406958
+empty-roads-768,/dashboard/roadmap,empty,/dashboard/roadmap,200,768,1024,768,1024,2,0,Vocare,,,616684,406958
+empty-roads-1024,/dashboard/roadmap,empty,/dashboard/roadmap,200,1024,768,1024,768,2,0,Vocare,,,663013,406958
+empty-roads-1440,/dashboard/roadmap,empty,/dashboard/roadmap,200,1440,900,1440,900,2,0,Vocare,4.11.1,color-contrast (2) | link-name (1),658229,407966
+empty-roads-1920,/dashboard/roadmap,empty,/dashboard/roadmap,200,1920,1080,1920,1080,2,0,Vocare,,,658233,407966
+empty-calc-360,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,360,800,360,800,2,1,Vocare,,,589974,400777
+empty-calc-390,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,390,844,390,844,2,1,Vocare,4.11.1,aria-input-field-name (1) | color-contrast (1) | link-name (1),545601,400777
+empty-calc-768,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,768,1024,768,1024,2,1,Vocare,,,547553,400777
+empty-calc-1024,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,1024,768,1024,768,2,1,Vocare,,,549003,400777
+empty-calc-1440,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,1440,900,1440,900,2,1,Vocare,4.11.1,aria-input-field-name (1) | color-contrast (3) | link-name (1),590129,404079
+empty-calc-1920,/dashboard/salary-calculator,empty,/dashboard/salary-calculator,200,1920,1080,1920,1080,2,1,Vocare,,,634501,404079
+empty-editor-360,/resume/ux1,empty,/resume/ux1,200,360,800,360,800,0,3,Vocare,,,616362,439586
+empty-editor-390,/resume/ux1,empty,/resume/ux1,200,390,844,390,844,0,3,Vocare,4.11.1,,616362,439586
+empty-editor-768,/resume/ux1,empty,/resume/ux1,200,768,1024,768,1024,0,3,Vocare,,,616362,439586
+empty-editor-1024,/resume/ux1,empty,/resume/ux1,200,1024,768,1024,768,0,3,Vocare,,,616362,439586
+empty-editor-1440,/resume/ux1,empty,/resume/ux1,200,1440,900,1440,900,0,3,Vocare,4.11.1,button-name (5) | color-contrast (4) | scrollable-region-focusable (1),618930,439586
+empty-editor-1920,/resume/ux1,empty,/resume/ux1,200,1920,1080,1920,1080,0,3,Vocare,,,618930,439586
+empty-graph-360,/roadmap/ux2,empty,/roadmap/ux2,200,360,800,360,800,1,1,Vocare,,,732050,452296
+empty-graph-390,/roadmap/ux2,empty,/roadmap/ux2,200,390,844,390,844,1,1,Vocare,4.11.1,,732054,452296
+empty-graph-768,/roadmap/ux2,empty,/roadmap/ux2,200,768,1024,768,1024,1,1,Vocare,,,732050,452296
+empty-graph-1024,/roadmap/ux2,empty,/roadmap/ux2,200,1024,768,1024,768,1,1,Vocare,,,732052,452296
+empty-graph-1440,/roadmap/ux2,empty,/roadmap/ux2,200,1440,900,1440,900,1,1,Vocare,4.11.1,,732051,452296
+empty-graph-1920,/roadmap/ux2,empty,/roadmap/ux2,200,1920,1080,1920,1080,1,1,Vocare,,,732052,452296
+full-dash-390,/dashboard,full,/dashboard,200,390,844,390,844,2,0,Vocare,4.11.1,svg-img-alt (4),677455,488257
+full-dash-1440,/dashboard,full,/dashboard,200,1440,900,1440,900,2,0,Vocare,4.11.1,color-contrast (2) | svg-img-alt (4),677625,491559
+full-assistant-390,/dashboard/assistant,full,/dashboard/assistant,200,390,844,390,844,3,0,Vocare,4.11.1,,898341,402879
+full-assistant-1440,/dashboard/assistant,full,/dashboard/assistant,200,1440,900,1440,900,3,0,Vocare,4.11.1,color-contrast (2),873160,405034
+full-analysis-390,/dashboard/market-analysis,full,/dashboard/market-analysis,200,390,844,390,844,3,2,Vocare,4.11.1,,1006980,687327
+full-analysis-1440,/dashboard/market-analysis,full,/dashboard/market-analysis,200,1440,900,1440,900,3,2,Vocare,4.11.1,color-contrast (2),1051049,690629
+full-profile-390,/dashboard/profile,full,/dashboard/profile,200,390,844,390,844,2,1,Vocare,4.11.1,button-name (2) | color-contrast (2),1877257,1590541
+full-profile-1440,/dashboard/profile,full,/dashboard/profile,200,1440,900,1440,900,2,0,Vocare,4.11.1,color-contrast (2),1922273,1593843
+full-payments-390,/dashboard/profile/payments,full,/dashboard/profile/payments,200,390,844,390,844,3,1,Vocare,4.11.1,,606745,385315
+full-payments-1440,/dashboard/profile/payments,full,/dashboard/profile/payments,200,1440,900,1440,900,3,1,Vocare,4.11.1,color-contrast (2),607391,388617
+full-resumes-390,/dashboard/resume,full,/dashboard/resume,200,390,844,390,844,2,0,Vocare,4.11.1,button-name (1),636510,394554
+full-resumes-1440,/dashboard/resume,full,/dashboard/resume,200,1440,900,1440,900,2,0,Vocare,4.11.1,button-name (1) | color-contrast (2),678065,395562
+full-roads-390,/dashboard/roadmap,full,/dashboard/roadmap,200,390,844,390,844,2,0,Vocare,4.11.1,button-name (1),695118,406958
+full-roads-1440,/dashboard/roadmap,full,/dashboard/roadmap,200,1440,900,1440,900,2,0,Vocare,4.11.1,button-name (1) | color-contrast (2),736661,407966
+full-calc-390,/dashboard/salary-calculator,full,/dashboard/salary-calculator,200,390,844,390,844,2,1,Vocare,4.11.1,aria-input-field-name (1) | color-contrast (1),545601,400777
+full-calc-1440,/dashboard/salary-calculator,full,/dashboard/salary-calculator,200,1440,900,1440,900,2,1,Vocare,4.11.1,aria-input-field-name (1) | color-contrast (3),590128,404079
+full-editor-390,/resume/ux1,full,/resume/ux1,200,390,844,390,844,0,3,Vocare,4.11.1,,616362,439586
+full-editor-1440,/resume/ux1,full,/resume/ux1,200,1440,900,1440,900,0,3,Vocare,4.11.1,button-name (5) | color-contrast (4) | scrollable-region-focusable (1),618930,439586
+full-graph-390,/roadmap/ux2,full,/roadmap/ux2,200,390,844,390,844,1,1,Vocare,4.11.1,,732506,452296
+full-graph-1440,/roadmap/ux2,full,/roadmap/ux2,200,1440,900,1440,900,1,1,Vocare,4.11.1,,732505,452296

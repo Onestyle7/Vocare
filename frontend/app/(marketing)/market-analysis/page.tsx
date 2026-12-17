@@ -19,13 +19,15 @@ export const metadata: Metadata = buildMarketingMetadata({
 
 const page = () => {
   return (
-    <div>
-      <JsonLd data={buildPageBreadcrumbJsonLd('Analiza rynku pracy', '/market-analysis')} />
-      <Hero />
-      <Features />
-      <TrustScore />
+    <>
+      <main>
+        <JsonLd data={buildPageBreadcrumbJsonLd('Analiza rynku pracy', '/market-analysis')} />
+        <Hero />
+        <Features />
+        <TrustScore />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 };
 

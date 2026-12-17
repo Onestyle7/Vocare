@@ -1,5 +1,6 @@
-import { Result } from 'neverthrow';
+import { err, Result } from 'neverthrow';
 import { RequestInit } from 'next/dist/server/web/spec-extension/request';
+import { z } from 'zod';
 
 import { UserProfile } from '@/lib/types/profile';
 import { BaseAppError } from '@/lib/types/result';
@@ -14,11 +15,25 @@ export type ProfileDomainError = BaseAppError<
   | 'CVImportLimitReached'
 >;
 
+const profileReadSchema = z.object({
+  firstName: z.string(),
+  lastName: z.string(),
+  education: z.array(z.object({})).nullish(),
+  workExperience: z.array(z.object({})).nullish(),
+  skills: z.array(z.string()).nullish(),
+  softSkills: z.array(z.string()).nullish(),
+  certificates: z.array(z.object({})).nullish(),
+  languages: z.array(z.object({})).nullish(),
+});
+
 export async function getUserProfileService(
   requestOptions?: RequestInit
 ): Promise<Result<UserProfile, ProfileDomainError>> {
   const result = await profileApiClient.get<UserProfile>('/GetCurrentUserProfile', requestOptions);
 
+  if (result.isOk() && !profileReadSchema.safeParse(result.value.data).success) {
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać profilu.' });
+  }
   return result
     .map((response) => response.data)
     .mapErr((error): ProfileDomainError => {
@@ -31,6 +46,13 @@ export async function getUserProfileService(
           };
         }
         case 'NotFoundError': {
+          if (error.details?.errorCode !== 'USER_PROFILE_NOT_FOUND') {
+            return {
+              type: 'GenericApiError',
+              message: 'Nie udało się odczytać profilu.',
+              details: error.details,
+            };
+          }
           return {
             type: 'ProfileNotFound',
             message: 'Profil użytkownika nie został znaleziony',
@@ -154,6 +176,17 @@ export async function importProfileFromCvService(
   return result
     .map((response) => response.data)
     .mapErr((error): ProfileDomainError => {
+      if (error.details?.errorCode === 'CV_PARSING_FAILED') {
+        return {
+          type: 'CvImportFailed',
+          message:
+            typeof error.details.detail === 'string' &&
+            error.details.detail.includes('Failed to extract text')
+              ? 'Nie udało się odczytać tekstu. Wybierz PDF z zaznaczalnym tekstem lub wpisz dane ręcznie.'
+              : 'Nie udało się przetworzyć CV. Spróbuj ponownie lub wpisz dane ręcznie.',
+          details: error.details,
+        };
+      }
       switch (error.type) {
         case 'UnauthorizedError': {
           return {
@@ -182,7 +215,7 @@ export async function importProfileFromCvService(
         default: {
           return {
             type: 'GenericApiError',
-            message: 'Nieoczekiwany błąd podczas importu CV',
+            message: 'Import jest chwilowo niedostępny. Spróbuj ponownie lub wpisz dane ręcznie.',
             details: error.details,
           };
         }

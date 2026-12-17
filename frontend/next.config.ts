@@ -49,6 +49,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The PDF limit is 2 MiB. Allow room for the multipart Server Action envelope.
+  experimental: { serverActions: { bodySizeLimit: '3mb' } },
   logging: {
     fetches: {
       fullUrl: true,

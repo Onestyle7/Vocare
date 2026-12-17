@@ -74,15 +74,15 @@ export function LegalConsentModal({
 
       if (error) {
         setErrorMessage(error.message || 'Wystąpił błąd podczas akceptacji regulaminów.');
-        toast.error('Nie udało się zapisać zgód. Spróbuj ponownie.');
+        toast.error('Nie udało się zapisać zgód. Spróbuj ponownie.', { position: 'top-center' });
         return;
       }
 
-      toast.success('Zgody prawne zostały pomyślnie zaakceptowane.');
+      toast.success('Zapisano akceptację dokumentów.', { position: 'top-center' });
       onSuccess();
     } catch {
       setErrorMessage('Wystąpił błąd podczas akceptacji regulaminów.');
-      toast.error('Nie udało się zapisać zgód. Spróbuj ponownie.');
+      toast.error('Nie udało się zapisać zgód. Spróbuj ponownie.', { position: 'top-center' });
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +121,7 @@ export function LegalConsentModal({
         hideCloseButton
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
-        className="border-border font-poppins bg-background text-foreground max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto p-6 shadow-2xl"
+        className="border-border font-poppins bg-background text-foreground max-h-[calc(100dvh-2rem)] w-[calc(100%-1rem)] max-w-lg overflow-y-auto overscroll-contain p-4 shadow-2xl sm:p-6"
       >
         <DialogHeader className="gap-2">
           <div className="text-primary flex items-center gap-2">
@@ -198,7 +198,7 @@ export function LegalConsentModal({
           </p>
         )}
 
-        <DialogFooter className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter className="mt-4 flex flex-col gap-3 sm:flex-col sm:items-stretch">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -236,7 +236,7 @@ export function LegalConsentModal({
             type="button"
             onClick={handleSubmit}
             disabled={!isAllAccepted || isSubmitting || isLoggingOut}
-            className="bg-[#915EFF] font-medium text-white hover:bg-[#7d4de3] disabled:opacity-50"
+            className="h-auto min-h-11 w-full bg-[#7040cf] font-medium whitespace-normal text-white hover:bg-[#5e30b8] disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

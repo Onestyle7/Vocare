@@ -1,7 +1,7 @@
 'use client';
 
 import dagre from 'dagre';
-import { Trash2 } from 'lucide-react';
+import { Ellipsis, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -14,9 +14,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { PresetEdgeConfig, PresetNodeConfig } from '@/features/roadmap/presets';
 import type { RoadmapDetailsDto } from '@/lib/types/roadmap';
 
@@ -140,7 +145,7 @@ const positionPhaseNodes = (
   });
 };
 
-const formatPhaseBadge = (index: number) => `Phase ${String(index + 1).padStart(2, '0')}`;
+const formatPhaseBadge = (index: number) => `Etap ${String(index + 1).padStart(2, '0')}`;
 
 const getPhaseTimelineMeta = (
   phase: Pick<RoadmapDetailsDto['phases'][number], 'startMonth' | 'endMonth'>,
@@ -269,7 +274,6 @@ const buildCanvasGraph = (
   edgeConfigs: PresetEdgeConfig[];
 } => {
   const phases = [...roadmap.phases].sort((left, right) => left.orderIndex - right.orderIndex);
-  const childCountByStepId = new Map<string, number>();
   const nodeConfigs: PresetNodeConfig[] = [];
   const edgeConfigs: PresetEdgeConfig[] = [];
   const stepNodeIdByStepId = new Map<string, string>();
@@ -279,16 +283,6 @@ const buildCanvasGraph = (
     phases.every((phase) =>
       phase.steps.every((step) => step.positionX != null && step.positionY != null)
     );
-
-  phases.forEach((phase) => {
-    phase.steps.forEach((step) => {
-      if (!step.parentStepId) return;
-      childCountByStepId.set(
-        step.parentStepId,
-        (childCountByStepId.get(step.parentStepId) ?? 0) + 1
-      );
-    });
-  });
 
   phases.forEach((phase, phaseIndex) => {
     const orderedSteps = [...phase.steps].sort((left, right) => left.orderIndex - right.orderIndex);
@@ -329,16 +323,13 @@ const buildCanvasGraph = (
     });
 
     orderedSteps.forEach((step) => {
-      const topicsSummary =
-        step.topics.length > 0 ? ` Topics: ${step.topics.slice(0, 4).join(', ')}.` : '';
-      const childCount = childCountByStepId.get(step.id) ?? 0;
       const statusLabel =
         step.status === 'Completed'
-          ? 'Completed'
+          ? 'Ukończono'
           : step.status === 'InProgress'
-            ? 'In progress'
-            : 'Not started';
-      const typeLabel = step.stepType === 'Optional' ? 'Optional' : 'Required';
+            ? 'W trakcie'
+            : 'Nie rozpoczęto';
+      const typeLabel = step.stepType === 'Optional' ? 'Opcjonalny' : 'Wymagany';
       const nodeId = `step-${step.id}`;
 
       stepNodeIdByStepId.set(step.id, nodeId);
@@ -352,9 +343,7 @@ const buildCanvasGraph = (
         stepOrderIndex: step.orderIndex,
         subtitle: step.subTitle?.trim() || '',
         description: step.description?.trim() || '',
-        summary:
-          step.description?.trim() ||
-          `Step ${step.orderIndex + 1}.${topicsSummary}${childCount > 0 ? ` ${childCount} follow-up.` : ''}`,
+        summary: step.description?.trim() || '',
         topics: step.topics,
         x: step.positionX ?? 0,
         y: step.positionY ?? 0,
@@ -451,7 +440,9 @@ export default function RoadmapDetailsPage({
 
   const { handleArchiveRoadmap, deletingId } = useRoadmapDashboardActions();
   const {
+    handleUpdateNotes,
     handleUpdatePositions,
+    handleSwapStepOrder,
     handleUpdateStatus,
     handleDeleteStep,
     handleUpdatePhaseName,
@@ -479,13 +470,11 @@ export default function RoadmapDetailsPage({
     return (
       <section className="flex h-[100svh] w-full items-center justify-center bg-white px-4 text-slate-950">
         <div className="w-full max-w-xl rounded-[32px] border border-rose-200 bg-white p-8 shadow-[0_24px_90px_rgba(15,23,42,0.12)]">
-          <p className="text-sm font-medium tracking-[0.18em] text-rose-600 uppercase">Blad</p>
+          <p className="text-sm font-medium tracking-[0.18em] text-rose-600 uppercase">Błąd</p>
           <h2 className="mt-4 text-3xl font-semibold text-slate-950">
-            Nie udalo sie pobrac roadmapy
+            Nie udało się wczytać planu
           </h2>
-          <p className="mt-3 text-[15px] leading-7 text-slate-600">
-            Brakuje identyfikatora roadmapy.
-          </p>
+          <p className="mt-3 text-[15px] leading-7 text-slate-600">Brakuje identyfikatora planu.</p>
         </div>
       </section>
     );
@@ -495,12 +484,12 @@ export default function RoadmapDetailsPage({
     return (
       <section className="flex h-[100svh] w-full items-center justify-center bg-white px-4 text-slate-950">
         <div className="w-full max-w-xl rounded-[32px] border border-rose-200 bg-white p-8 shadow-[0_24px_90px_rgba(15,23,42,0.12)]">
-          <p className="text-sm font-medium tracking-[0.18em] text-rose-600 uppercase">Blad</p>
+          <p className="text-sm font-medium tracking-[0.18em] text-rose-600 uppercase">Błąd</p>
           <h2 className="mt-4 text-3xl font-semibold text-slate-950">
-            Nie udalo sie pobrac roadmapy
+            Nie udało się wczytać planu
           </h2>
           <p className="mt-3 text-[15px] leading-7 text-slate-600">
-            {error || 'Brakuje danych roadmapy.'}
+            Spróbuj ponownie za chwilę lub wróć do listy planów.
           </p>
           <div className="mt-6">
             <Button
@@ -519,26 +508,35 @@ export default function RoadmapDetailsPage({
   return (
     <RoadmapReactFlowPage
       key={roadmap.id}
+      initialNotes={roadmap.notes}
+      onUpdateNotes={handleUpdateNotes}
       title={roadmap.title}
       backHref="/dashboard/roadmap"
       headerActions={
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <AlertDialogTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isDeletingRoadmap}
-              className="rounded-full border-rose-200 bg-rose-50 text-rose-700 shadow-none hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800"
-            >
-              <Trash2 className="h-4 w-4" />
-              {isDeletingRoadmap ? 'Usuwanie...' : 'Usuń'}
-            </Button>
-          </AlertDialogTrigger>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Opcje planu"
+                disabled={isDeletingRoadmap}
+                className="h-11 w-11 rounded-2xl border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50 hover:text-slate-950"
+              >
+                <Ellipsis />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onSelect={() => setIsDeleteDialogOpen(true)}>
+                <Trash2 /> Usuń plan
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <AlertDialogContent className="font-grotesk border-slate-200 bg-white text-slate-950 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.45)]">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-950">Usunąć roadmapę?</AlertDialogTitle>
+              <AlertDialogTitle className="text-slate-950">Usunąć plan kariery?</AlertDialogTitle>
               <AlertDialogDescription className="text-slate-600">
-                Ta akcja nie może być cofnięta.
+                Usuniesz plan „{roadmap.title}”. Tej operacji nie można cofnąć.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -547,11 +545,11 @@ export default function RoadmapDetailsPage({
                 onClick={() => setIsDeleteDialogOpen(false)}
                 className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-950"
               >
-                Zachowaj roadmapę
+                Zachowaj plan
               </AlertDialogCancel>
               <AlertDialogAction
                 disabled={isDeletingRoadmap}
-                className="bg-red-500 text-white hover:bg-red-400"
+                className="bg-red-700 text-white hover:bg-red-800"
                 onClick={() => void handleDeleteRoadmap()}
               >
                 Tak, chcę usunąć
@@ -564,6 +562,7 @@ export default function RoadmapDetailsPage({
       defaultNodeConfigs={graph.defaultNodeConfigs}
       initialEdgeConfigs={graph.edgeConfigs}
       layoutDirection="TB"
+      onSwapStepOrder={handleSwapStepOrder}
       onPersistNodePositions={async (positions) => {
         handleUpdatePositions({
           positions: positions.map((position) => ({

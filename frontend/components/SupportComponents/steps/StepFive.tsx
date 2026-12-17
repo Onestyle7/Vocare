@@ -50,7 +50,11 @@ export default function StepFive({
 
   return (
     <div className="font-poppins space-y-6">
-      <h2 className="mb-6 text-2xl font-bold">Finanse</h2>
+      <h2 className="text-2xl font-bold">Finanse i zmiana pracy</h2>
+      <p className="text-muted-foreground text-sm">
+        Oczekiwania finansowe i gotowość do zmiany pracy pomagają ocenić proponowane ścieżki. Możesz
+        zapisać profil bez podawania wynagrodzenia ani szczegółów kredytu.
+      </p>
 
       <FormField
         control={form.control}
@@ -105,7 +109,7 @@ export default function StepFive({
                   onClick={() => field.onChange(true)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === true
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -116,7 +120,7 @@ export default function StepFive({
                   onClick={() => field.onChange(false)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === false
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -162,7 +166,7 @@ export default function StepFive({
                   onClick={() => field.onChange(true)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === true
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -173,7 +177,7 @@ export default function StepFive({
                   onClick={() => field.onChange(false)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === false
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -199,7 +203,7 @@ export default function StepFive({
                   onClick={() => field.onChange(true)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === true
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -210,7 +214,7 @@ export default function StepFive({
                   onClick={() => field.onChange(false)}
                   className={`h-12 flex-1 rounded-lg transition-all ${
                     field.value === false
-                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-[#713ae8]'
+                      ? 'bg-[#915EFF] text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] dark:hover:bg-violet-800'
                       : 'border bg-gray-200 text-gray-700 dark:bg-[#262626] dark:text-gray-300 dark:hover:bg-gray-400/30'
                   }`}
                 >
@@ -256,7 +260,7 @@ export default function StepFive({
           <Button
             type="button"
             onClick={onBack}
-            className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+            className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
           >
             <span className="flex flex-row items-center justify-center">
               <ArrowLeft className="mr-2 transition-transform duration-300 group-hover:-translate-x-2" />
@@ -267,7 +271,7 @@ export default function StepFive({
             type="button"
             onClick={form.handleSubmit(onSubmit)}
             disabled={isLoading}
-            className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+            className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
           >
             <span className="flex flex-row items-center justify-center">
               Zapisz

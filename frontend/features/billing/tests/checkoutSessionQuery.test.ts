@@ -18,6 +18,13 @@ afterEach(() => {
 });
 
 describe('getCheckoutSessionSummaryQuery', () => {
+  it('rejects a response referencing a different session', async () => {
+    getCheckoutSessionSummaryService.mockResolvedValue(ok({ sessionId: 'cs_test_other' }));
+    const [error, summary] = await getCheckoutSessionSummaryQuery('cs_test_expected');
+    expect(error?.type).toBe('GenericApiError');
+    expect(summary).toBeNull();
+  });
+
   it('asks the API about a well-formed Stripe session ID', async () => {
     getCheckoutSessionSummaryService.mockResolvedValue(ok({ sessionId: 'cs_test_a1B2_c3' }));
 

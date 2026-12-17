@@ -16,6 +16,7 @@ namespace VocareWebAPI.RoadmapService.Models.Dtos
         public DateTime UpdatedAt { get; set; }
         public string CareerPathName { get; set; }
         public double Progress { get; set; }
+        public List<RoadmapNoteDto> Notes { get; set; } = new();
         public List<RoadmapPhaseResponseDto> Phases { get; set; }
         public string GenerationStatus { get; set; }
         public string FailureReason { get; set; }

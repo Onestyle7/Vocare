@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
@@ -16,6 +16,8 @@ export const BRAND_GRADIENT =
  */
 export const fieldClass =
   'w-full rounded-2xl border border-border bg-background px-4 text-base text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-[#915EFF] focus:ring-2 focus:ring-[#915EFF]/25';
+
+export const AnalysisEditFocus = createContext(false);
 
 interface MobileSheetProps {
   open: boolean;
@@ -36,12 +38,22 @@ export function MobileSheet({
   children,
   footer,
 }: MobileSheetProps) {
+  const fromAnalysis = useContext(AnalysisEditFocus);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        // Focusing the first field would pop the keyboard over the sheet.
-        onOpenAutoFocus={(event) => event.preventDefault()}
+        onOpenAutoFocus={(event) => {
+          // Show the keyboard only for explicit edit requests from an analysis.
+          event.preventDefault();
+          if (!fromAnalysis || !(event.target instanceof HTMLElement)) return;
+          const field =
+            event.target.querySelector<HTMLElement>('#mobile-cv-target-position') ??
+            event.target.querySelector<HTMLElement>(
+              'input:enabled:not([type="hidden"]), textarea:enabled, select:enabled'
+            );
+          field?.focus();
+        }}
         // Portalled to <body>, outside the editor's font-poppins wrapper.
         className="font-poppins bg-card text-card-foreground max-h-[92dvh] gap-0 rounded-t-[28px] border-x-0 p-0"
       >
@@ -89,6 +101,7 @@ export function Field({
 }
 
 export function TextField({
+  id,
   value,
   onChange,
   placeholder,
@@ -96,6 +109,7 @@ export function TextField({
   autoComplete,
   inputMode,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -105,6 +119,7 @@ export function TextField({
 }) {
   return (
     <input
+      id={id}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}

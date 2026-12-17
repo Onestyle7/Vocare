@@ -96,6 +96,25 @@ namespace VocareWebAPI.RoadmapService.Controllers
             return NoContent();
         }
 
+        [HttpPatch("{roadmapId:guid}/order")]
+        public async Task<IActionResult> SwapStepOrder(
+            Guid roadmapId,
+            [FromBody] SwapStepOrderRequestDto request
+        )
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            await _roadmapStepService.SwapStepOrderAsync(
+                roadmapId,
+                userId,
+                request.EarlierStepId,
+                request.LaterStepId
+            );
+            return NoContent();
+        }
+
         [Authorize]
         [HttpPatch("positions")]
         public async Task<IActionResult> UpdateStepPositions(

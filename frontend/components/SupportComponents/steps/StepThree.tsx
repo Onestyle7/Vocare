@@ -645,20 +645,20 @@ const CertificatePopover = ({ value = [], onChange }: CertificatePopoverProps) =
 // Komponent główny StepThree
 export default function StepThree({ form, onNext, onBack }: StepThreeProps) {
   const validateStep = async () => {
-    const result = await form.trigger([
-      'education',
-      'workExperience',
-      'skills',
-      'softSkills',
-      'languages',
-      'certificates',
-    ]);
+    const result = await form.trigger(
+      ['education', 'workExperience', 'skills', 'softSkills', 'languages', 'certificates'],
+      { shouldFocus: true }
+    );
     if (result) onNext();
   };
 
   return (
     <div className="font-poppins space-y-6">
-      <h2 className="mb-6 text-2xl font-bold">Doświadczenie zawodowe</h2>
+      <h2 className="text-2xl font-bold">Co już potrafisz?</h2>
+      <p className="text-muted-foreground text-sm">
+        Doradca porówna Twoje umiejętności i doświadczenie z wymaganiami stanowisk. Jeśli dopiero
+        zaczynasz, możesz podać umiejętności ze szkoły lub własnych projektów.
+      </p>
 
       {/* Skills */}
       <FormField
@@ -766,7 +766,7 @@ export default function StepThree({ form, onNext, onBack }: StepThreeProps) {
         name="certificates"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Certyfiakty</FormLabel>
+            <FormLabel>Certyfikaty</FormLabel>
             <FormControl>
               <CertificatePopover
                 value={(field.value || []).map((c) => ({
@@ -789,7 +789,7 @@ export default function StepThree({ form, onNext, onBack }: StepThreeProps) {
         <Button
           type="button"
           onClick={onBack}
-          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
         >
           <span className="flex flex-row items-center justify-center">
             <ArrowLeft className="mr-2 transition-transform duration-300 group-hover:-translate-x-2" />
@@ -799,7 +799,7 @@ export default function StepThree({ form, onNext, onBack }: StepThreeProps) {
         <Button
           type="button"
           onClick={validateStep}
-          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
         >
           <span className="flex flex-row items-center justify-center">
             Dalej

@@ -1,4 +1,4 @@
-import { Result } from 'neverthrow';
+import { err, ok, Result } from 'neverthrow';
 
 import { ApiError } from '@/lib/api/api-client';
 import { BaseAppError } from '@/lib/types/result';
@@ -15,6 +15,7 @@ import {
   UpdateCvDto,
 } from './api';
 import { hasPersistedHobbies, normalizeCvDto } from './cvNormalization';
+import { cvDetailsSchema, cvLimitsSchema, cvListSchema } from './schemas';
 
 export type CvDomainError = BaseAppError<
   | 'Unauthorized'
@@ -78,14 +79,22 @@ export async function getUserCvsService(
   requestOptions?: RequestInit
 ): Promise<Result<CvListItemDto[], CvDomainError>> {
   const result = await cvApiClient.get<CvListItemDto[]>('my-cvs', requestOptions);
-  return result.map((response) => response.data).mapErr(mapCvError);
+  if (result.isErr()) return err(mapCvError(result.error));
+  const parsed = cvListSchema.safeParse(result.value.data);
+  if (!parsed.success)
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać danych CV.' });
+  return ok(parsed.data);
 }
 
 export async function getCvLimitsService(
   requestOptions?: RequestInit
 ): Promise<Result<CvLimits, CvDomainError>> {
   const result = await cvApiClient.get<CvLimits>('limits', requestOptions);
-  return result.map((response) => response.data).mapErr(mapCvError);
+  if (result.isErr()) return err(mapCvError(result.error));
+  const parsed = cvLimitsSchema.safeParse(result.value.data);
+  if (!parsed.success)
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać danych CV.' });
+  return ok(parsed.data);
 }
 
 export async function getCvDetailsService(
@@ -93,7 +102,11 @@ export async function getCvDetailsService(
   requestOptions?: RequestInit
 ): Promise<Result<CvDetailsDto, CvDomainError>> {
   const result = await cvApiClient.get<CvDetailsDto>(`details/${id}`, requestOptions);
-  return result.map((response) => normalizeDetails(response.data)).mapErr(mapCvError);
+  if (result.isErr()) return err(mapCvError(result.error));
+  const parsed = cvDetailsSchema.safeParse(result.value.data);
+  if (!parsed.success)
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać danych CV.' });
+  return ok(normalizeDetails(result.value.data));
 }
 
 export async function createCvService(

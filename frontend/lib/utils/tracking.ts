@@ -24,8 +24,9 @@ type PromoDetails = { variant: PromoVariant; placement: PromoPlacement };
 // Event names follow the TikTok and Meta standard events wherever one exists
 type EventDetails = {
   CompleteRegistration: { method: SignUpMethod };
-  // CV export to PDF: the print dialog opened (the browser can't tell whether the file was saved)
-  Download: undefined;
+  // Browser printing has no reliable file-saved event.
+  CvPrintRequested: undefined;
+  CvPrintFailed: undefined;
   InitiateCheckout: ProductDetails;
   // Click on a promo's main button, on the blog and the salary calculator
   PromoClick: PromoDetails;
@@ -52,7 +53,8 @@ type Params = Record<string, unknown>;
 // GA4 uses its own names; null where the automatic page_view already records the moment
 const GA4_EVENT_NAMES: Record<TrackedEvent, string | null> = {
   CompleteRegistration: 'sign_up',
-  Download: 'cv_export',
+  CvPrintRequested: 'cv_print_requested',
+  CvPrintFailed: 'cv_print_failed',
   InitiateCheckout: 'begin_checkout',
   PromoClick: 'promo_click',
   PromoDismiss: 'promo_dismiss',
@@ -66,10 +68,12 @@ const GA4_EVENT_NAMES: Record<TrackedEvent, string | null> = {
 };
 
 // Meta has no standard event for these
-const META_CUSTOM_EVENTS = new Set<TrackedEvent>(['Download', 'PromoClick', 'ToolUsed']);
+const META_CUSTOM_EVENTS = new Set<TrackedEvent>(['PromoClick', 'ToolUsed']);
 
 // Of no use to the ad platforms, so they don't get them
 const GA4_ONLY_EVENTS = new Set<TrackedEvent>([
+  'CvPrintRequested',
+  'CvPrintFailed',
   'PromoDismiss',
   'TrialOfferClick',
   'TrialOfferDismiss',

@@ -6,6 +6,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 import { useAuthContext } from '@/features/auth/components/AuthProvider';
 
 import { PendingDocumentDto } from '../types';
+import { useDeferCookieBanner } from './CookieBannerProvider';
 import { LegalConsentModal } from './LegalConsentModal';
 
 interface LegalConsentContextType {
@@ -43,6 +44,7 @@ export function LegalConsentProvider({
   };
 
   const hasPendingConsents = isAuthenticated && pendingDocs.length > 0;
+  useDeferCookieBanner(hasPendingConsents);
 
   return (
     <LegalConsentContext.Provider

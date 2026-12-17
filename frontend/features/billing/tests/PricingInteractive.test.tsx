@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PricingInteractive } from '@/features/billing/components/PricingInteractive';
+import { premiumQuarterlyVariant } from '@/features/billing/constants';
 import type { SubscriptionStatuses } from '@/features/billing/types';
 import { ADS_CONSENT_KEY, COOKIE_CONSENT_KEY } from '@/lib/utils/consent';
 
@@ -60,6 +61,7 @@ function renderPricing({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.history.replaceState(null, '', '/');
   sessionStorage.clear();
   document.cookie = `${ADS_CONSENT_KEY}=; max-age=0; path=/`;
   document.cookie = `${COOKIE_CONSENT_KEY}=; max-age=0; path=/`;
@@ -75,6 +77,46 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PricingInteractive', () => {
+  it('compares the price of a pack to the token cost of an individual task and links to the terms', () => {
+    renderPricing();
+    const nav = screen.getByRole('navigation', { name: 'Porównaj opcje płatności' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '#plan-free',
+      '#plan-tokens',
+      '#plan-subscription',
+    ]);
+    expect(links[1].textContent).toContain('19 zł');
+    expect(nav.textContent).toContain('20 tokenów');
+    expect(nav.textContent).toContain('500 tokenów');
+    expect(links[2].textContent).toContain('29 zł / miesiąc');
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'Miesięcznie' }), { key: 'ArrowRight' });
+    expect(links[2].textContent).toContain('69 zł / 3 miesiące');
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: /Kwartalnie/ }));
+    const toggle = screen.getByRole('button', { name: 'Pokaż funkcje – Premium' });
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const card = screen.getByRole('article', { name: 'Premium' });
+    expect(card.id).toBe('plan-subscription');
+    expect(card.textContent).toContain('odnawiane automatycznie');
+    expect(billing.createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('explains an unavailable quarter without launching the monthly checkout', async () => {
+    const priceId = premiumQuarterlyVariant.priceId;
+    try {
+      premiumQuarterlyVariant.priceId = undefined;
+      window.history.replaceState(null, '', '/pricing?plan=premium&period=quarterly');
+      renderPricing({ isAuthenticated: true });
+      await screen.findByRole('button', { name: 'Wybierz Premium' });
+      expect(screen.getByText(/Wariant kwartalny nie jest już dostępny/)).toBeTruthy();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(billing.createCheckout).not.toHaveBeenCalled();
+    } finally {
+      premiumQuarterlyVariant.priceId = priceId;
+    }
+  });
+
   it('presents the three offers in order with their payment terms and token alternatives', () => {
     renderPricing();
 
@@ -101,12 +143,62 @@ describe('PricingInteractive', () => {
     ).toBe('/sign-up');
     // Niezalogowany widzi domyślny trial – kwalifikację sprawdza API po zalogowaniu.
     // Nowy użytkownik trafia na rejestrację; formularz ma link „Zaloguj się” dla tych, którzy mają konto
-    for (const name of ['Testuj 14 dni za darmo', 'Dokup 500 tokenów']) {
+    for (const [name, path] of [
+      ['Testuj 14 dni za darmo', '/pricing?plan=premium&period=monthly'],
+      ['Dokup 500 tokenów', '/pricing?plan=tokens'],
+    ]) {
       expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(
-        '/sign-up?callbackUrl=%2Fpricing'
+        `/sign-up?callbackUrl=${encodeURIComponent(path)}`
       );
     }
     expect(billing.createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('carries the quarter through registration and waits for confirmation after refreshing eligibility', async () => {
+    const guest = renderPricing();
+    fireEvent.click(screen.getByRole('radio', { name: /Kwartalnie/ }));
+    const href = screen.getByRole('link', { name: 'Testuj 14 dni za darmo' }).getAttribute('href')!;
+    const callback = new URL(href, window.location.href).searchParams.get('callbackUrl')!;
+    expect(callback).toBe('/pricing?plan=premium&period=quarterly');
+    guest.unmount();
+    window.history.replaceState(null, '', callback);
+    renderPricing({ isAuthenticated: true });
+    const dialog = await screen.findByRole('alertdialog', { name: 'Premium kwartalnie' });
+    expect(dialog.textContent).toContain('nie obejmuje okresu próbnego');
+    expect(dialog.textContent).toMatch(/69,00\s+zł co 3 miesiące/);
+    expect(billing.createCheckout).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Przejdź do płatności' }));
+    await waitFor(() =>
+      expect(billing.createCheckout).toHaveBeenCalledWith('subscription', {
+        priceId: 'price_test_premium_quarterly',
+      })
+    );
+    expect(billing.createCheckout).toHaveBeenCalledOnce();
+  });
+
+  it('uses the account trial on return and preserves the quarter when the user cancels', async () => {
+    window.history.replaceState(null, '', '/pricing?plan=premium&period=quarterly&priceId=wrong');
+    billing.getSubscriptionStatusAction.mockResolvedValue([
+      undefined,
+      { subscriptionStatus: 'None', trialDays: 7 },
+    ]);
+    render(<PricingInteractive />);
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog.textContent).toContain('Przez 7 dni');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Wróć do planów' }));
+    expect(screen.getByRole('radio', { name: /Kwartalnie/ }).getAttribute('aria-checked')).toBe(
+      'true'
+    );
+    expect(billing.createCheckout).not.toHaveBeenCalled();
+  });
+
+  it('does not open checkout for an existing subscriber on return', async () => {
+    window.history.replaceState(null, '', '/pricing?plan=premium&period=quarterly');
+    renderPricing({ isAuthenticated: true, subscriptionStatus: 'Active' });
+    await screen.findByRole('button', { name: 'Zarządzaj subskrypcją' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(billing.createCheckout).not.toHaveBeenCalled();
+    expect(billing.getCustomerPortalUrl).not.toHaveBeenCalled();
   });
 
   it('links an authenticated Free user to the dashboard without initiating checkout', async () => {
@@ -246,6 +338,9 @@ describe('PricingInteractive', () => {
     const tokens = within(await screen.findByRole('article', { name: 'Pakiet 500 tokenów' }));
     await waitFor(() => expect(tokens.getByText('-25%')).toBeTruthy());
     expect(tokens.getByText(/^14,25/)).toBeTruthy();
+    expect(
+      screen.getByRole('navigation', { name: 'Porównaj opcje płatności' }).textContent
+    ).toContain('14,25 zł');
     expect(tokens.getByText('19 zł', { exact: false, selector: 's' })).toBeTruthy();
     expect(tokens.getByText(/Rabat -25% za zgodę marketingową/)).toBeTruthy();
 

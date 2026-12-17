@@ -11,16 +11,30 @@ import {
   UpdateStepPositionsPayload,
   UpdateStepRequestDto,
 } from './api';
+import type { RoadmapNoteChanges, StepOrderChange } from './schemas';
 import {
   archiveRoadmapService,
   deleteRoadmapPhaseService,
   deleteRoadmapStepService,
   generateRoadmapService,
+  swapStepOrderService,
+  updateRoadmapNotesService,
   updateRoadmapPhaseNameService,
   updateRoadmapStepPositionsService,
   updateRoadmapStepService,
   updateRoadmapStepStatusService,
 } from './services';
+
+export async function updateRoadmapNotesCommand(roadmapId: string, changes: RoadmapNoteChanges) {
+  const result = await updateRoadmapNotesService(roadmapId, changes);
+  return result.match(
+    (response) => {
+      revalidateTag(CACHE_TAGS.roadmap(roadmapId), { expire: 0 });
+      return actionOk(response);
+    },
+    (error) => actionErr(error)
+  );
+}
 
 export async function generateRoadmapCommand(payload: GenerateRoadmapPayload) {
   const result = await generateRoadmapService(payload);
@@ -49,6 +63,18 @@ export async function updateRoadmapStepStatusCommand(
     async (response) => {
       revalidateTag(CACHE_TAGS.roadmap(roadmapId), { expire: 0 });
       return actionOk(response);
+    },
+    (error) => actionErr(error)
+  );
+}
+
+export async function swapStepOrderCommand(change: StepOrderChange) {
+  const result = await swapStepOrderService(change);
+  return result.match(
+    async () => {
+      revalidateTag(CACHE_TAGS.roadmap(change.roadmapId), { expire: 0 });
+      await invalidateUserTag('userRoadmaps');
+      return actionOk(true);
     },
     (error) => actionErr(error)
   );

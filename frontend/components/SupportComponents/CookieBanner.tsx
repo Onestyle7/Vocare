@@ -2,7 +2,7 @@
 
 import { Settings } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -35,7 +35,8 @@ function ConsentSwitch({ id, label, description, checked, onCheckedChange }: Con
   );
 }
 
-export function CookieBanner() {
+export function CookieBanner({ deferred = false }: { deferred?: boolean }) {
+  const banner = useRef<HTMLDivElement>(null);
   const [showBanner, setShowBanner] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -60,12 +61,45 @@ export function CookieBanner() {
     setShowBanner(false);
   };
 
-  if (!showBanner) return null;
+  useEffect(() => {
+    const element = banner.current;
+    if (!element || !showBanner || deferred) return;
+
+    const keepFocusVisible = () => {
+      const field = document.activeElement;
+      if (!(field instanceof HTMLElement) || !field.closest('.auth-form')) return;
+      const overlap = field.getBoundingClientRect().bottom - element.getBoundingClientRect().top;
+      if (overlap > 0) window.scrollBy(0, overlap + 12);
+    };
+    const updateSpace = () => {
+      document.documentElement.style.setProperty(
+        '--cookie-banner-height',
+        element.offsetHeight + 'px'
+      );
+      keepFocusVisible();
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSpace) : null;
+    observer?.observe(element);
+    updateSpace();
+    document.addEventListener('focusin', keepFocusVisible);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('focusin', keepFocusVisible);
+      document.documentElement.style.removeProperty('--cookie-banner-height');
+    };
+  }, [deferred, showBanner]);
+
+  if (!showBanner || deferred) return null;
 
   return (
-    <div className="bg-background/75 font-poppins fixed right-0 bottom-0 left-0 z-[9999] border-t px-4 py-3 shadow-lg backdrop-blur sm:p-6">
+    <div
+      ref={banner}
+      role="region"
+      aria-label="Ustawienia prywatności"
+      className="bg-background/95 font-poppins fixed inset-x-0 bottom-0 z-120 max-h-[85dvh] overflow-y-auto overscroll-contain border-t px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur sm:p-6"
+    >
       <div className="container mx-auto flex flex-col gap-3 sm:gap-4">
-        <div className="flex flex-col items-center justify-between gap-3 sm:gap-4 md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 sm:gap-4 lg:flex-row">
           {/* Smaller type on phones keeps the banner compact. The text itself is the same on every
               screen: it is what visitors consent to (COOKIE_CONSENT_TEXT_VERSION), so a shorter
               phone version would have to be versioned and must still name the pixels. */}
@@ -95,17 +129,17 @@ export function CookieBanner() {
           </div>
           {/* One row on phones: accepting and refusing stay side by side and equally prominent,
               the settings collapse to an icon button next to them */}
-          <div className="grid w-full shrink-0 grid-cols-[1fr_1fr_auto] gap-2 sm:flex sm:w-auto sm:flex-row">
+          <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:flex sm:w-auto sm:flex-row">
             <Button
               variant="outline"
-              className="px-2 sm:px-4"
+              className="h-auto min-h-11 px-1 text-center text-xs whitespace-normal min-[390px]:text-sm sm:px-4"
               onClick={() => saveChoice(true, true)}
             >
               Akceptuję wszystkie
             </Button>
             <Button
               variant="outline"
-              className="px-2 sm:px-4"
+              className="h-auto min-h-11 px-1 text-center text-xs whitespace-normal min-[390px]:text-sm sm:px-4"
               onClick={() => saveChoice(false, false)}
             >
               Tylko niezbędne
@@ -114,7 +148,7 @@ export function CookieBanner() {
               variant="outline"
               aria-expanded={showSettings}
               aria-label="Ustawienia"
-              className="px-2.5 sm:px-4"
+              className="h-auto min-h-11 min-w-11 px-2.5 sm:px-4"
               onClick={() => setShowSettings((open) => !open)}
             >
               <Settings className="sm:hidden" aria-hidden="true" />

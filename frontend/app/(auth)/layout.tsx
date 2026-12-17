@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import React from 'react';
 
-import { VelocityScroll } from '@/components/magicui/scroll-based-velocity';
 import { SafeSpline } from '@/components/SupportComponents/SafeSpline';
+import { RegistrationEmailProvider } from '@/features/auth/components/RegistrationEmailProvider';
 
 import { logo } from '../../features/marketing/constants';
 
@@ -16,18 +16,22 @@ export const metadata: Metadata = {
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="font-korbin flex min-h-screen flex-col">
+    <div className="font-korbin flex min-h-screen flex-col pb-[var(--cookie-banner-height,0px)]">
       <div className="flex flex-1 flex-row p-2">
         <section className="hidden w-1/2 items-center justify-center rounded-3xl bg-[#0f1014] p-10 lg:flex xl:w-2/5 dark:bg-neutral-300">
           <div className="flex max-h-200 max-w-107.5 flex-col justify-center space-y-12">
             <Image src={logo} alt="vocare" width={256} height={256} className="dark:invert" />
 
             <div className="font-grotesk space-y-5 text-[#F3F3F3] dark:text-[#101014]">
-              <h1 className="h1">Znajdź swoją scieżkę</h1>
+              <p className="h1">Znajdź swoją ścieżkę</p>
               <p className="body-1">learn more • earn more • grow more</p>
             </div>
-            <div className="main-font-color relative flex h-96.25 flex-row px-10 lg:w-full">
+            <div
+              aria-hidden="true"
+              className="main-font-color relative flex h-96.25 flex-row px-10 motion-reduce:hidden lg:w-full"
+            >
               <SafeSpline
+                mediaQuery="(min-width: 64rem) and (prefers-reduced-motion: no-preference)"
                 scene="https://prod.spline.design/mZBrYNcnoESGlTUG/scene.splinecode"
                 className="flex items-center justify-center"
               />
@@ -35,8 +39,8 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </section>
 
-        <section className="flex flex-1 flex-col items-center bg-neutral-100 p-4 py-10 lg:justify-center lg:p-10 lg:py-0 dark:bg-[#0f1014]">
-          <div className="mb-16 lg:hidden">
+        <main className="flex min-w-0 flex-1 flex-col items-center bg-neutral-100 p-4 py-7 lg:justify-center lg:p-10 dark:bg-[#0f1014]">
+          <div className="mb-7 lg:hidden">
             <Image
               src={logo}
               alt="vocare"
@@ -45,15 +49,14 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               className="neutral-300 invert dark:invert-0"
             />
           </div>
-          {children}
-        </section>
+          <RegistrationEmailProvider>{children}</RegistrationEmailProvider>
+        </main>
       </div>
-      <div className="flex w-full items-center justify-center border border-[#F3F3F3]">
-        <div className="flex w-full items-center justify-between">
-          <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
-            <VelocityScroll numRows={1}>Vocare</VelocityScroll>
-          </div>
-        </div>
+      <div
+        aria-hidden="true"
+        className="text-muted-foreground border-t py-2 text-center text-2xl font-bold tracking-tight select-none sm:text-4xl"
+      >
+        Vocare
       </div>
     </div>
   );

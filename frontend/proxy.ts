@@ -8,10 +8,12 @@ import {
   serializeResetPasswordLink,
 } from '@/features/auth/reset-password-link';
 import {
+  safeCallbackPath,
   SESSION_EXPIRED_REASON,
   SESSION_MARKER,
   SESSION_MARKER_COOKIE,
 } from '@/features/auth/session-marker';
+import { protectedDestination } from '@/features/auth/tool-destination';
 
 export async function proxy(request: NextRequest) {
   const response =
@@ -105,7 +107,8 @@ async function authProxy(request: NextRequest) {
   }
 
   if (request.cookies.has('token') && authPages.includes(request.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    const destination = safeCallbackPath(searchParams.get('callbackUrl')) ?? '/dashboard';
+    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   if (
@@ -119,13 +122,9 @@ async function authProxy(request: NextRequest) {
   return response;
 }
 
-/**
- * Most "Sprawdź za darmo" buttons on the marketing pages link to /dashboard. Without a token that
- * used to land everyone on /sign-in with "Sesja wygasła", including people who never had an account.
- */
 function redirectToAuth(request: NextRequest) {
   const marker = request.cookies.get(SESSION_MARKER_COOKIE)?.value;
-  const callbackUrl = request.nextUrl.pathname;
+  const callbackUrl = protectedDestination(request.nextUrl.pathname, request.nextUrl.searchParams);
 
   if (marker !== SESSION_MARKER.active && marker !== SESSION_MARKER.signedOut) {
     const signUpUrl = new URL('/sign-up', request.url);

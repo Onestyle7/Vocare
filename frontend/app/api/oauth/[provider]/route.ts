@@ -8,6 +8,7 @@ import { getOAuthEndpoint } from '@/features/auth/dal/api';
 import { verifyOauthTokenService } from '@/features/auth/dal/services';
 import { getOauthClient, oAuthProviders, STATE_COOKIE_KEY } from '@/features/auth/oauth/base';
 import {
+  safeCallbackPath,
   SESSION_MARKER,
   SESSION_MARKER_COOKIE,
   SESSION_MARKER_COOKIE_OPTIONS,
@@ -79,5 +80,5 @@ export async function GET(
     });
   }
 
-  redirect(callbackUrl || '/dashboard');
+  redirect(safeCallbackPath(callbackUrl) ?? '/dashboard');
 }

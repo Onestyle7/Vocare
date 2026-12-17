@@ -2,14 +2,13 @@
 
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 import {
   AdsConsentCard,
   AnalyticsConsentCard,
 } from '@/components/SupportComponents/AnalyticsConsentCard';
+import { ReadError } from '@/components/SupportComponents/ReadState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,50 +33,27 @@ import {
   getTypeLabel,
   PAYMENT_DATE_FORMATTER,
 } from '../billingUtils';
-import { trackCheckoutCompleted } from '../checkoutTracking';
-import { CheckoutSessionSummary, PaymentHistoryItem, TrialSummary } from '../dal/api';
+import type { PaymentHistoryItem, TrialSummary } from '../dal/api';
 
 export interface PaymentsDashboardClientProps {
-  initialPayments: PaymentHistoryItem[];
-  initialMarketingConsent: boolean;
+  initialPayments: PaymentHistoryItem[] | null;
+  initialMarketingConsent: boolean | null;
   trial: TrialSummary | null;
-  // The checkout the visitor has just returned from, verified by the backend
-  completedCheckout?: CheckoutSessionSummary | null;
 }
 
 export default function PaymentsDashboardClient({
   initialPayments,
   initialMarketingConsent,
   trial,
-  completedCheckout = null,
 }: PaymentsDashboardClientProps) {
   const { hasActiveSubscription } = useTokenBalanceContext();
   const { handleCancelSubscription, isPending: isCancelling } = useBillingActions();
   const { handleMarketingToggle, isPending: isUpdatingConsent } = useMarketingActions();
 
-  const [marketingConsent, setMarketingConsent] = useState<boolean>(initialMarketingConsent);
-
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
+  const [marketingConsent, setMarketingConsent] = useState(initialMarketingConsent ?? false);
 
   useEffect(() => {
-    const success = searchParams.get('success');
-    if (success?.toLowerCase() === 'true') {
-      trackCheckoutCompleted(completedCheckout);
-      setTimeout(() => {
-        toast.success('Płatność powiodła się');
-      }, 300);
-      window.history.replaceState(null, '', pathname);
-    } else if (success?.toLowerCase() === 'false') {
-      setTimeout(() => {
-        toast.info('Płatność została anulowana.');
-      }, 300);
-      window.history.replaceState(null, '', pathname);
-    }
-  }, [searchParams, pathname, completedCheckout]);
-
-  useEffect(() => {
-    setMarketingConsent(initialMarketingConsent);
+    setMarketingConsent(initialMarketingConsent ?? false);
   }, [initialMarketingConsent]);
 
   const onToggleConsent = (nextValue: boolean) => {
@@ -108,12 +84,12 @@ export default function PaymentsDashboardClient({
   }, [initialPayments]);
 
   return (
-    <main className="font-poppins bg-background w-full">
+    <div className="font-poppins bg-background w-full">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-foreground text-3xl font-semibold tracking-tight">Płatności</h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
+            <p className="text-foreground/75 text-sm sm:text-base">
               Zarządzaj subskrypcją, preferencjami marketingowymi i przeglądaj swoją ostatnią
               aktywność.
             </p>
@@ -138,15 +114,15 @@ export default function PaymentsDashboardClient({
               <CardContent className="space-y-4">
                 <div className="border-border/60 bg-background/70 flex flex-col gap-4 rounded-lg border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1">
-                    <span className="text-muted-foreground text-xs font-medium">Status</span>
+                    <span className="text-foreground/75 text-xs font-medium">Status</span>
                     <p className="text-foreground text-lg font-semibold">
                       {subscriptionStatusLabel}
                     </p>
                     {trial && (
-                      <p className="text-muted-foreground text-sm">{getTrialStatusText(trial)}</p>
+                      <p className="text-foreground/75 text-sm">{getTrialStatusText(trial)}</p>
                     )}
                     {!hasActiveSubscription && (
-                      <span className="text-muted-foreground text-xs">
+                      <span className="text-foreground/75 text-xs">
                         Wykup plan, aby odblokować pełen dostęp.
                       </span>
                     )}
@@ -155,25 +131,26 @@ export default function PaymentsDashboardClient({
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <Button
-                  variant="destructive"
-                  disabled={!hasActiveSubscription || isCancelling}
-                  onClick={handleCancelSubscription}
-                  className="w-full sm:w-auto"
-                >
-                  {isCancelling ? (
-                    <span className="inline-flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Anulowanie...
-                    </span>
-                  ) : (
-                    'Anuluj subskrypcję'
-                  )}
-                </Button>
-                {!hasActiveSubscription && (
-                  <span className="text-muted-foreground text-xs">
-                    Anulowanie jest dostępne tylko dla aktywnych subskrypcji.
-                  </span>
+                {hasActiveSubscription ? (
+                  <Button
+                    variant="destructive"
+                    disabled={isCancelling}
+                    onClick={handleCancelSubscription}
+                    className="w-full sm:w-auto"
+                  >
+                    {isCancelling ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Anulowanie...
+                      </span>
+                    ) : (
+                      'Anuluj subskrypcję'
+                    )}
+                  </Button>
+                ) : (
+                  <Button asChild className="min-h-11 w-full sm:w-auto">
+                    <Link href="/pricing">Porównaj plany</Link>
+                  </Button>
                 )}
               </CardFooter>
             </Card>
@@ -187,35 +164,38 @@ export default function PaymentsDashboardClient({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="border-border/60 bg-background/70 flex flex-col gap-3 rounded-lg border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="marketing-consent-toggle"
-                      className="text-foreground text-sm font-medium"
-                    >
-                      Otrzymuj aktualizacje marketingowe
-                    </label>
-                    <p className="text-muted-foreground text-xs">
-                      {marketingConsent
-                        ? 'Będziesz otrzymywać okazjonalne informacje o produktach Vocare.'
-                        : 'Bądź na bieżąco z nowymi funkcjami i poradami dotyczącymi kariery.'}
-                    </p>
-                    {!marketingConsent && (
-                      <p className="text-xs font-medium text-[#915EFF]">
-                        Przy pierwszym wyrażeniu zgody otrzymasz {CONSENT_DISCOUNT_OFFER}.
+                {initialMarketingConsent === null ? (
+                  <ReadError title="Nie udało się odczytać zgody marketingowej" />
+                ) : (
+                  <div className="border-border/60 bg-background/70 flex flex-col gap-3 rounded-lg border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="marketing-consent-toggle"
+                        className="text-foreground text-sm font-medium"
+                      >
+                        Otrzymuj aktualizacje marketingowe
+                      </label>
+                      <p className="text-foreground/75 text-xs">
+                        {marketingConsent
+                          ? 'Będziesz otrzymywać okazjonalne informacje o produktach Vocare.'
+                          : 'Bądź na bieżąco z nowymi funkcjami i poradami dotyczącymi kariery.'}
                       </p>
-                    )}
+                      {!marketingConsent && (
+                        <p className="text-xs font-medium text-violet-700 dark:text-violet-300">
+                          Przy pierwszym wyrażeniu zgody otrzymasz {CONSENT_DISCOUNT_OFFER}.
+                        </p>
+                      )}
+                    </div>
+                    <Switch
+                      id="marketing-consent-toggle"
+                      checked={marketingConsent}
+                      disabled={isUpdatingConsent}
+                      onCheckedChange={onToggleConsent}
+                    />
                   </div>
-                  <Switch
-                    id="marketing-consent-toggle"
-                    checked={marketingConsent}
-                    disabled={isUpdatingConsent}
-                    onCheckedChange={onToggleConsent}
-                    aria-label="Toggle marketing updates"
-                  />
-                </div>
+                )}
                 {isUpdatingConsent && (
-                  <span className="text-muted-foreground text-xs">Zapisywanie preferencji…</span>
+                  <span className="text-foreground/75 text-xs">Zapisywanie preferencji…</span>
                 )}
               </CardContent>
               <CardContent className="space-y-4">
@@ -234,10 +214,15 @@ export default function PaymentsDashboardClient({
                 </CardDescription>
               </CardHeader>
               <CardContent className="show-scrollbar flex-1 space-y-4 overflow-y-auto">
-                {payments.length === 0 ? (
+                {initialPayments === null ? (
+                  <ReadError
+                    title="Nie udało się wczytać historii transakcji"
+                    description="Ponów odczyt, aby sprawdzić ostatnie płatności."
+                  />
+                ) : payments.length === 0 ? (
                   <div className="border-border/60 bg-muted/20 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-12 text-center">
                     <span className="text-foreground text-sm font-medium">Brak płatności</span>
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-foreground/75 text-xs">
                       Opłaty za tokeny i subskrypcje pojawią się tutaj, gdy będą dostępne.
                     </span>
                   </div>
@@ -263,10 +248,10 @@ export default function PaymentsDashboardClient({
                             <p className="text-foreground text-sm font-medium">
                               {getTypeLabel(payment.type)}
                             </p>
-                            <span className="text-muted-foreground text-xs">{formattedDate}</span>
+                            <span className="text-foreground/75 text-xs">{formattedDate}</span>
                             {typeof payment.tokenAmount === 'number' && (
-                              <span className="text-muted-foreground text-xs">
-                                {payment.tokenAmount} tokens
+                              <span className="text-foreground/75 text-xs">
+                                Liczba tokenów: {payment.tokenAmount}
                               </span>
                             )}
                           </div>
@@ -288,6 +273,6 @@ export default function PaymentsDashboardClient({
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { invalidateUserTag } from '@/lib/tags';
 import { actionErr, actionOk } from '@/lib/types/result';
 
+import { checkoutStatus } from '../checkoutReturn';
 import { BillingType, CreateSubscriptionCommand } from './api';
+import { getCheckoutSessionSummaryQuery } from './queries';
 import {
   cancelSubscriptionService,
   createSubscriptionService,
@@ -20,6 +22,22 @@ export async function getSubscriptionStatusAction() {
     (data) => actionOk(data),
     (error) => actionErr(error)
   );
+}
+
+export async function refreshBillingAccessCommand() {
+  await invalidateUserTag(['subscriptionStatus', 'cvLimits']);
+}
+
+// The API checks ownership. Never accept a purchase, price or entitlement from the browser.
+export async function verifyCheckoutCommand(sessionId: string) {
+  const [error, summary] = await getCheckoutSessionSummaryQuery(sessionId);
+  if (error) return actionErr(error);
+  const status = checkoutStatus(summary);
+  if (status === 'trial' || status === 'tokens' || status === 'subscription') {
+    await refreshBillingAccessCommand();
+    return actionOk({ status, summary } as const);
+  }
+  return actionOk({ status, summary: null } as const);
 }
 
 export async function createCheckout(

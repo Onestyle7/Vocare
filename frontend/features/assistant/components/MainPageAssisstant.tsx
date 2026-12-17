@@ -1,57 +1,70 @@
 'use client';
 
-import { BriefcaseBusiness, Undo2 } from 'lucide-react';
-import Image from 'next/image';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { BriefcaseBusiness, LoaderCircle } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 
-import Section from '@/components/SupportComponents/Section';
-import ButtonGenerate from '@/components/ui/ButtonGenerate';
+import { ReadError, ReadState } from '@/components/SupportComponents/ReadState';
+import { Button } from '@/components/ui/button';
 import ServiceCostConfirmationDialog from '@/features/billing/components/ServiceCostConfirmationDialog';
 import { ASSISTANT_RECOMMENDATIONS_PRICE } from '@/features/billing/constants';
-import { GridBackgroundDemo } from '@/features/market-analysis/components/GridBackgroundDemo';
-import { TerminalDemo } from '@/features/market-analysis/components/LoadingTerminal';
-import {
-  cone_1,
-  cone_2,
-  timeline_icon_1,
-  timeline_icon_2,
-  timeline_icon_3,
-  timeline_icon_4,
-} from '@/features/marketing/constants';
 import { useProfileContext } from '@/features/profile/components/ProfileProvider';
-import { useCollapse } from '@/lib/hooks/useCollapse';
 import { CareerPathMatchResult } from '@/lib/types/jobOffers';
 import { AiCareerResponse, CareerPath } from '@/lib/types/recommendation';
 
 import { ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY } from '../constants';
 import { useAssistantActions } from '../hooks/useAssistantActions';
 import CareerPathSection from './CareerPathSection';
-import CollapsibleButton from './CollapsibleButton';
 import GenerateRecommendation from './GenerateRecommendationFail';
 import NoRecommendationsState from './NoRecommendationsState';
-import Timeline from './Timeline';
 
 interface AssistantPageProps {
   initialRecommendation: AiCareerResponse | null;
   recommendationError?: string;
+  retainRecommendation?: boolean;
   initialJobMatches: CareerPathMatchResult[];
   jobMatchesError?: string;
 }
 
-export default function AssistantPage({
+export default function AssistantPage(props: AssistantPageProps) {
+  const { recommendationError, retainRecommendation, jobMatchesError, initialRecommendation } =
+    props;
+
+  useEffect(() => {
+    // A read retry must never replay a previously confirmed, billable action.
+    if (recommendationError) sessionStorage.removeItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY);
+  }, [recommendationError]);
+
+  return (
+    <ReadState
+      title="Nie udało się wczytać rekomendacji"
+      description="Ponowne wczytanie nie zużywa tokenów. Nie musisz ponownie uzupełniać profilu."
+      failed={!!recommendationError}
+      retain={retainRecommendation}
+    >
+      {jobMatchesError && initialRecommendation && (
+        <ReadError
+          className="m-4"
+          title="Nie udało się wczytać ofert pracy"
+          description="Rekomendacje są dostępne. Możesz ponowić wczytywanie ofert."
+        />
+      )}
+      <AssistantContent {...props} />
+    </ReadState>
+  );
+}
+
+function AssistantContent({
   initialRecommendation,
-  recommendationError,
   initialJobMatches,
   jobMatchesError,
 }: AssistantPageProps) {
-  const { profile, isProfileEmpty } = useProfileContext();
+  const { profile, isProfileEmpty, profileUnavailable } = useProfileContext();
 
   const { handleGenerateNewRecommendations, handleAutoGenerateRecommendations, isAutoGenerating } =
     useAssistantActions();
 
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
 
   const recommendations = initialRecommendation;
@@ -63,13 +76,6 @@ export default function AssistantPage({
 
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
-  const contentRef = useRef<HTMLDivElement>(null);
-  const contentWrapperRef = useRef<HTMLDivElement>(null);
-  const { isCollapsed, toggleCollapse } = useCollapse(contentWrapperRef, contentRef);
-
-  const [showFixedButton, setShowFixedButton] = useState(false);
-  const lastScrollY = useRef(0);
-
   const shouldAutoGenerate = searchParams.get('autoGenerate') === '1';
 
   useEffect(() => {
@@ -78,7 +84,9 @@ export default function AssistantPage({
     const params = new URLSearchParams(searchParams.toString());
     params.delete('autoGenerate');
     const newUrl = pathname + (params.toString() ? `?${params.toString()}` : '');
-    router.replace(newUrl, { scroll: false });
+    // A route transition here can remount the form while the paid request is still in flight.
+    // Only consume the one-shot parameter, leaving the current operation mounted.
+    window.history.replaceState(null, '', newUrl + window.location.hash);
 
     const wasConfirmed = sessionStorage.getItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY) === '1';
     sessionStorage.removeItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY);
@@ -86,7 +94,7 @@ export default function AssistantPage({
     // The dashboard layout provider can still contain the pre-save profile snapshot during
     // same-layout navigation. The one-shot confirmation is authoritative here; the backend
     // performs the final profile validation.
-    if (wasConfirmed) {
+    if (wasConfirmed && !profileUnavailable) {
       void handleAutoGenerateRecommendations();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,51 +104,32 @@ export default function AssistantPage({
     return new Map(jobMatches.map((match) => [match.careerPathName.trim().toLowerCase(), match]));
   }, [jobMatches]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY < lastScrollY.current) {
-        setShowFixedButton(true);
-      }
-
-      if (currentScrollY > lastScrollY.current) {
-        setShowFixedButton(false);
-      }
-
-      lastScrollY.current = currentScrollY;
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const icons = [timeline_icon_1, timeline_icon_2, timeline_icon_3, timeline_icon_4];
-
-  const timelineItems =
-    recommendations?.recommendation.nextSteps.map((step: string, index: number) => ({
-      title: `Krok ${index + 1}`,
-      description: step,
-      icon: icons[index],
-      status: index === 0 ? ('current' as const) : ('upcoming' as const),
-    })) || [];
-
-  if (isProfileEmpty || !profile) {
-    return <GenerateRecommendation />;
-  }
-
-  if (recommendationError && !recommendations) {
-    return <GenerateRecommendation />;
-  }
-
   if (isLoading) {
     return (
-      <div className="mx-auto mt-20 mb-1 flex h-screen max-w-7xl flex-col items-center justify-center overflow-hidden rounded-[28px] max-xl:mx-4">
-        <GridBackgroundDemo />
-        <TerminalDemo />
+      <div
+        role="status"
+        className="font-poppins mx-auto flex min-h-[55dvh] max-w-lg flex-col items-center justify-center gap-4 px-6 text-center"
+      >
+        <LoaderCircle
+          aria-hidden="true"
+          className="text-action-link size-10 motion-safe:animate-spin dark:text-violet-300"
+        />
+        <p className="text-xl font-medium">
+          Przygotowujemy rekomendacje na podstawie Twojego profilu
+        </p>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Poczekaj na wynik. Nie musisz ponownie uruchamiać analizy.
+        </p>
       </div>
     );
+  }
+
+  if (profileUnavailable && !recommendations) {
+    return <ReadError className="m-4" title="Nie udało się wczytać profilu" />;
+  }
+
+  if (!recommendations && (isProfileEmpty || !profile)) {
+    return <GenerateRecommendation />;
   }
 
   if (!recommendations) {
@@ -148,141 +137,80 @@ export default function AssistantPage({
   }
 
   return (
-    <Section
-      className="relative -mt-[5.25rem] flex w-full items-center justify-center overflow-x-hidden pt-[3.5rem]"
-      crosses
-      crossesOffset="lg:translate-y-[7.5rem]"
-      customPaddings
-      id="profile"
-    >
-      <div className="mt-8 w-full min-w-0 px-4 xl:mt-12 xl:px-10 2xl:px-30">
-        <div className="font-korbin mx-auto flex w-full max-w-7xl min-w-0 flex-col items-center justify-center md:p-8">
-          <h2 className="font-korbin mt-1 mb-6 flex h-[38px] w-[180px] items-center justify-center rounded-full border-[0.5px] border-white/60 text-sm">
-            Doradca kariery AI
-          </h2>
-          <div className="relative mb-4 w-full min-w-0 rounded-[28px] bg-[linear-gradient(90deg,rgba(146,150,253,1)_0%,rgba(132,145,254,1)_50%,rgba(199,169,254,1)_100%,rgba(157,155,255,1)_77%)] px-1 pt-16 pb-1">
-            {/* „Belka” nad kafelkiem – dokładnie jak Best Deal */}
-            <div className="absolute top-4 left-1/2 flex w-full -translate-x-1/2 items-center justify-center gap-2">
-              <Undo2 className="h-5 w-5 -rotate-90 text-white" />
-              <span className="text-lg font-semibold text-white">Główna rekomendacja</span>
-            </div>
-
-            {/* Właściwy kafelek z rekomendacją */}
-            <div className="clip-corner-bevel relative z-30 flex w-full min-w-0 flex-col overflow-hidden rounded-[24px] border shadow-sm backdrop-blur-md md:flex-row dark:border-gray-500/40 dark:bg-[#090d16]">
-              <div className="relative flex items-center justify-center overflow-hidden p-4 md:w-1/6 md:shrink-0 md:border-r">
-                <Image
-                  src={cone_1}
-                  alt="decor"
-                  width={148}
-                  height={148}
-                  className="pointer-events-none absolute -top-2 -left-14 z-10"
-                />
-                <Image
-                  src={cone_2}
-                  alt="decor"
-                  width={148}
-                  height={148}
-                  className="pointer-events-none absolute -right-8 bottom-2 z-10 -rotate-12 sm:-right-14 sm:-bottom-8"
-                />
-                <span className="font-korbin relative z-20 rounded-xl border border-r-6 border-b-6 px-6 py-2 text-4xl font-bold text-white md:text-6xl">
-                  1
-                </span>
-              </div>
-
-              <div className="min-w-0 p-4 max-md:border-t md:w-5/6 md:p-6">
-                <div className="flex min-w-0 flex-row items-center justify-between gap-3">
-                  <h2 className="font-grotesk mb-1 min-w-0 text-xl">Najlepsze dopasowanie</h2>
-                  <CollapsibleButton isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
-                </div>
-
-                <h3 className="text-md ibm-plex-mono-regular mb-2 max-w-full rounded-lg border-gray-600/40 font-medium break-words text-[#915EFF] sm:text-lg">
-                  {recommendations.recommendation.primaryPath}
-                </h3>
-
-                <p className="font-grotesk break-words text-gray-400">
-                  {recommendations.recommendation.justification}
-                </p>
-
-                <div
-                  ref={contentWrapperRef}
-                  className="overflow-hidden"
-                  style={{
-                    height: isCollapsed ? 0 : 'auto',
-                    opacity: isCollapsed ? 0 : 1,
-                    visibility: isCollapsed ? 'hidden' : 'visible',
-                  }}
-                >
-                  <div ref={contentRef} className="space-y-3">
-                    <h4 className="font-grotesk mt-4 font-bold">Kolejne kroki:</h4>
-                    <div className="ibm-plex-mono-regular mt-4 rounded-xl border p-2">
-                      <Timeline items={timelineItems} maxDescriptionLength={60} className="mx-0" />
-                    </div>
-
-                    <div className="mt-4 rounded-xl p-2">
-                      <h4 className="font-grotesk font-bold">Cel długoterminowy:</h4>
-                      <p className="font-grotesk mt-1 text-gray-400">
-                        {recommendations.recommendation.longTermGoal}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div className="font-grotesk mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:p-8">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Doradca kariery AI</h1>
+      <section className="bg-card text-card-foreground rounded-2xl border p-5 shadow-sm sm:p-7">
+        <p className="text-action-link text-sm font-semibold dark:text-violet-300">
+          Najlepsze dopasowanie
+        </p>
+        <h2 className="mt-1 text-2xl font-bold wrap-anywhere sm:text-3xl">
+          {recommendations.recommendation.primaryPath}
+        </h2>
+        <p className="mt-2 max-w-3xl leading-relaxed wrap-anywhere">
+          {recommendations.recommendation.justification}
+        </p>
+        {recommendations.recommendation.nextSteps.length > 0 && (
+          <div className="mt-5 border-t pt-4">
+            <h3 className="font-semibold">Kolejne kroki</h3>
+            <ol className="mt-3 space-y-2">
+              {recommendations.recommendation.nextSteps.map((step, index) => (
+                <li className="flex items-start gap-3 wrap-anywhere" key={index}>
+                  <span
+                    aria-hidden
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-semibold text-violet-800 dark:bg-violet-400/15 dark:text-violet-200"
+                  >
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
-
-          {/* Career paths sections */}
-          {recommendations.careerPaths.map((path: CareerPath, index: number) => (
-            <CareerPathSection
-              key={path.id}
-              path={path}
-              index={index}
-              matchResult={matchByName.get(path.careerName.trim().toLowerCase())}
-              offersLoading={isOffersLoading}
-              offersError={offersError}
-            />
-          ))}
-
-          <div
-            className={`${
-              showFixedButton
-                ? 'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-0 opacity-100'
-                : 'fixed bottom-0 left-1/2 z-50 -translate-x-1/2 translate-y-full opacity-0'
-            } flex w-1/2 items-center justify-center transition-all duration-500 ease-in-out`}
-          >
-            <ButtonGenerate
-              onClick={() => setIsConfirmDialogOpen(true)}
-              disabled={isLoading}
-              className="cursor-pointer px-6 py-2 max-md:w-full! max-md:text-sm"
-            >
-              {isLoading ? 'Generating...' : 'Wygeneruj nową rekomendację'}
-            </ButtonGenerate>
+        )}
+        {recommendations.recommendation.longTermGoal && (
+          <div className="mt-5 border-t pt-4">
+            <h3 className="font-semibold">Cel długoterminowy</h3>
+            <p className="mt-1 wrap-anywhere">{recommendations.recommendation.longTermGoal}</p>
           </div>
+        )}
+      </section>
+      {recommendations.careerPaths.length > 0 && (
+        <h2 className="text-xl font-semibold">Ścieżki kariery i oferty pracy</h2>
+      )}
+      {recommendations.careerPaths.map((path: CareerPath, index: number) => (
+        <CareerPathSection
+          key={path.id}
+          path={path}
+          index={index}
+          matchResult={matchByName.get(path.careerName.trim().toLowerCase())}
+          offersLoading={isOffersLoading}
+          offersError={offersError}
+        />
+      ))}
 
-          <div className="mt-16 flex w-full justify-center">
-            <ButtonGenerate
-              onClick={() => setIsConfirmDialogOpen(true)}
-              disabled={isLoading}
-              className="cursor-pointer px-6 py-2 max-md:text-sm"
-            >
-              {isLoading ? 'Generating...' : 'Wygeneruj nową rekomendację'}
-            </ButtonGenerate>
-          </div>
-
-          <ServiceCostConfirmationDialog
-            open={isConfirmDialogOpen}
-            onOpenChange={setIsConfirmDialogOpen}
-            icon={BriefcaseBusiness}
-            title="Wygenerować nowe rekomendacje?"
-            tokenCost={ASSISTANT_RECOMMENDATIONS_PRICE}
-            actionLabel="Generuj"
-            pendingLabel="Generowanie..."
-            errorBackLabel="Wróć do Asystenta"
-            statusLabel="Trwa generowanie nowych rekomendacji."
-            errorMessage="Nie udało się potwierdzić wyniku generowania. Sprawdź, czy nowe rekomendacje nie zostały już zapisane."
-            onConfirm={handleGenerateNewRecommendations}
-          />
-        </div>
+      <div className="flex justify-center">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-auto min-h-11 whitespace-normal"
+          onClick={() => setIsConfirmDialogOpen(true)}
+        >
+          Wygeneruj nową rekomendację
+        </Button>
       </div>
-    </Section>
+      <ServiceCostConfirmationDialog
+        open={isConfirmDialogOpen}
+        onOpenChange={setIsConfirmDialogOpen}
+        icon={BriefcaseBusiness}
+        title="Wygenerować nowe rekomendacje?"
+        tokenCost={ASSISTANT_RECOMMENDATIONS_PRICE}
+        actionLabel="Generuj"
+        pendingLabel="Generowanie..."
+        errorBackLabel="Wróć do Asystenta"
+        statusLabel="Trwa generowanie nowych rekomendacji."
+        errorMessage="Nie udało się potwierdzić wyniku generowania. Sprawdź, czy nowe rekomendacje nie zostały już zapisane."
+        onConfirm={handleGenerateNewRecommendations}
+      />
+    </div>
   );
 }

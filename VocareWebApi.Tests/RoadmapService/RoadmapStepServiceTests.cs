@@ -31,6 +31,67 @@ namespace VocareWebApi.Tests.RoadmapService
 
         public void Dispose() => _context.Dispose();
 
+        [Fact]
+        public async Task SwapStepOrderAsync_PersistsSiblingOrderAndPositionsWithoutChangingDependencies()
+        {
+            var (roadmap, phase, first) = await RoadmapGraphBuilder.SeedAsync(
+                _context,
+                UserId,
+                stepCount: 3
+            );
+            var steps = await _context.RoadmapSteps.OrderBy(s => s.OrderIndex).ToListAsync();
+            steps[0].PositionX = 12;
+            steps[1].PositionX = 65;
+            steps[2].ParentStepId = first.Id;
+            await _context.SaveChangesAsync();
+
+            await _sut.SwapStepOrderAsync(roadmap.Id, UserId, first.Id, steps[1].Id);
+            _context.ChangeTracker.Clear();
+            var saved = await _context.RoadmapSteps.OrderBy(s => s.OrderIndex).ToListAsync();
+            saved.Select(s => s.Id).Should().Equal(steps[1].Id, first.Id, steps[2].Id);
+            saved[0].PositionX.Should().Be(12);
+            saved[1].PositionX.Should().Be(65);
+            saved[2].ParentStepId.Should().Be(first.Id);
+
+            await _sut.Invoking(s =>
+                    s.SwapStepOrderAsync(roadmap.Id, UserId, first.Id, steps[1].Id)
+                )
+                .Should()
+                .ThrowAsync<RoadmapStepOrderConflictException>();
+        }
+
+        [Fact]
+        public async Task SwapStepOrderAsync_RejectsForeignPlanOrUnrelatedSteps()
+        {
+            var (roadmap, phase, first) = await RoadmapGraphBuilder.SeedAsync(
+                _context,
+                UserId,
+                stepCount: 4
+            );
+            var last = await _context.RoadmapSteps.SingleAsync(s => s.OrderIndex == 3);
+            last.ParentStepId = first.Id;
+            await _context.SaveChangesAsync();
+            var (other, _, foreign) = await RoadmapGraphBuilder.SeedAsync(_context, "other");
+
+            await _sut.Invoking(s => s.SwapStepOrderAsync(other.Id, UserId, foreign.Id, first.Id))
+                .Should()
+                .ThrowAsync<RoadmapStepNotFoundException>();
+            await _sut.Invoking(s =>
+                    s.SwapStepOrderAsync(other.Id, UserId, first.Id, phase.Steps[1].Id)
+                )
+                .Should()
+                .ThrowAsync<RoadmapStepNotFoundException>();
+            foreach (var invalid in new[] { first.Id, phase.Steps[2].Id, last.Id, foreign.Id })
+            {
+                await _sut.Invoking(s =>
+                        s.SwapStepOrderAsync(roadmap.Id, UserId, first.Id, invalid)
+                    )
+                    .Should()
+                    .ThrowAsync<RoadmapStepOrderConflictException>();
+            }
+            _context.ChangeTracker.HasChanges().Should().BeFalse();
+        }
+
         // ---------- ChangeStatusAsync ----------
 
         [Fact]

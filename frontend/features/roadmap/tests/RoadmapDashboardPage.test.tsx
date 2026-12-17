@@ -56,22 +56,29 @@ vi.mock('../hooks/useRoadmapDashboardActions', () => ({
 const renderDashboard = ({
   tokenBalance = 0,
   initialRoadmaps = [],
+  pathsState = 'ready',
 }: {
   tokenBalance?: number;
   initialRoadmaps?: RoadmapListItemDto[];
+  pathsState?: 'ready' | 'empty' | 'failed';
 } = {}) =>
   render(
     <TokenBalanceProvider tokenBalance={tokenBalance} subscriptionStatus="None">
       <RoadmapDashboardPage
         initialRoadmaps={initialRoadmaps}
         initialError={null}
-        availableCareerPaths={[
-          {
-            id: 'career-path-1',
-            careerName: 'Frontend Developer',
-            description: 'Frontend path',
-          },
-        ]}
+        careerPathsFailed={pathsState === 'failed'}
+        availableCareerPaths={
+          pathsState !== 'ready'
+            ? []
+            : [
+                {
+                  id: 'career-path-1',
+                  careerName: 'Frontend Developer',
+                  description: 'Frontend path',
+                },
+              ]
+        }
       />
     </TokenBalanceProvider>
   );
@@ -92,6 +99,58 @@ afterEach(() => {
 });
 
 describe('RoadmapDashboardPage generation confirmation', () => {
+  it('directs a user without paths to the assistant even with a stale intent', () => {
+    renderDashboard({ pathsState: 'empty' });
+    expect(screen.getByRole('link', { name: 'Przejdź do asystenta' }).getAttribute('href')).toBe(
+      '/dashboard/assistant'
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('Horyzont czasowy')).toBeNull();
+    expect(screen.queryByText('Stwórz roadmapę')).toBeNull();
+    expect(mocks.generateRoadmap).not.toHaveBeenCalled();
+  });
+
+  it('retries a failed recommendation instead of suggesting a new one', () => {
+    renderDashboard({ pathsState: 'failed' });
+    expect(screen.getByRole('alert').textContent).toContain('Nie udało się pobrać kierunków');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('Przejdź do asystenta')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(mocks.generateRoadmap).not.toHaveBeenCalled();
+  });
+
+  it('keeps the existing plan accessible with separate open and delete actions when paths fail', () => {
+    renderDashboard({
+      pathsState: 'failed',
+      initialRoadmaps: [
+        {
+          id: 'existing',
+          title: 'Pierwszy plan',
+          careerPathName: 'Analityk',
+          createdAt: '2026-10-10T12:00:00Z',
+          progress: 35,
+          timeHorizonMonths: 6,
+          status: 'Active',
+          generationStatus: 'Completed',
+          failureReason: '',
+        },
+      ],
+    });
+    const link = screen.getByRole('link', { name: 'Otwórz plan Pierwszy plan' });
+    expect(link.getAttribute('href')).toBe('/roadmap/existing');
+    expect(
+      screen
+        .getByRole('progressbar', { name: 'Postęp planu Pierwszy plan' })
+        .getAttribute('aria-valuenow')
+    ).toBe('35');
+    const remove = screen.getByRole('button', { name: 'Usuń plan Pierwszy plan' });
+    expect(link.contains(remove)).toBe(false);
+    fireEvent.click(remove);
+    expect(screen.getByRole('alertdialog').textContent).toContain('Pierwszy plan');
+    expect(mocks.archiveRoadmap).not.toHaveBeenCalled();
+  });
+
   it('shows a separate truthful free-service confirmation before generation', async () => {
     renderDashboard({ tokenBalance: 0 });
 
@@ -127,7 +186,7 @@ describe('RoadmapDashboardPage generation confirmation', () => {
     expect(await screen.findByText('Błąd generacji')).toBeTruthy();
     expect(screen.getByText('Generation failed')).toBeTruthy();
     expect(screen.getByText('0/1')).toBeTruthy();
-    expect(screen.queryByText('Masz juz roadmapę dla tej sciezki.')).toBeNull();
+    expect(screen.queryByText('Masz już plan dla tej ścieżki.')).toBeNull();
 
     await openCostConfirmation();
     expect(screen.getByRole('button', { name: 'Generuj' })).toBeTruthy();

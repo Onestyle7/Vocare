@@ -26,10 +26,14 @@ export default function SalaryCalculatorPage() {
 
       <section className="relative -mt-21 px-4 pt-30 pb-12 md:pb-20">
         <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-          <h1 className="font-poppins text-color text-center text-3xl font-bold md:text-[3rem]">
+          <h1
+            id="main-content"
+            tabIndex={-1}
+            className="font-poppins text-color scroll-mt-24 text-center text-3xl font-bold md:text-[3rem]"
+          >
             Kalkulator wynagrodzeń
           </h1>
-          <p className="font-poppins mt-4 max-w-2xl text-center font-extralight text-gray-300 sm:text-lg">
+          <p className="font-poppins text-muted-foreground mt-4 max-w-2xl text-center font-normal sm:text-lg">
             Sprawdź, ile zostanie Ci na rękę przy różnych formach zatrudnienia i ile kosztujesz
             pracodawcę.
           </p>
@@ -40,10 +44,8 @@ export default function SalaryCalculatorPage() {
 
       <SalaryCalculatorGuide />
 
+      <PromoBar variant="salary" className="px-4" scrollThreshold={200} delayMs={8000} />
       <Footer />
-      {/* The calculator answers above the fold, so the short scroll and delay let the
-          promo show once the visitor has seen a result. */}
-      <PromoBar variant="salary" scrollThreshold={200} delayMs={8000} />
     </main>
   );
 }

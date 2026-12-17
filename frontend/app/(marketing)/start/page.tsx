@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
 
+import SkipToContent from '@/components/SupportComponents/SkipToContent';
 import { DEFAULT_TRIAL_DAYS, pricingPlans } from '@/features/billing/constants';
 import { CampaignFooter } from '@/features/marketing/components/CampaignFooter';
 import { CampaignHeader } from '@/features/marketing/components/CampaignHeader';
@@ -104,9 +105,10 @@ function FeatureList({ items }: { items: string[] }) {
 export default function StartLandingPage() {
   return (
     <div className="font-poppins min-h-screen w-full overflow-x-hidden bg-[#0F1013] text-[#F1F4FF]">
+      <SkipToContent />
       <CampaignHeader />
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="scroll-mt-24">
         {/* Hero */}
         <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-10 pb-16 sm:px-8 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-14 xl:pt-20 xl:pb-24">
           <div className="flex flex-col items-center text-center xl:items-start xl:text-left">
@@ -131,18 +133,17 @@ export default function StartLandingPage() {
                 <video
                   src={CV_CREATOR_VIDEO}
                   poster={CV_CREATOR_POSTER}
-                  autoPlay
+                  controls
                   muted
-                  loop
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   aria-label="Animacja: CV dopasowane do oferty pracy i jego ocena w Vocare"
                   className="h-full w-full object-cover"
                 />
               </div>
             </div>
             {/* The video shows job matching and the CV score, both paid: say so next to it */}
-            <figcaption className="mt-3 text-center text-[12px] font-light text-[#F1F4FF]/45 xl:text-left">
+            <figcaption className="mt-3 text-center text-[12px] font-light text-[#F1F4FF]/75 xl:text-left">
               Na nagraniu: dopasowanie CV do oferty i ocena CV – w {DEFAULT_TRIAL_DAYS}-dniowym
               okresie próbnym Premium.
             </figcaption>

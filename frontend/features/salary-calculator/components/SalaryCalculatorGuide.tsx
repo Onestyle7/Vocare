@@ -51,19 +51,19 @@ export default function SalaryCalculatorGuide() {
   return (
     <section
       aria-labelledby="salary-guide-title"
-      className="font-poppins mx-auto w-full max-w-5xl px-4 pb-16 text-[#F1F4FF] md:pb-24"
+      className="font-poppins text-foreground mx-auto w-full max-w-5xl px-4 pb-16 md:pb-24"
     >
       <h2 id="salary-guide-title" className="text-2xl font-medium md:text-3xl">
         Jak kalkulator liczy wynagrodzenie netto w {RATES_2026.year} roku
       </h2>
-      <p className="mt-4 max-w-3xl font-light text-white/70">
+      <p className="text-muted-foreground mt-4 max-w-3xl">
         Od kwoty brutto kalkulator odejmuje kolejno składki społeczne, składkę zdrowotną i zaliczkę
         na podatek dochodowy. Wynik to średnia miesięczna z całego roku, więc uwzględnia
         przekroczenie progu podatkowego i limitu ulgi dla młodych. Dla B2B wpisana kwota jest
         traktowana jako faktura netto, bez VAT.
       </p>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#16171B]">
+      <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#16171B] text-[#F1F4FF]">
         <h3 className="px-5 pt-5 text-lg font-medium md:px-6 md:pt-6">
           Stawki {RATES_2026.year}, na których opiera się wynik
         </h3>
@@ -93,7 +93,7 @@ export default function SalaryCalculatorGuide() {
           <li key={href}>
             <Link
               href={href}
-              className="block h-full rounded-2xl border border-white/10 bg-[#16171B] p-5 transition-colors hover:border-[#9D9BFF]/60 focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
+              className="block h-full rounded-2xl border border-white/10 bg-[#16171B] p-5 text-[#F1F4FF] transition-colors hover:border-[#9D9BFF]/60 focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
             >
               <span className="font-medium">{title}</span>
               <span className="mt-2 block text-sm font-light text-white/70">{text}</span>

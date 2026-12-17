@@ -20,7 +20,9 @@ import {
 export type AuthDomainError = BaseAppError<'OAuthError' | 'InvalidCredentials'>;
 export type RegisterDomainError = BaseAppError<'EmailAlreadyTaken'>;
 export type ForgotPasswordDomainError = BaseAppError<'InvalidEmailError'>;
-export type ResetPasswordDomainError = BaseAppError<'InvalidResetToken' | 'ExpiredResetToken'>;
+export type ResetPasswordDomainError = BaseAppError<
+  'InvalidResetToken' | 'ExpiredResetToken' | 'WeakPassword'
+>;
 export type DeleteAccountDomainError = BaseAppError<
   'AccountNotFound' | 'InvalidPassword' | 'StripeServiceError'
 >;
@@ -161,22 +163,13 @@ export async function resetPasswordService(
   return result
     .map(() => undefined)
     .mapErr((error): ResetPasswordDomainError => {
-      switch (error.type) {
-        case 'BadRequestError': {
-          return {
-            type: 'InvalidResetToken',
-            message: 'Hasło nie spełnia wymagań lub token wygasł',
-            details: error.details,
-          };
-        }
-        default: {
-          return {
-            type: 'GenericApiError',
-            message: 'Nie udało się zmienić hasła',
-            details: error.details,
-          };
-        }
+      if (error.details?.errorCode === 'WEAK_PASSWORD') {
+        return { type: 'WeakPassword', message: 'Nowe hasło nie spełnia wymagań.' };
       }
+      if (error.details?.errorCode === 'INVALID_RESET_TOKEN') {
+        return { type: 'InvalidResetToken', message: 'Link jest nieprawidłowy lub wygasł.' };
+      }
+      return { type: 'GenericApiError', message: 'Nie udało się zmienić hasła.' };
     });
 }
 
@@ -191,7 +184,8 @@ export async function validateResetPasswordService({
     email,
   });
   const result = await authApiClient.get<ValidateResetPasswordResult>(
-    `/validate-reset-token?${queryParams}`
+    `/validate-reset-token?${queryParams}`,
+    { cache: 'no-store' }
   );
 
   return result
@@ -213,6 +207,8 @@ export async function validateResetPasswordService({
       }
     })
     .andThen((data): Result<ValidateResetPasswordResult, ResetPasswordDomainError> => {
+      if (typeof data?.isValid !== 'boolean')
+        return err({ type: 'GenericApiError', message: 'Nie udało się sprawdzić linku.' });
       if (!data.isValid) {
         return err({
           type: 'ExpiredResetToken',

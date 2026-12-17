@@ -1,51 +1,65 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
 import { forceLoginRedirect } from '@/features/auth/utils/login-redirect';
+import { checkoutReturn } from '@/features/billing/checkoutReturn';
+import { CheckoutReturnNotice } from '@/features/billing/components/CheckoutReturnNotice';
 import PaymentsDashboardClient from '@/features/billing/components/PaymentsDashboardClient';
 import {
-  getCheckoutSessionSummaryQuery,
   getPaymentHistoryQuery,
   getSubscriptionDetailsQuery,
 } from '@/features/billing/dal/queries';
 import { getMarketingConsentQuery } from '@/features/marketing/dal/queries';
 
-export default async function PaymentsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ success?: string; session_id?: string }>;
-}) {
-  const { success, session_id: sessionId } = await searchParams;
-  const [paymentError, paymentsData] = await getPaymentHistoryQuery(50);
-  const [consentError, consentData] = await getMarketingConsentQuery();
-  // Opis triala jest dodatkiem – błąd nie blokuje strony płatności
-  const [, subscriptionDetails] = await getSubscriptionDetailsQuery();
+export const metadata: Metadata = { title: { absolute: 'Płatności · Vocare' } };
 
-  if (paymentError) {
-    if (paymentError.type === 'Unauthorized') {
-      await forceLoginRedirect();
-    }
-    throw new Error(paymentError.message);
+async function PaymentDetails() {
+  const [
+    [paymentError, paymentsData],
+    [consentError, consentData],
+    [detailsError, subscriptionDetails],
+  ] = await Promise.all([
+    getPaymentHistoryQuery(50),
+    getMarketingConsentQuery(),
+    getSubscriptionDetailsQuery(),
+  ]);
+  if ([paymentError, consentError, detailsError].some((error) => error?.type === 'Unauthorized')) {
+    await forceLoginRedirect();
   }
-
-  if (consentError) {
-    if (consentError.type === 'Unauthorized') {
-      await forceLoginRedirect();
-    }
-  }
-
-  const initialMarketingConsent = consentData?.hasConsent ?? false;
-
-  // Stripe adds session_id to the return address; the verified session drives the conversion.
-  // Only a measurement aid, so a failed check never blocks the page.
-  const [, completedCheckout] =
-    success === 'true' && sessionId
-      ? await getCheckoutSessionSummaryQuery(sessionId)
-      : [null, null];
 
   return (
     <PaymentsDashboardClient
-      initialPayments={paymentsData.payments}
-      initialMarketingConsent={initialMarketingConsent}
+      initialPayments={paymentsData?.payments ?? null}
+      initialMarketingConsent={consentData?.hasConsent ?? null}
       trial={subscriptionDetails?.trial ?? null}
-      completedCheckout={completedCheckout}
     />
+  );
+}
+
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ success?: string | string[]; session_id?: string | string[] }>;
+}) {
+  const { success, session_id: sessionId } = await searchParams;
+  const intent = checkoutReturn(success, sessionId);
+  return (
+    <>
+      {intent && (
+        <CheckoutReturnNotice
+          key={intent.kind === 'verify' ? intent.sessionId : intent.kind}
+          intent={intent}
+        />
+      )}
+      <Suspense
+        fallback={
+          <p role="status" className="p-6">
+            Wczytujemy dane konta…
+          </p>
+        }
+      >
+        <PaymentDetails />
+      </Suspense>
+    </>
   );
 }

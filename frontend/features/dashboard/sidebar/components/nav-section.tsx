@@ -10,9 +10,7 @@ export default function NavSection({ links, title }: { links: NavLink[]; title?:
 
   return (
     <SidebarGroup className="p-3">
-      {title && (
-        <SidebarGroupLabel className="text-sidebar-accent-foreground">{title}</SidebarGroupLabel>
-      )}
+      {title && <SidebarGroupLabel className="text-sidebar-foreground">{title}</SidebarGroupLabel>}
       <SidebarMenu>
         {links &&
           links.map((link) => (

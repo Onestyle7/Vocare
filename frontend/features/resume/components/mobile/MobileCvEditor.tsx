@@ -5,9 +5,9 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
-  Download,
   Loader2,
   MoreHorizontal,
+  Printer,
   Save,
   Sparkles,
   TriangleAlert,
@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import type { ResumePreviewLanguage } from '../../constants';
+import type { AnalysisEditTarget } from '../CvAnalysisDrawer';
 import { type MobileCvData, MobileCvSections, type MobileCvSetters } from './MobileCvSections';
 import { BRAND_GRADIENT } from './MobileSheet';
 
@@ -33,10 +34,12 @@ export interface MobileCvEditorProps {
   resumeName: string;
   mode: MobileEditorMode;
   onModeChange: (mode: MobileEditorMode) => void;
-  autosaveStatus: 'idle' | 'saving' | 'saved' | 'error';
+  autosaveStatus: 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
   isBusy: boolean;
   isLoadingProfile: boolean;
   highlightedSection: string | null;
+  analysisEdit?: AnalysisEditTarget | null;
+  onAnalysisEditClose?: () => void;
   data: MobileCvData;
   setters: MobileCvSetters;
   sectionOrder: string[];
@@ -50,7 +53,7 @@ export interface MobileCvEditorProps {
   onLoadFromProfile: () => void;
   onTailor: () => void;
   onAnalysis: () => void;
-  onDownload: () => void;
+  onPrint: () => void;
   /** The live A4 preview (pages + measurement); kept mounted in both modes. */
   preview: ReactNode;
 }
@@ -67,7 +70,7 @@ export function MobileCvEditor(props: MobileCvEditorProps) {
   return (
     <div className="font-poppins bg-background text-foreground fixed inset-0 z-40 flex flex-col">
       <header className="relative z-20 flex shrink-0 items-center gap-2 px-4 pt-[max(env(safe-area-inset-top),12px)] pb-3">
-        <RoundButton label="Wróć do listy CV" onClick={props.onBack}>
+        <RoundButton label="Wróć do listy CV" onClick={props.onBack} disabled={props.isBusy}>
           <ArrowLeft className="h-5 w-5" />
         </RoundButton>
         <div className="flex flex-1 justify-center">
@@ -143,6 +146,8 @@ export function MobileCvEditor(props: MobileCvEditorProps) {
             setters={props.setters}
             sectionOrder={props.sectionOrder}
             highlightedSection={props.highlightedSection}
+            analysisEdit={props.analysisEdit}
+            onAnalysisEditClose={props.onAnalysisEditClose}
             privacyTemplate={props.privacyTemplate}
           />
           <p className="text-muted-foreground mt-4 text-center text-xs">
@@ -186,7 +191,7 @@ export function MobileCvEditor(props: MobileCvEditorProps) {
       <ActionBar
         onTailor={props.onTailor}
         onAnalysis={props.onAnalysis}
-        onDownload={props.onDownload}
+        onPrint={props.onPrint}
         disabled={props.isBusy}
       />
     </div>
@@ -194,10 +199,12 @@ export function MobileCvEditor(props: MobileCvEditorProps) {
 }
 
 function RoundButton({
+  disabled,
   label,
   onClick,
   children,
 }: {
+  disabled?: boolean;
   label: string;
   onClick: () => void;
   children: ReactNode;
@@ -205,6 +212,7 @@ function RoundButton({
   return (
     <button
       type="button"
+      disabled={disabled}
       aria-label={label}
       onClick={onClick}
       className="bg-card border-border flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border shadow-sm active:scale-95"
@@ -231,7 +239,7 @@ function ModeSwitch({
       <span
         aria-hidden
         className={cn(
-          BRAND_GRADIENT,
+          'bg-action-primary',
           'absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full shadow-[0_4px_14px_rgba(145,94,255,0.3)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)]',
           mode === 'preview' && 'translate-x-full'
         )}
@@ -281,7 +289,7 @@ function Segmented({
           onClick={() => onChange(option.value)}
           className={cn(
             'h-full cursor-pointer rounded-full px-3 text-[13px] font-medium transition',
-            value === option.value ? cn(BRAND_GRADIENT, 'text-white') : 'text-muted-foreground'
+            value === option.value ? 'bg-action-primary text-white' : 'text-muted-foreground'
           )}
         >
           {option.label}
@@ -303,6 +311,7 @@ function SaveStatus({
       aria-live="polite"
       className="text-muted-foreground mt-1 flex items-center gap-1.5 text-sm"
     >
+      {status === 'dirty' && 'Niezapisane zmiany'}
       {status === 'saving' && (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Zapisywanie…
@@ -331,12 +340,12 @@ function SaveStatus({
 function ActionBar({
   onTailor,
   onAnalysis,
-  onDownload,
+  onPrint,
   disabled,
 }: {
   onTailor: () => void;
   onAnalysis: () => void;
-  onDownload: () => void;
+  onPrint: () => void;
   disabled: boolean;
 }) {
   const item =
@@ -354,14 +363,11 @@ function ActionBar({
         </button>
         <button
           type="button"
-          onClick={onDownload}
-          className={cn(
-            BRAND_GRADIENT,
-            'flex h-full cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-medium text-white active:scale-95'
-          )}
+          onClick={onPrint}
+          className="bg-action-primary hover:bg-action-primary-hover flex h-full max-w-[48%] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs leading-tight font-medium text-white active:scale-95"
         >
-          <Download className="h-4.5 w-4.5" />
-          Pobierz PDF
+          <Printer className="size-4 shrink-0" aria-hidden="true" />
+          Drukuj lub zapisz PDF
         </button>
       </div>
     </div>

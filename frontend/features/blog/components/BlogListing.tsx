@@ -29,12 +29,13 @@ export default function BlogListing({
 
   return (
     <SearchView>
-      <section className="mx-auto grid max-w-275 grid-cols-[repeat(auto-fill,minmax(320px,1fr))] items-stretch gap-7">
+      <section className="mx-auto grid max-w-275 grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] items-stretch gap-3 sm:gap-7">
         {pageItems.map((article, index) => (
           <Link
             href={`/blog/${article.category}/${article.slug}`}
             key={article.slug}
-            className="block h-full w-full"
+            className="block h-full w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+            aria-label={article.title}
           >
             <ArticleCard article={toSearchItem(article)} priority={index < PRIORITY_CARDS} />
           </Link>
@@ -50,7 +51,7 @@ function BlogPagination({ page, totalPages }: { page: number; totalPages: number
 
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
   const linkClass =
-    'font-poppins inline-flex h-10 min-w-10 items-center justify-center rounded-full border px-3 text-sm duration-200';
+    'font-poppins inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm duration-200';
 
   return (
     <nav
@@ -67,7 +68,7 @@ function BlogPagination({ page, totalPages }: { page: number; totalPages: number
           <span
             key={number}
             aria-current="page"
-            className={cn(linkClass, 'border-[#818fff] bg-[#818fff]/15 text-[#F1F4FF]')}
+            className={cn(linkClass, 'text-foreground border-[#818fff] bg-[#818fff]/15')}
           >
             {number}
           </span>

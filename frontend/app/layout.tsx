@@ -6,11 +6,11 @@ import { IBM_Plex_Mono, Poppins } from 'next/font/google';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 
-import { CookieBanner } from '@/components/SupportComponents/CookieBanner';
 import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/ui/theme-provider';
-import { AuthProvider } from '@/features/auth/components/AuthProvider';
 import { OAuthRegistrationTracker } from '@/features/auth/components/OAuthRegistrationTracker';
+import { PublicSessionProvider } from '@/features/auth/components/PublicSessionProvider';
+import { CookieBannerProvider } from '@/features/legal/components/CookieBannerProvider';
 import env from '@/lib/env/client';
 import { getGoogleAnalyticsScript } from '@/lib/utils/google-analytics';
 import { getMetaPixelScript } from '@/lib/utils/meta-pixel';
@@ -202,14 +202,13 @@ export default function RootLayout({
       <body
         className={`${sizmoPro.className} ${spaceGrotesk.variable} ${poppins.variable} ${ibmPlexMono.variable} h-full antialiased selection:bg-[#915EFF]`}
       >
-        <AuthProvider>
+        <PublicSessionProvider>
           <ThemeProvider attribute="class" defaultTheme="dark">
-            {children}
-            <CookieBanner />
+            <CookieBannerProvider>{children}</CookieBannerProvider>
             <OAuthRegistrationTracker />
             <Toaster />
           </ThemeProvider>
-        </AuthProvider>
+        </PublicSessionProvider>
       </body>
     </html>
   );

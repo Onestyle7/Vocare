@@ -6,6 +6,7 @@ import RoadmapDetailsPage from '@/features/roadmap/components/RoadmapDetailsPage
 import { getRoadmapByIdQuery } from '@/features/roadmap/dal/queries';
 
 export const metadata: Metadata = {
+  title: { absolute: 'Plan rozwoju · Vocare' },
   robots: {
     index: false,
     follow: false,
@@ -29,7 +30,7 @@ export default async function RoadmapDetailRoute({
   }
 
   return (
-    <main className="h-[100svh] overflow-hidden bg-white text-slate-950">
+    <main className="h-dvh overflow-hidden bg-white pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-950">
       <RoadmapDetailsPage
         roadmapId={roadmapId}
         initialRoadmap={roadmap ?? null}

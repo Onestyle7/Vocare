@@ -8,7 +8,6 @@ import { CountryCombobox } from '@/components/SupportComponents/CountryCombobox'
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { CreateProfileFormType, UpdateProfileFormType } from '@/features/profile/profileSchema';
 
 interface StepTwoProps {
@@ -19,22 +18,26 @@ interface StepTwoProps {
 
 export default function StepTwo({ form, onNext, onBack }: StepTwoProps) {
   const validateStep = async () => {
-    const result = await form.trigger(['country', 'address', 'phoneNumber']);
+    const result = await form.trigger(['country', 'address', 'phoneNumber'], { shouldFocus: true });
     if (result) onNext();
   };
 
   return (
     <div className="font-poppins flex flex-col justify-center space-y-6">
-      <h2 className="mb-6 text-2xl font-bold">Informacje kontaktowe</h2>
+      <h2 className="text-2xl font-bold">Gdzie mieszkasz?</h2>
+      <p className="text-muted-foreground text-sm">
+        Kraj pomaga dopasować analizę rynku. Możesz pominąć miejscowość i telefon, a później dodać
+        je w kreatorze CV.
+      </p>
 
       {/* Country */}
       <FormField
         control={form.control}
         name="country"
-        render={() => (
+        render={({ field }) => (
           <FormItem>
             <FormLabel>Kraj</FormLabel>
-            <CountryCombobox form={form} name="country" />
+            <CountryCombobox triggerRef={field.ref} form={form} name="country" />
             <FormMessage />
           </FormItem>
         )}
@@ -46,10 +49,11 @@ export default function StepTwo({ form, onNext, onBack }: StepTwoProps) {
         name="address"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Addres</FormLabel> {/* poprawiona literówka */}
+            <FormLabel>Miejscowość lub adres (opcjonalnie)</FormLabel>
             <FormControl>
               <Input
-                placeholder="ul. Marszałkowska 1, 00-001 Warszawa"
+                placeholder="Warszawa"
+                autoComplete="address-level2"
                 {...field}
                 className="input-profile"
               />
@@ -64,24 +68,21 @@ export default function StepTwo({ form, onNext, onBack }: StepTwoProps) {
         name="phoneNumber"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Numer telefonu</FormLabel>
+            <FormLabel>Numer telefonu (opcjonalnie)</FormLabel>
             <FormControl>
-              <InputOTP
-                maxLength={9}
-                value={field.value || ''}
-                onChange={(newValue) => field.onChange(newValue)}
-              >
-                {Array.from({ length: 3 }).map((_, groupIndex) => (
-                  <InputOTPGroup key={`otp-group-${groupIndex}`} className="max-w-27">
-                    {Array.from({ length: 3 }).map((__, slotIndex) => {
-                      const index = groupIndex * 3 + slotIndex;
-                      return (
-                        <InputOTPSlot key={`otp-slot-${index}`} index={index} className="max-w-9" />
-                      );
-                    })}
-                  </InputOTPGroup>
-                ))}
-              </InputOTP>
+              <Input
+                {...field}
+                value={field.value ?? ''}
+                onChange={(event) => {
+                  field.onChange(event);
+                  if (form.getFieldState('phoneNumber').error) void form.trigger('phoneNumber');
+                }}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                className="input-profile"
+                placeholder="+48 123 456 789"
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -93,7 +94,7 @@ export default function StepTwo({ form, onNext, onBack }: StepTwoProps) {
         <Button
           type="button"
           onClick={onBack}
-          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
         >
           <span className="flex flex-row items-center justify-center">
             <ArrowLeft className="mr-2 transition-transform duration-300 group-hover:-translate-x-2" />
@@ -103,7 +104,7 @@ export default function StepTwo({ form, onNext, onBack }: StepTwoProps) {
         <Button
           type="button"
           onClick={validateStep}
-          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+          className="font-poppins group h-[46px] w-[45%] rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
         >
           <span className="flex flex-row items-center justify-center">
             Dalej

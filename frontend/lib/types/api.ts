@@ -3,6 +3,7 @@ export type Cookies = {
     key: string,
     value: string,
     options: {
+      path?: string;
       secure?: boolean;
       httpOnly?: boolean;
       sameSite?: 'strict' | 'lax';

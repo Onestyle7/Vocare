@@ -9,6 +9,7 @@ import { ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY } from '../constants';
 
 const mocks = vi.hoisted(() => ({
   autoGenerateQuery: true,
+  generating: false,
   handleAutoGenerateRecommendations: vi.fn().mockResolvedValue('success'),
   handleGenerateNewRecommendations: vi.fn().mockResolvedValue('success'),
   push: vi.fn(),
@@ -37,15 +38,11 @@ vi.mock('@/features/profile/components/ProfileProvider', () => ({
   useProfileContext: () => ({ profile: null, isProfileEmpty: true }),
 }));
 
-vi.mock('@/lib/hooks/useCollapse', () => ({
-  useCollapse: () => ({ isCollapsed: false, toggleCollapse: vi.fn() }),
-}));
-
 vi.mock('../hooks/useAssistantActions', () => ({
   useAssistantActions: () => ({
     handleAutoGenerateRecommendations: mocks.handleAutoGenerateRecommendations,
     handleGenerateNewRecommendations: mocks.handleGenerateNewRecommendations,
-    isAutoGenerating: false,
+    isAutoGenerating: mocks.generating,
   }),
 }));
 
@@ -58,7 +55,9 @@ vi.mock('@/features/market-analysis/components/GridBackgroundDemo', () => ({
 }));
 
 beforeEach(() => {
+  window.history.replaceState(null, '', '/dashboard/assistant?autoGenerate=1');
   mocks.autoGenerateQuery = true;
+  mocks.generating = false;
   sessionStorage.clear();
 });
 
@@ -69,6 +68,20 @@ afterEach(() => {
 });
 
 describe('Assistant generation entry points', () => {
+  it('reports the pending operation even while the old profile is still empty', () => {
+    mocks.generating = true;
+    const { rerender } = render(
+      <AssistantPage initialRecommendation={null} initialJobMatches={[]} />
+    );
+    expect(screen.getByRole('status').textContent).toContain('Przygotowujemy rekomendacje');
+    expect(screen.queryByText('Uzupełnij profil')).toBeNull();
+    expect(screen.queryByText(/Success|npm vocare/)).toBeNull();
+    mocks.generating = false;
+    rerender(<AssistantPage initialRecommendation={null} initialJobMatches={[]} />);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Uzupełnij profil')).toBeTruthy();
+  });
+
   it('consumes a confirmed one-shot auto-generation even with a stale empty profile provider', async () => {
     sessionStorage.setItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY, '1');
 
@@ -83,7 +96,8 @@ describe('Assistant generation entry points', () => {
 
     await waitFor(() => expect(mocks.handleAutoGenerateRecommendations).toHaveBeenCalledTimes(1));
     expect(sessionStorage.getItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY)).toBeNull();
-    expect(mocks.replace).toHaveBeenCalledWith('/dashboard/assistant', { scroll: false });
+    expect(window.location.pathname + window.location.search).toBe('/dashboard/assistant');
+    expect(mocks.replace).not.toHaveBeenCalled();
   });
 
   it('removes an unconfirmed autoGenerate query without starting a paid action', async () => {
@@ -97,9 +111,42 @@ describe('Assistant generation entry points', () => {
     );
 
     await waitFor(() =>
-      expect(mocks.replace).toHaveBeenCalledWith('/dashboard/assistant', { scroll: false })
+      expect(window.location.pathname + window.location.search).toBe('/dashboard/assistant')
     );
     expect(mocks.handleAutoGenerateRecommendations).not.toHaveBeenCalled();
+  });
+
+  it('discards the pending confirmation on a read outage, including after a retry', () => {
+    sessionStorage.setItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY, '1');
+    const { rerender } = render(
+      <AssistantPage
+        initialRecommendation={null}
+        initialJobMatches={[]}
+        recommendationError="Błąd odczytu"
+      />
+    );
+    expect(screen.queryByText('Uzupełnij profil')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(sessionStorage.getItem(ASSISTANT_AUTO_GENERATE_CONFIRMATION_KEY)).toBeNull();
+    rerender(<AssistantPage initialRecommendation={null} initialJobMatches={[]} />);
+    expect(mocks.handleAutoGenerateRecommendations).not.toHaveBeenCalled();
+    expect(mocks.handleGenerateNewRecommendations).not.toHaveBeenCalled();
+  });
+
+  it('shows the shortfall before opening the generation dialog', () => {
+    const onGenerate = vi.fn();
+    render(
+      <TokenBalanceProvider tokenBalance={0} subscriptionStatus="None">
+        <NoRecommendationsState onGenerate={onGenerate} />
+      </TokenBalanceProvider>
+    );
+    expect(screen.getByText('Potrzebujesz 60 tokenów. Masz 0.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Zobacz opcje' }).getAttribute('href')).toBe(
+      '/pricing'
+    );
+    expect(screen.queryByRole('button', { name: 'Wygeneruj' })).toBeNull();
+    expect(onGenerate).not.toHaveBeenCalled();
   });
 
   it('opens the shared Assistant modal before first manual generation', async () => {

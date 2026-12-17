@@ -1,6 +1,8 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { protectedDestination } from '../tool-destination';
+
 export async function forceLoginRedirect(reason?: string, callbackPath?: string) {
   const defaultReason = 'Sesja wygasła. Zaloguj się ponownie';
 
@@ -13,7 +15,8 @@ export async function forceLoginRedirect(reason?: string, callbackPath?: string)
 
   if (!callbackPath) {
     if (currentPath && currentPath !== '/') {
-      callbackPath = currentPath;
+      const url = new URL(currentPath, 'https://vocare.invalid');
+      callbackPath = protectedDestination(url.pathname, url.searchParams);
     } else {
       callbackPath = '/';
     }

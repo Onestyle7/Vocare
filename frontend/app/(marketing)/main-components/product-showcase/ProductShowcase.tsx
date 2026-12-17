@@ -21,8 +21,12 @@ export default function ProductShowcase() {
     <section
       ref={sectionRef}
       id="product-showcase"
+      tabIndex={-1}
       aria-labelledby="product-showcase-title"
-      className={cn(styles.section, 'font-poppins px-4 py-12 sm:px-8 sm:py-16 lg:py-20')}
+      className={cn(
+        styles.section,
+        'font-poppins scroll-mt-20 px-4 py-12 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-violet-300 sm:px-8 sm:py-16 lg:py-20'
+      )}
     >
       <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
         <h2
@@ -112,7 +116,7 @@ export default function ProductShowcase() {
           </div>
         </div>
       </div>
-      <p className="mt-5 text-center text-[11px] text-[#F1F4FF]/45">
+      <p className="mt-5 text-center text-[11px] text-[#F1F4FF]/75">
         {persona.firstName} to przykładowa użytkowniczka, a dane są ilustracyjne · Twój wynik zależy
         od profilu
       </p>

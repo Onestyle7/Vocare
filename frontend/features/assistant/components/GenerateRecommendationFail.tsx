@@ -1,154 +1,55 @@
-import Image from 'next/image';
+import { ArrowRight, Compass, FileText } from 'lucide-react';
 import Link from 'next/link';
-import React from 'react';
 
-import SpotlightCard from '@/components/SpotlightCard/SpotlightCard';
-import AnimatedContent from '@/components/SupportComponents/AnimatedContent';
-import Section from '@/components/SupportComponents/Section';
-import { upper_arrow } from '@/features/marketing/constants';
+import { Button } from '@/components/ui/button';
+import { CV_LIST_PATH } from '@/features/auth/tool-destination';
+import { useTokenBalanceContext } from '@/features/billing/components/SubscriptionTokenProvider';
+import { ASSISTANT_RECOMMENDATIONS_PRICE } from '@/features/billing/constants';
 
-const GenerateRecommendationFail = () => {
+export default function GenerateRecommendationFail() {
+  const { hasActiveSubscription } = useTokenBalanceContext();
+
   return (
-    <Section
-      className="relative -mt-[5.25rem] pt-[7.5rem]"
-      crosses
-      crossesOffset="lg:translate-y-[7.5rem]"
-      customPaddings
-      id="pricing"
-    >
-      <div className="mx-10 flex flex-col items-center space-y-10 lg:border-t">
-        <div className="mt-10 flex flex-col items-center justify-center">
-          <h1 className="font-poppins font-korbin text-3xl font-bold max-md:text-center">
-            Znajdź idealny zawód dla siebie
-          </h1>
-          <p className="font-poppins text-md mt-4 text-gray-500">w 60 sekund.</p>
-        </div>
-        <div className="flex flex-col max-lg:space-y-3 lg:flex-row lg:space-x-4">
-          <AnimatedContent
-            distance={150}
-            direction="horizontal"
-            reverse={false}
-            duration={1.2}
-            initialOpacity={0.2}
-            animateOpacity
-            scale={1}
-            threshold={0.2}
-            delay={0.3}
+    <section className="font-poppins mx-auto flex max-w-2xl flex-col gap-5 px-4 py-8 sm:px-6 sm:py-14">
+      <Compass aria-hidden className="size-10 text-violet-700 dark:text-violet-300" />
+      <h1 className="text-foreground text-3xl font-semibold tracking-tight">
+        Jakie zawody do Ciebie pasują?
+      </h1>
+      <p className="text-muted-foreground leading-relaxed">
+        Uzupełnij profil ręcznie lub zaimportuj CV. Na podstawie Twoich umiejętności i doświadczenia
+        doradca zaproponuje kierunki kariery.
+      </p>
+      <div className="bg-card text-card-foreground space-y-4 rounded-2xl border p-5 sm:p-6">
+        <h2 className="text-xl font-semibold">Zacznij od profilu</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Uzupełnienie profilu jest bezpłatne.{' '}
+          {hasActiveSubscription
+            ? 'Rekomendacje AI są dostępne w Twoim planie.'
+            : `Wygenerowanie rekomendacji AI kosztuje ${ASSISTANT_RECOMMENDATIONS_PRICE} tokenów. Przed rozpoczęciem poprosimy Cię o potwierdzenie.`}
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button
+            asChild
+            className="min-h-11 w-full bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
           >
-            <SpotlightCard className="bg-muted h-[300px] w-[350px]">
-              <div className="font-poppins flex h-full flex-col items-center justify-center">
-                <div className="w-full items-center justify-start">
-                  <p className="text-muted-foreground text-xl">1.</p>
-                </div>
-                <div className="mt-4 h-full w-full items-center justify-start">
-                  <p className="text-muted-foreground text-lg">
-                    <b>Rozpocznij od zaktualizowania swojego profilu</b>. Po prostu użyj przycisku{' '}
-                    <i>profil</i>
-                  </p>
-                </div>
-                <div className="w-full">
-                  <Link
-                    href="/dashboard/profile"
-                    className="text-md text-muted-foreground group flex flex-row items-center transition-all duration-300"
-                  >
-                    Przejdź do profilu
-                    <Image
-                      src={upper_arrow}
-                      alt="arrow"
-                      width={24}
-                      height={24}
-                      className="ml-1 scale-90 opacity-50 transition-transform duration-300 group-hover:translate-x-2 dark:invert"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </SpotlightCard>
-          </AnimatedContent>
-          {/* <Image src={curved1} alt='curved' width={324} height={324} className='invert opacity-30'/> */}
-          <AnimatedContent
-            distance={150}
-            direction="horizontal"
-            reverse={false}
-            duration={1.2}
-            initialOpacity={0.2}
-            animateOpacity
-            scale={1}
-            threshold={0.2}
-            delay={0.6}
-          >
-            <SpotlightCard className="bg-muted h-[300px] w-[350px]">
-              <div className="font-poppins flex h-full flex-col items-center justify-center">
-                <div className="w-full items-center justify-start">
-                  <p className="text-muted-foreground text-xl">2.</p>
-                </div>
-                <div className="mt-4 h-full w-full items-center justify-start">
-                  <p className="text-muted-foreground text-lg">
-                    Po zaktualizowaniu swojego profilu zyskasz dostęp do <br /> <b>narzędzi AI</b>{' '}
-                    oferowanych przez Vocare.
-                  </p>
-                </div>
-                <div className="w-full">
-                  <Link
-                    href="/privacy-policy"
-                    className="text-md text-muted-foreground group flex flex-row items-center transition-all duration-300"
-                  >
-                    Dowiedz się, jak chronimy dane
-                    <Image
-                      src={upper_arrow}
-                      alt="arrow"
-                      width={24}
-                      height={24}
-                      className="ml-1 scale-90 opacity-50 transition-transform duration-300 group-hover:translate-x-2 dark:invert"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </SpotlightCard>
-          </AnimatedContent>
-          <AnimatedContent
-            distance={150}
-            direction="horizontal"
-            reverse={false}
-            duration={1.2}
-            initialOpacity={0.2}
-            animateOpacity
-            scale={1}
-            threshold={0.2}
-            delay={0.9}
-          >
-            <SpotlightCard className="bg-muted h-[300px] w-[350px]">
-              <div className="font-poppins flex h-full flex-col items-center justify-center">
-                <div className="w-full items-center justify-start">
-                  <p className="text-muted-foreground text-xl">3.</p>
-                </div>
-                <div className="mt-4 h-full w-full items-center justify-start">
-                  <p className="text-muted-foreground text-lg">
-                    Zmień swój plan w nowoczesne, <b>dostosowane pod ATS</b> CV, które zapewni ci
-                    wymarzoną pracę.
-                  </p>
-                </div>
-                <div className="w-full">
-                  <Link
-                    href="/resume"
-                    className="text-md text-muted-foreground group flex flex-row items-center transition-all duration-300"
-                  >
-                    Otwórz kreator CV
-                    <Image
-                      src={upper_arrow}
-                      alt="arrow"
-                      width={24}
-                      height={24}
-                      className="ml-1 scale-90 opacity-50 transition-transform duration-300 group-hover:translate-x-2 dark:invert"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </SpotlightCard>
-          </AnimatedContent>
+            <Link href="/dashboard/profile">
+              Przejdź do profilu <ArrowRight aria-hidden />
+            </Link>
+          </Button>
+          <Link className="text-sm underline underline-offset-4" href="/privacy-policy">
+            Jak chronimy Twoje dane?
+          </Link>
         </div>
       </div>
-    </Section>
+      <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+        <p className="text-muted-foreground text-sm">CV możesz utworzyć bez profilu.</p>
+        <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
+          <Link href={CV_LIST_PATH}>
+            <FileText aria-hidden />
+            Otwórz kreator CV
+          </Link>
+        </Button>
+      </div>
+    </section>
   );
-};
-
-export default GenerateRecommendationFail;
+}

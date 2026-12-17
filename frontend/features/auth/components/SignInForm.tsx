@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -24,6 +24,7 @@ import { OAuthSignIn, signIn } from '@/features/auth/dal/commands';
 import { google } from '@/features/marketing/constants';
 
 import { SignInFormType, signInSchema } from '../dal/schemas';
+import { useRegistrationEmail } from './RegistrationEmailProvider';
 
 export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackUrl?: string }) {
   const [isLoginPending, startTransition] = useTransition();
@@ -38,8 +39,17 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
     },
   });
 
+  const registrationEmail = useRegistrationEmail();
+  const [justRegistered, setJustRegistered] = useState(false);
+  const { getValues, setValue } = form;
+  useEffect(() => {
+    if (!registrationEmail?.current) return;
+    if (!getValues('email')) setValue('email', registrationEmail.current);
+    setJustRegistered(true);
+    registrationEmail.current = null;
+  }, [getValues, registrationEmail, setValue]);
+
   const handleGoogleSignIn = async () => {
-    console.log('Initiated google sign-in');
     startTransition(async () => {
       await OAuthSignIn('google', callbackUrl);
     });
@@ -65,18 +75,43 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSignIn)} className="auth-form font-poppins">
+      <form
+        noValidate
+        onSubmit={form.handleSubmit(handleSignIn)}
+        className="auth-form font-poppins"
+      >
         <h1 className="form-title">Zaloguj się</h1>
-        <p className="text-red-500">{reason}</p>
+        {justRegistered && (
+          <p role="status" className="text-foreground/80 text-sm">
+            Konto utworzone. Zaloguj się hasłem podanym przy rejestracji, aby kontynuować.
+          </p>
+        )}
+        {reason === 'password-changed' ? (
+          <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">
+            Hasło zostało zmienione. Zaloguj się nowym hasłem.
+          </p>
+        ) : (
+          reason && (
+            <p role="status" className="text-red-700 dark:text-red-300">
+              {reason}
+            </p>
+          )
+        )}
 
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Adres e-mail</FormLabel>
               <FormControl>
-                <Input placeholder="joedoe@gmail.com.." {...field} className="input-profile" />
+                <Input
+                  type="email"
+                  autoComplete="username"
+                  placeholder="jan@example.com"
+                  {...field}
+                  className="input-profile"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -90,13 +125,23 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
             <FormItem>
               <FormLabel>Hasło</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Hasło" {...field} className="input-profile" />
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Hasło"
+                  {...field}
+                  className="input-profile"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <ButtonForm type="submit" disabled={isLoginPending} className="group form-button">
+        <ButtonForm
+          type="submit"
+          disabled={isLoginPending}
+          className="group bg-[#6741ca] text-base text-white hover:bg-[#5733b9]"
+        >
           Zaloguj
           <span className="arrow-animation">
             <ArrowRight />
@@ -104,21 +149,21 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
           {isLoginPending && (
             <Image
               src="/svg/loader.svg"
-              alt="loader"
+              alt=""
               width={24}
               height={24}
-              className="ml-2 animate-spin"
+              className="ml-2 motion-safe:animate-spin"
             />
           )}
         </ButtonForm>
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center">
             <p>Nie masz konta?</p>
             <Link
               href={
                 callbackUrl ? `/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}` : '/sign-up'
               }
-              className="relative ml-2 font-semibold text-[#915EFF] transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[#915EFF] after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
+              className="relative ml-2 font-semibold text-violet-700 transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[#915EFF] after:transition-all after:duration-300 after:content-[''] hover:after:w-full dark:text-violet-300"
             >
               Utwórz konto
             </Link>
@@ -126,7 +171,7 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
 
           <Link
             href="/forgot-password"
-            className="relative ml-2 font-medium text-gray-500 transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-500 after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
+            className="text-foreground/75 relative font-medium transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-500 after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
           >
             Nie pamiętasz hasła?
           </Link>
@@ -134,14 +179,20 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
         <div className="flex w-full flex-col items-center justify-center gap-4 text-sm text-gray-400">
           <div className="flex w-full items-center">
             <div className="h-[0.5px] w-full bg-gray-500/80" />
-            <span className="mx-4 whitespace-nowrap text-gray-500">lub zaloguj się za pomocą</span>
+            <span className="text-foreground/75 mx-4 whitespace-nowrap">
+              lub zaloguj się za pomocą
+            </span>
             <div className="h-[0.5px] w-full bg-gray-500/80" />
           </div>
 
           <div className="flex w-full flex-row items-center justify-center gap-2">
-            <OAuthButton icon={google} label="Zaloguj się Google" onClick={handleGoogleSignIn} />
+            <OAuthButton
+              icon={google}
+              label="Zaloguj się przez Google"
+              onClick={handleGoogleSignIn}
+            />
           </div>
-          <p className="text-center text-xs leading-normal text-gray-500">
+          <p className="text-foreground/75 text-center text-xs leading-normal">
             Tworząc konto przez Google, akceptujesz{' '}
             <Link href="/terms-of-service" className="underline hover:text-[#915EFF]">
               Regulamin

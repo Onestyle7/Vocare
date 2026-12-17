@@ -26,6 +26,7 @@ import gsap from 'gsap';
 import {
   ArrowLeft,
   FileText,
+  List,
   Lock,
   MoreVertical,
   Redo2,
@@ -33,6 +34,7 @@ import {
   Square,
   Type,
   Undo2,
+  Workflow,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
@@ -68,6 +70,8 @@ import type {
   RoadmapNodeData as TileNodeData,
 } from '@/features/roadmap/components/RoadmapTileNode';
 import { RoadmapTileNode } from '@/features/roadmap/components/RoadmapTileNode';
+import type { RoadmapNoteChanges, RoadmapNoteDto } from '@/features/roadmap/dal/schemas';
+import { useRoadmapNotes } from '@/features/roadmap/hooks/useRoadmapNotes';
 import {
   type PresetEdgeConfig,
   presetEdges,
@@ -75,6 +79,10 @@ import {
   presetNodes,
 } from '@/features/roadmap/presets';
 import type { StepStatus, StepType, UpdateStepRequestDto } from '@/lib/types/roadmap';
+import { makeClientId } from '@/lib/utils/id';
+
+import { phaseRows, type SaveOrder, swapStepNodes } from '../stepOrder';
+import { RoadmapStepList } from './RoadmapStepList';
 
 type RoadmapStep = {
   id: string;
@@ -92,9 +100,7 @@ type EdgeEnding = 'none' | 'arrow-filled' | 'arrow-filled-thin' | 'arrow-open' |
 type NodeTone = 'main' | 'cream' | 'neutral';
 type LayoutDirection = 'LR' | 'TB';
 
-type RoadmapCanvasNodeData = TileNodeData & {
-  persistenceId?: string;
-};
+type RoadmapCanvasNodeData = TileNodeData;
 
 type RoadmapNodeCreationOptions = {
   tone?: NodeTone;
@@ -1132,7 +1138,7 @@ const applyStepStatusToNodes = (
   currentNodes.map((node) => {
     if (node.type !== 'roadmapTile') return node;
 
-    if (node.data.persistenceId === targetStepId) {
+    if (node.data.nodeKind === 'step' && (node.data.persistenceId ?? node.id) === targetStepId) {
       return {
         ...node,
         data: {
@@ -1370,9 +1376,18 @@ const layoutWithDagre = (
   });
 };
 
+const planFitOptions = {
+  padding: { left: '80px', right: '62px', y: '22px' },
+  minZoom: 0.05,
+  maxZoom: 1.2,
+} as const;
+
 type RoadmapReactFlowPageProps = {
   title?: string;
   backHref?: string;
+  initialNotes?: RoadmapNoteDto[];
+  onSwapStepOrder?: SaveOrder;
+  onUpdateNotes: (changes: RoadmapNoteChanges) => Promise<boolean>;
   initialNodeConfigs?: PresetNodeConfig[];
   defaultNodeConfigs?: PresetNodeConfig[];
   initialEdgeConfigs?: PresetEdgeConfig[];
@@ -1391,6 +1406,9 @@ type RoadmapReactFlowPageProps = {
 export const RoadmapReactFlowPage = ({
   title = 'Career Path for Gamedeveloper',
   backHref = '/',
+  initialNotes,
+  onUpdateNotes,
+  onSwapStepOrder,
   initialNodeConfigs = presetNodes,
   defaultNodeConfigs,
   initialEdgeConfigs = presetEdges,
@@ -1423,12 +1441,25 @@ export const RoadmapReactFlowPage = ({
   const initialGraph = useMemo(() => {
     const initialEdges = createInitialEdges(initialEdgeConfigs);
     const initialNodes = createInitialNodes(initialNodeConfigs);
+    for (const note of initialNotes ?? []) {
+      initialNodes.push(
+        createNoteNode(
+          note.id,
+          note,
+          { x: note.x, y: note.y },
+          {
+            noteTheme: note.theme,
+            noteRotation: note.rotation,
+          }
+        )
+      );
+    }
 
     return {
       nodes: initialNodes,
       edges: initialEdges,
     };
-  }, [initialEdgeConfigs, initialNodeConfigs]);
+  }, [initialEdgeConfigs, initialNodeConfigs, initialNotes]);
   const defaultLayoutNodes = useMemo(
     () => createInitialNodes(defaultNodeConfigs ?? initialNodeConfigs),
     [defaultNodeConfigs, initialNodeConfigs]
@@ -1439,8 +1470,25 @@ export const RoadmapReactFlowPage = ({
 
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
   const [selectedEdgeId, setSelectedEdgeId] = useState<string>('');
-  const [isNodeDetailsOpen, setIsNodeDetailsOpen] = useState(false);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const detailsOrigin = useRef<HTMLElement | null>(null);
+  const [listView, setListView] = useState(false);
+  const hasInitialTiles = useRef(initialGraph.nodes.some((node) => node.type === 'roadmapTile'));
+  // Only choose the initial view. Rotating a phone must preserve the user's choice and scroll.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 639px)').matches && hasInitialTiles.current)
+      setListView(true);
+  }, []);
+  const [savingOrder, setSavingOrder] = useState(false);
   const [editingNodeId, setEditingNodeId] = useState<string | null>(null);
+  const [newNote, setNewNote] = useState<RoadmapNode | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [noteError, setNoteError] = useState(false);
+  const {
+    status: notesStatus,
+    saveDraft,
+    retry: retryNotes,
+  } = useRoadmapNotes(nodes, onUpdateNotes);
   const [editDraft, setEditDraft] = useState<RoadmapDraft>(initialDraft);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
@@ -1510,71 +1558,112 @@ export const RoadmapReactFlowPage = ({
   }, [edgeInspector, edges]);
 
   const editingNode = useMemo(
-    () => (editingNodeId ? (nodes.find((node) => node.id === editingNodeId) ?? null) : null),
-    [editingNodeId, nodes]
+    () =>
+      newNote?.id === editingNodeId ? newNote : nodes.find((node) => node.id === editingNodeId),
+    [editingNodeId, newNote, nodes]
   );
   const editingNodeType: RoadmapNodeType = editingNode?.type ?? 'roadmapTile';
   const selectedNode = useMemo(
     () => (selectedNodeId ? (nodes.find((node) => node.id === selectedNodeId) ?? null) : null),
     [nodes, selectedNodeId]
   );
+  const graphNodes = useMemo(
+    () =>
+      nodes.map((node) =>
+        node.type !== 'roadmapTile'
+          ? node
+          : {
+              ...node,
+              ariaRole: 'button' as const,
+              ariaLabel: `Otwórz ${node.data.nodeKind === 'phase' ? 'etap' : 'krok'} ${node.data.title}`,
+              domAttributes: {
+                'aria-haspopup': 'dialog' as const,
+                'aria-roledescription': 'przycisk',
+              },
+            }
+      ),
+    [nodes]
+  );
+  const detailNode = nodes.find((node) => node.id === detailsId);
   const activeNodeDetailsData = useMemo(() => {
-    if (!isNodeDetailsOpen || selectedNode?.type !== 'roadmapTile') return null;
-    return selectedNode.data;
-  }, [isNodeDetailsOpen, selectedNode]);
+    if (detailNode?.type !== 'roadmapTile') return null;
+    if (detailNode.data.nodeKind !== 'phase') return detailNode.data;
+    const phaseSteps = phaseRows(detailNode, nodes).map(({ node }) => ({
+      id: node.data.persistenceId ?? node.id,
+      title: node.data.title,
+      status: node.data.stepStatus ?? 'NotStarted',
+      stepType: node.data.stepType ?? 'Required',
+    }));
+    return { ...detailNode.data, phaseSteps };
+  }, [detailNode, nodes]);
+
+  const moveStep = async (
+    phaseId: string,
+    earlier: RoadmapNode,
+    later: RoadmapNode
+  ): ReturnType<SaveOrder> => {
+    if (!onSwapStepOrder || savingOrder || !earlier.data.persistenceId || !later.data.persistenceId)
+      return 'error';
+    setSavingOrder(true);
+    try {
+      const result = await onSwapStepOrder(earlier.data.persistenceId, later.data.persistenceId);
+      if (result === 'saved')
+        setNodes((current) => swapStepNodes(current, phaseId, earlier.id, later.id));
+      return result;
+    } catch {
+      return 'error';
+    } finally {
+      setSavingOrder(false);
+    }
+  };
 
   const handleStepStatusChange = useCallback(
     async (nextStatus: StepStatus) => {
-      if (selectedNode?.type !== 'roadmapTile') return;
-      if (selectedNode.data.nodeKind !== 'step') return;
-      if (selectedNode.data.stepStatus === nextStatus) return;
+      if (statusUpdateStepId || detailNode?.type !== 'roadmapTile') return;
+      if (detailNode.data.nodeKind !== 'step') return;
+      if (detailNode.data.stepStatus === nextStatus) return;
 
-      const stepId = selectedNode.data.persistenceId ?? selectedNode.id;
-      const previousStatus = selectedNode.data.stepStatus ?? 'NotStarted';
+      const stepId = detailNode.data.persistenceId ?? detailNode.id;
+      const previousStatus = detailNode.data.stepStatus ?? 'NotStarted';
 
-      setStatusUpdateStepId(selectedNode.id);
+      setStatusUpdateStepId(detailNode.id);
       setNodes((currentNodes) => applyStepStatusToNodes(currentNodes, stepId, nextStatus));
 
-      if (!selectedNode.data.persistenceId || !onUpdateStepStatus) {
+      if (!detailNode.data.persistenceId || !onUpdateStepStatus) {
         setStatusUpdateStepId((currentStepId) =>
-          currentStepId === selectedNode.id ? null : currentStepId
+          currentStepId === detailNode.id ? null : currentStepId
         );
         return;
       }
 
       try {
         await onUpdateStepStatus({
-          stepId: selectedNode.data.persistenceId,
+          stepId: detailNode.data.persistenceId,
           status: nextStatus,
         });
       } catch {
         setNodes((currentNodes) => applyStepStatusToNodes(currentNodes, stepId, previousStatus));
-        toast.error('Nie udalo sie zapisac statusu kroku');
+        toast.error('Nie udało się zapisać statusu kroku.');
       } finally {
         setStatusUpdateStepId((currentStepId) =>
-          currentStepId === selectedNode.id ? null : currentStepId
+          currentStepId === detailNode.id ? null : currentStepId
         );
       }
     },
-    [onUpdateStepStatus, selectedNode, setNodes]
+    [onUpdateStepStatus, detailNode, setNodes, statusUpdateStepId]
   );
 
   useEffect(() => {
-    if (!editingNodeId) return;
+    if (!editingNodeId || newNote?.id === editingNodeId) return;
     if (nodes.some((node) => node.id === editingNodeId)) return;
     setEditingNodeId(null);
-  }, [editingNodeId, nodes]);
+  }, [editingNodeId, newNote, nodes]);
 
   useEffect(() => {
     if (!selectedNodeId) return;
     if (nodes.some((node) => node.id === selectedNodeId)) return;
     setSelectedNodeId('');
   }, [nodes, selectedNodeId]);
-
-  useEffect(() => {
-    if (selectedNodeId) return;
-    setIsNodeDetailsOpen(false);
-  }, [selectedNodeId]);
 
   const activeInspectorEdgeLocked = useMemo(() => {
     if (!activeInspectorEdge) return false;
@@ -1816,7 +1905,7 @@ export const RoadmapReactFlowPage = ({
   );
 
   const getNextNodeId = useCallback(
-    (prefix: 'node' | 'text' | 'note') => {
+    (prefix: 'node' | 'text') => {
       let candidate = `${prefix}-${nodeCounterRef.current++}`;
       while (nodes.some((node) => node.id === candidate)) {
         candidate = `${prefix}-${nodeCounterRef.current++}`;
@@ -1852,7 +1941,7 @@ export const RoadmapReactFlowPage = ({
       event.preventDefault();
       event.stopPropagation();
       setContextTarget(null);
-      setIsNodeDetailsOpen(false);
+      setDetailsId(null);
       setSelectedNodeId('');
       setSelectedEdgeId(edge.id);
       closeInspectorTooltips();
@@ -1863,13 +1952,7 @@ export const RoadmapReactFlowPage = ({
         clientY: event.clientY,
       });
     },
-    [
-      cancelUnlockHold,
-      closeInspectorTooltips,
-      setSelectedEdgeId,
-      setSelectedNodeId,
-      setIsNodeDetailsOpen,
-    ]
+    [cancelUnlockHold, closeInspectorTooltips, setSelectedEdgeId, setSelectedNodeId, setDetailsId]
   );
 
   const setInspectorEdgeType = useCallback(
@@ -2032,7 +2115,7 @@ export const RoadmapReactFlowPage = ({
       setNodes((currentNodes) => [...currentNodes, newNode]);
       setSelectedNodeId(id);
       setSelectedEdgeId('');
-      setIsNodeDetailsOpen(false);
+      setDetailsId(null);
     },
     [getNextNodeId, setNodes]
   );
@@ -2055,7 +2138,7 @@ export const RoadmapReactFlowPage = ({
       setNodes((currentNodes) => [...currentNodes, newNode]);
       setSelectedNodeId(id);
       setSelectedEdgeId('');
-      setIsNodeDetailsOpen(false);
+      setDetailsId(null);
 
       if (openEditor) {
         setEditingNodeId(id);
@@ -2066,34 +2149,25 @@ export const RoadmapReactFlowPage = ({
   );
 
   const createNoteAtPosition = useCallback(
-    (position: { x: number; y: number }, openEditor = true) => {
-      const id = getNextNodeId('note');
-      const draft: RoadmapDraft = {
-        phase: '',
-        title: 'Nowa notatka',
-        timeline: '',
-        summary: 'Dodaj krótką notatkę do tego miejsca na roadmapie.',
-      };
-      const noteStyle = getNextNoteStyle();
-
-      const newNode = createNoteNode(
-        id,
-        draft,
-        { x: Math.round(position.x), y: Math.round(position.y) },
-        noteStyle
+    (position: { x: number; y: number }) => {
+      const id = makeClientId();
+      const draft = { phase: '', title: 'Nowa notatka', timeline: '', summary: '' };
+      setNewNote(
+        createNoteNode(
+          id,
+          draft,
+          {
+            x: Math.round(position.x),
+            y: Math.round(position.y),
+          },
+          getNextNoteStyle()
+        )
       );
-
-      setNodes((currentNodes) => [...currentNodes, newNode]);
-      setSelectedNodeId(id);
-      setSelectedEdgeId('');
-      setIsNodeDetailsOpen(false);
-
-      if (openEditor) {
-        setEditingNodeId(id);
-        setEditDraft(draft);
-      }
+      setDetailsId(null);
+      setEditingNodeId(id);
+      setEditDraft(draft);
     },
-    [getNextNodeId, getNextNoteStyle, setNodes]
+    [getNextNoteStyle]
   );
 
   const restoreHistorySnapshot = useCallback(
@@ -2168,7 +2242,7 @@ export const RoadmapReactFlowPage = ({
       event.preventDefault();
       event.stopPropagation();
       closeEdgeInspector();
-      setIsNodeDetailsOpen(false);
+      setDetailsId(null);
       setContextTarget(null);
     },
     [closeEdgeInspector]
@@ -2192,7 +2266,7 @@ export const RoadmapReactFlowPage = ({
   const onEdgeContextMenu = useCallback(
     (_: ReactMouseEvent, edge: Edge) => {
       closeEdgeInspector();
-      setIsNodeDetailsOpen(false);
+      setDetailsId(null);
       setContextTarget({
         kind: 'edge',
         edgeId: edge.id,
@@ -2203,17 +2277,39 @@ export const RoadmapReactFlowPage = ({
 
   const onPaneClick = useCallback(() => {
     closeEdgeInspector();
-    setIsNodeDetailsOpen(false);
+    setDetailsId(null);
   }, [closeEdgeInspector]);
 
-  const onNodeClick = useCallback(
-    (_: ReactMouseEvent, node: RoadmapNode) => {
+  const openDetails = useCallback(
+    (node: RoadmapNode, origin: HTMLElement) => {
       closeEdgeInspector();
       setSelectedNodeId(node.id);
       setSelectedEdgeId('');
-      setIsNodeDetailsOpen(node.type === 'roadmapTile');
+      detailsOrigin.current = origin;
+      setDetailsId(node.id);
     },
-    [closeEdgeInspector, setSelectedEdgeId, setSelectedNodeId]
+    [closeEdgeInspector]
+  );
+
+  const onNodeClick = useCallback(
+    (event: ReactMouseEvent, node: RoadmapNode) => {
+      if (
+        event.shiftKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        (event.target instanceof Element && event.target.closest('.react-flow__handle'))
+      )
+        return;
+      if (node.type === 'roadmapTile' && event.currentTarget instanceof HTMLElement) {
+        openDetails(node, event.currentTarget);
+        return;
+      }
+      closeEdgeInspector();
+      setSelectedNodeId(node.id);
+      setSelectedEdgeId('');
+      setDetailsId(null);
+    },
+    [closeEdgeInspector, openDetails]
   );
 
   const persistCurrentNodePositions = useCallback(
@@ -2222,7 +2318,7 @@ export const RoadmapReactFlowPage = ({
 
       const positions = currentNodes.flatMap((node) => {
         const persistenceId = node.data.persistenceId;
-        if (!persistenceId) return [];
+        if (!persistenceId || node.data.nodeKind !== 'step') return [];
 
         return [
           {
@@ -2403,7 +2499,9 @@ export const RoadmapReactFlowPage = ({
     contextNode?.type === 'roadmapText'
       ? 'Edytuj tekst'
       : contextNode?.type === 'roadmapNote'
-        ? 'Edytuj notatkę'
+        ? newNote
+          ? 'Dodaj notatkę'
+          : 'Edytuj notatkę'
         : 'Edytuj kafelek';
 
   const hasAnySelection = Boolean(selectedNodeId) || Boolean(selectedEdgeId);
@@ -2423,7 +2521,7 @@ export const RoadmapReactFlowPage = ({
     );
     setSelectedNodeId('');
     setSelectedEdgeId('');
-    setIsNodeDetailsOpen(false);
+    setDetailsId(null);
     closeEdgeInspector();
   }, [closeEdgeInspector, setEdges, setNodes]);
 
@@ -2454,7 +2552,7 @@ export const RoadmapReactFlowPage = ({
 
   const onNodeDoubleClick = useCallback(
     (_event: ReactMouseEvent, node: RoadmapNode) => {
-      openEditNode(node.id);
+      if (node.type !== 'roadmapTile') openEditNode(node.id);
     },
     [openEditNode]
   );
@@ -2469,9 +2567,36 @@ export const RoadmapReactFlowPage = ({
     };
 
   const saveEditedNode = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
+    async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      if (!editingNodeId) return;
+      if (!editingNodeId || !editingNode || savingDraft) return;
+      if (editingNodeType === 'roadmapNote') {
+        const draft = { title: editDraft.title.trim(), summary: editDraft.summary.trim() };
+        if (!draft.title) return;
+        const updated = {
+          ...editingNode,
+          data: { ...editingNode.data, ...draft, ...getNoteNodeSize(draft) },
+        };
+        const apply = (current: RoadmapNode[]) =>
+          newNote
+            ? [...current, updated]
+            : current.map((node) => (node.id === editingNodeId ? updated : node));
+
+        setNoteError(false);
+        setSavingDraft(true);
+        const saved = await saveDraft(apply(nodes));
+        setSavingDraft(false);
+        if (!saved) {
+          setNoteError(true);
+          return;
+        }
+        setNodes(apply);
+        setSelectedNodeId(editingNodeId);
+        setSelectedEdgeId('');
+        setNewNote(null);
+        setEditingNodeId(null);
+        return;
+      }
 
       const normalized =
         editingNodeType === 'roadmapText'
@@ -2481,25 +2606,16 @@ export const RoadmapReactFlowPage = ({
               timeline: '',
               summary: '',
             }
-          : editingNodeType === 'roadmapNote'
-            ? {
-                phase: '',
-                title: editDraft.title.trim() || 'Nowa notatka',
-                timeline: '',
-                summary: editDraft.summary.trim() || 'Dodaj krótką notatkę do tego miejsca.',
-              }
-            : {
-                phase: editDraft.phase.trim() || 'Custom phase',
-                title: editDraft.title.trim() || 'Untitled node',
-                timeline: editDraft.timeline.trim() || 'Custom timeline',
-                summary: editDraft.summary.trim() || 'Custom roadmap step.',
-              };
+          : {
+              phase: editDraft.phase.trim() || 'Custom phase',
+              title: editDraft.title.trim() || 'Untitled node',
+              timeline: editDraft.timeline.trim() || 'Custom timeline',
+              summary: editDraft.summary.trim() || 'Custom roadmap step.',
+            };
       const nextSize =
         editingNodeType === 'roadmapText'
           ? getFreeTextNodeSize(normalized.title)
-          : editingNodeType === 'roadmapNote'
-            ? getNoteNodeSize(normalized)
-            : getTileSizeFromText(normalized);
+          : getTileSizeFromText(normalized);
 
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
@@ -2516,7 +2632,6 @@ export const RoadmapReactFlowPage = ({
         })
       );
 
-      const editingNode = nodes.find((n) => n.id === editingNodeId);
       if (
         editingNode?.data.nodeKind === 'phase' &&
         onUpdatePhaseName &&
@@ -2539,12 +2654,27 @@ export const RoadmapReactFlowPage = ({
 
       setEditingNodeId(null);
     },
-    [editDraft, editingNodeId, editingNodeType, nodes, onUpdatePhaseName, onUpdateStep, setNodes]
+    [
+      editDraft,
+      editingNode,
+      editingNodeId,
+      editingNodeType,
+      newNote,
+      nodes,
+      onUpdatePhaseName,
+      onUpdateStep,
+      saveDraft,
+      savingDraft,
+      setNodes,
+    ]
   );
 
   const closeEditDialog = useCallback(() => {
+    if (savingDraft) return;
+    setNoteError(false);
+    setNewNote(null);
     setEditingNodeId(null);
-  }, []);
+  }, [savingDraft]);
 
   const editNodeFromContextMenu = useCallback(() => {
     if (contextTarget?.kind !== 'node') return;
@@ -2560,13 +2690,15 @@ export const RoadmapReactFlowPage = ({
     editingNodeType === 'roadmapText'
       ? 'Edytuj tekst'
       : editingNodeType === 'roadmapNote'
-        ? 'Edytuj notatkę'
+        ? newNote
+          ? 'Dodaj notatkę'
+          : 'Edytuj notatkę'
         : 'Edytuj kafelek';
   const editDialogDescription =
     editingNodeType === 'roadmapText'
       ? 'Wpisz swobodny tekst, który ma działać jako adnotacja na roadmapie.'
       : editingNodeType === 'roadmapNote'
-        ? 'Uzupełnij nagłówek i treść notatki przypiętej do canvasu.'
+        ? 'Notatka zostanie zapisana w tym miejscu planu kariery.'
         : 'Prosty edytor treści kafelka. Zmień nazwę, metadane i krótki opis etapu.';
 
   const onContextMenuOpenChange = (open: boolean) => {
@@ -2579,15 +2711,15 @@ export const RoadmapReactFlowPage = ({
   }, [edges, layoutDirection, setNodes]);
 
   return (
-    <section className="font-grotesk h-screen w-full bg-white text-slate-950">
-      <header className="border-b border-slate-200 px-6 py-4">
+    <section className="font-grotesk flex h-full min-h-0 w-full flex-col bg-white text-slate-950">
+      <header className="shrink-0 border-b border-slate-200 px-3 py-3 sm:px-6 sm:py-4 [@media(max-height:450px)]:py-1">
         <motion.div
-          className="flex flex-wrap items-start justify-between gap-4"
+          className="flex items-start justify-between gap-2 sm:gap-4"
           initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="flex items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3">
             <motion.div
               whileHover={{ x: -3 }}
               transition={{ type: 'spring', stiffness: 320, damping: 22 }}
@@ -2598,193 +2730,292 @@ export const RoadmapReactFlowPage = ({
                 size="icon"
                 className="mt-0.5 h-11 w-11 rounded-2xl border-slate-200 bg-white text-slate-700 shadow-none transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
               >
-                <Link href={backHref} aria-label="Wróć do strony głównej">
+                <Link
+                  href={backHref}
+                  aria-label="Wróć do listy planów"
+                  onClick={(event) => {
+                    if (
+                      notesStatus === 'saving' ||
+                      (notesStatus === 'error' &&
+                        !window.confirm('Zmiany w notatkach nie zostały zapisane. Wyjść mimo to?'))
+                    )
+                      event.preventDefault();
+                  }}
+                >
                   <ArrowLeft className="h-5 w-5" />
                 </Link>
               </Button>
             </motion.div>
 
             <motion.div
+              className="min-w-0"
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.08, duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="font-grotesk w-fit rounded-[3px] bg-gray-200 px-2 text-xs font-semibold">
-                Roadmap
+              <p className="font-grotesk w-fit rounded-[3px] bg-gray-200 px-2 text-xs font-semibold [@media(max-height:450px)]:hidden">
+                Plan kariery
               </p>
-              <h1 className="font-poppins mt-1 text-2xl font-semibold">{title}</h1>
+              <h1
+                title={title}
+                className="font-poppins mt-1 line-clamp-2 text-base font-semibold wrap-anywhere sm:text-2xl [@media(max-height:450px)]:line-clamp-1 [@media(max-height:450px)]:text-base"
+              >
+                {title}
+              </h1>
             </motion.div>
           </div>
 
-          {headerActions ? <div className="flex items-center gap-2">{headerActions}</div> : null}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-violet-700 sm:px-3"
+              aria-label={listView ? 'Pokaż mapę' : 'Lista kroków'}
+              disabled={savingOrder}
+              onClick={() => {
+                closeEdgeInspector();
+                setListView((current) => !current);
+              }}
+            >
+              {listView ? (
+                <Workflow className="size-4" aria-hidden />
+              ) : (
+                <List className="size-4" aria-hidden />
+              )}
+              {listView ? 'Mapa' : 'Lista'}
+            </button>
+            {headerActions}
+          </div>
         </motion.div>
       </header>
 
-      <div className="relative h-[calc(100vh-89px)] w-full">
-        <ReactFlowProvider>
-          <ContextMenu onOpenChange={onContextMenuOpenChange}>
-            <ContextMenuTrigger asChild>
-              <div ref={flowCanvasRef} className="h-full w-full">
-                <ReactFlow
-                  nodeTypes={nodeTypes}
-                  edgeTypes={edgeTypes}
-                  nodes={nodes}
-                  edges={edges}
-                  onNodesChange={onNodesChange}
-                  onEdgesChange={onEdgesChange}
-                  onConnect={onConnect}
-                  onInit={(instance) => setReactFlowInstance(instance)}
-                  onPaneClick={onPaneClick}
-                  onPaneContextMenu={onPaneContextMenu}
-                  onNodeClick={onNodeClick}
-                  onNodeDragStop={onNodeDragStop}
-                  onNodeContextMenu={onNodeContextMenu}
-                  onNodeDoubleClick={onNodeDoubleClick}
-                  onEdgeClick={onEdgeClick}
-                  onEdgeContextMenu={onEdgeContextMenu}
-                  onSelectionChange={({ nodes: selectedNodes, edges: selectedEdges }) => {
-                    const firstSelectedNode = selectedNodes[0]?.id ?? '';
-                    const firstSelectedEdge = selectedEdges[0]?.id ?? '';
-                    setSelectedNodeId(firstSelectedNode);
-                    setSelectedEdgeId(firstSelectedEdge);
-                  }}
-                  fitView
-                  fitViewOptions={{ padding: 0.2, maxZoom: 1.2 }}
-                  defaultEdgeOptions={{
-                    type: 'bezier',
-                    style: { stroke: SOLID_EDGE_COLOR, strokeWidth: 3.2 },
-                  }}
-                  connectionLineStyle={{ stroke: SOLID_EDGE_COLOR, strokeWidth: 3.2 }}
-                  deleteKeyCode={['Backspace', 'Delete']}
-                  nodesDraggable
-                  nodesConnectable
-                  elementsSelectable
-                  proOptions={{ hideAttribution: true }}
-                  className="bg-[#e6e7ea]"
-                >
-                  <Controls position="bottom-right" showInteractive={false} />
-                  <Background color="#949cb4" gap={36} size={1.4} />
-                </ReactFlow>
-              </div>
-            </ContextMenuTrigger>
-
-            {contextTarget?.kind && contextTarget.kind !== 'pane' ? (
-              <ContextMenuContent className="font-grotesk w-64">
-                <ContextMenuItem
-                  disabled={isEditDisabled}
-                  onSelect={withClose(editNodeFromContextMenu)}
-                >
-                  {editLabel}
-                </ContextMenuItem>
-
-                <ContextMenuItem
-                  disabled={isDeleteDisabled}
-                  variant="destructive"
-                  onSelect={withClose(deleteFromContextMenu)}
-                >
-                  {deleteLabel}
-                </ContextMenuItem>
-
-                <ContextMenuSeparator />
-
-                <ContextMenuItem onSelect={withClose(onRestorePresetLayout)}>
-                  Uklad poczatkowy
-                </ContextMenuItem>
-                <ContextMenuItem onSelect={withClose(onAutoLayout)}>
-                  Auto layout (dagre)
-                </ContextMenuItem>
-
-                <ContextMenuSeparator />
-
-                <ContextMenuItem
-                  disabled={isClearSelectionDisabled}
-                  onSelect={withClose(clearSelection)}
-                >
-                  Wyczysc zaznaczenie
-                </ContextMenuItem>
-              </ContextMenuContent>
-            ) : null}
-          </ContextMenu>
-        </ReactFlowProvider>
-
-        <motion.aside
-          className="pointer-events-none absolute top-1/2 left-4 z-20 -translate-y-1/2"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.18, duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      {notesStatus === 'error' && (
+        <div
+          role="alert"
+          className="flex items-center justify-center gap-3 bg-rose-50 px-4 py-2 text-sm text-rose-900"
         >
-          <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-[22px] border border-slate-200/90 bg-white/92 px-2 py-2 shadow-[0_18px_40px_-26px_rgba(15,23,42,0.32)] backdrop-blur-md">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={addNodeFromToolbar}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
-                  aria-label="Dodaj kafelek"
+          Nie udało się zapisać zmian w notatkach.
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => void retryNotes()}
+          >
+            Ponów zapis
+          </button>
+        </div>
+      )}
+      <div className="relative min-h-0 w-full flex-1">
+        {notesStatus === 'saving' && !savingDraft && (
+          <span
+            role="status"
+            className="absolute top-2 right-3 z-10 rounded-md bg-white px-3 py-1 text-sm shadow"
+          >
+            Zapisuję notatki…
+          </span>
+        )}
+        <div
+          className="absolute inset-0"
+          style={{ opacity: listView ? 0 : 1, pointerEvents: listView ? 'none' : undefined }}
+          inert={listView}
+          aria-hidden={listView}
+        >
+          <ReactFlowProvider>
+            <ContextMenu onOpenChange={onContextMenuOpenChange}>
+              <ContextMenuTrigger asChild>
+                <div
+                  ref={flowCanvasRef}
+                  className="h-full w-full [&_.react-flow__node-roadmapTile:focus-visible]:outline-4! [&_.react-flow__node-roadmapTile:focus-visible]:outline-offset-4 [&_.react-flow__node-roadmapTile:focus-visible]:outline-violet-700!"
+                  onKeyDownCapture={(event) => {
+                    const target = event.target;
+                    if (
+                      !(target instanceof HTMLElement) ||
+                      !target.classList.contains('react-flow__node') ||
+                      !['Enter', ' '].includes(event.key)
+                    )
+                      return;
+                    const node = nodes.find((node) => node.id === target.dataset.id);
+                    if (node?.type !== 'roadmapTile') return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (!event.repeat) openDetails(node, target);
+                  }}
                 >
-                  <Square className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                Dodaj kafelek
-              </TooltipContent>
-            </Tooltip>
+                  <ReactFlow
+                    ariaLabelConfig={{
+                      'node.a11yDescription.default':
+                        'Enter lub spacja otwiera szczegóły kroku lub etapu. Strzałki przesuwają zaznaczony element.',
+                      'controls.ariaLabel': 'Narzędzia widoku planu',
+                      'controls.zoomIn.ariaLabel': 'Powiększ',
+                      'controls.zoomOut.ariaLabel': 'Pomniejsz',
+                      'controls.fitView.ariaLabel': 'Pokaż cały plan',
+                    }}
+                    nodeTypes={nodeTypes}
+                    edgeTypes={edgeTypes}
+                    nodes={graphNodes}
+                    nodeClickDistance={4}
+                    nodeDragThreshold={5}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+                    onConnect={onConnect}
+                    onInit={(instance) => setReactFlowInstance(instance)}
+                    onPaneClick={onPaneClick}
+                    onPaneContextMenu={onPaneContextMenu}
+                    onNodeClick={onNodeClick}
+                    onNodeDragStop={onNodeDragStop}
+                    onNodeContextMenu={onNodeContextMenu}
+                    onNodeDoubleClick={onNodeDoubleClick}
+                    onEdgeClick={onEdgeClick}
+                    onEdgeContextMenu={onEdgeContextMenu}
+                    onSelectionChange={({ nodes: selectedNodes, edges: selectedEdges }) => {
+                      const firstSelectedNode = selectedNodes[0]?.id ?? '';
+                      const firstSelectedEdge = selectedEdges[0]?.id ?? '';
+                      setSelectedNodeId(firstSelectedNode);
+                      setSelectedEdgeId(firstSelectedEdge);
+                    }}
+                    fitView
+                    minZoom={0.05}
+                    fitViewOptions={planFitOptions}
+                    defaultEdgeOptions={{
+                      type: 'bezier',
+                      style: { stroke: SOLID_EDGE_COLOR, strokeWidth: 3.2 },
+                    }}
+                    connectionLineStyle={{ stroke: SOLID_EDGE_COLOR, strokeWidth: 3.2 }}
+                    deleteKeyCode={listView || detailsId ? null : ['Backspace', 'Delete']}
+                    nodesDraggable
+                    nodesConnectable
+                    elementsSelectable
+                    proOptions={{ hideAttribution: true }}
+                    className="bg-[#e6e7ea]"
+                  >
+                    <Controls
+                      position="bottom-right"
+                      showInteractive={false}
+                      fitViewOptions={planFitOptions}
+                      style={{ marginBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+                      className="[&_button]:min-h-11 [&_button]:min-w-11 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-violet-700"
+                    />
+                    <Background color="#949cb4" gap={36} size={1.4} />
+                  </ReactFlow>
+                </div>
+              </ContextMenuTrigger>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={addFreeTextFromToolbar}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
-                  aria-label="Dodaj wolny tekst"
-                >
-                  <Type className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                Dodaj wolny tekst
-              </TooltipContent>
-            </Tooltip>
+              {contextTarget?.kind && contextTarget.kind !== 'pane' ? (
+                <ContextMenuContent className="font-grotesk w-64">
+                  <ContextMenuItem
+                    disabled={isEditDisabled}
+                    onSelect={withClose(editNodeFromContextMenu)}
+                  >
+                    {editLabel}
+                  </ContextMenuItem>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={addNoteFromToolbar}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
-                  aria-label="Dodaj notatkę"
-                >
-                  <FileText className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                Dodaj notatkę
-              </TooltipContent>
-            </Tooltip>
+                  <ContextMenuItem
+                    disabled={isDeleteDisabled}
+                    variant="destructive"
+                    onSelect={withClose(deleteFromContextMenu)}
+                  >
+                    {deleteLabel}
+                  </ContextMenuItem>
 
-            <div className="h-px w-6 bg-slate-200" />
+                  <ContextMenuSeparator />
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={onRestorePresetLayout}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
-                  aria-label="Przywróć układ początkowy"
-                >
-                  <RotateCcw className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                Układ początkowy
-              </TooltipContent>
-            </Tooltip>
+                  <ContextMenuItem onSelect={withClose(onRestorePresetLayout)}>
+                    Uklad poczatkowy
+                  </ContextMenuItem>
+                  <ContextMenuItem onSelect={withClose(onAutoLayout)}>
+                    Auto layout (dagre)
+                  </ContextMenuItem>
 
-            {/* TODO: */}
-            {/* Temp disabled - on prod it doesn't work also. We need to rethink and re-implement this */}
-            {/* <div className="h-px w-6 bg-slate-200" /> */}
+                  <ContextMenuSeparator />
 
-            {/* <Tooltip>
+                  <ContextMenuItem
+                    disabled={isClearSelectionDisabled}
+                    onSelect={withClose(clearSelection)}
+                  >
+                    Wyczysc zaznaczenie
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              ) : null}
+            </ContextMenu>
+          </ReactFlowProvider>
+
+          <motion.aside
+            className="absolute top-1/2 left-2 z-20 max-h-full -translate-y-1/2 overflow-y-auto rounded-[22px]"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.18, duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-[22px] border border-slate-200/90 bg-white/92 px-2 py-2 shadow-[0_18px_40px_-26px_rgba(15,23,42,0.32)] backdrop-blur-md">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={addNodeFromToolbar}
+                    className="flex size-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700"
+                    aria-label="Dodaj kafelek"
+                  >
+                    <Square className="h-[18px] w-[18px]" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  Dodaj kafelek
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={addFreeTextFromToolbar}
+                    className="flex size-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700"
+                    aria-label="Dodaj wolny tekst"
+                  >
+                    <Type className="h-[18px] w-[18px]" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  Dodaj wolny tekst
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={addNoteFromToolbar}
+                    className="flex size-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700"
+                    aria-label="Dodaj notatkę"
+                  >
+                    <FileText className="h-[18px] w-[18px]" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  Dodaj notatkę
+                </TooltipContent>
+              </Tooltip>
+
+              <div className="h-px w-6 bg-slate-200" />
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onRestorePresetLayout}
+                    className="flex size-11 items-center justify-center rounded-2xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-violet-700"
+                    aria-label="Przywróć układ początkowy"
+                  >
+                    <RotateCcw className="h-[18px] w-[18px]" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  Układ początkowy
+                </TooltipContent>
+              </Tooltip>
+
+              {/* TODO: */}
+              {/* Temp disabled - on prod it doesn't work also. We need to rethink and re-implement this */}
+              {/* <div className="h-px w-6 bg-slate-200" /> */}
+
+              {/* <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
@@ -2817,17 +3048,31 @@ export const RoadmapReactFlowPage = ({
                 Ponów
               </TooltipContent>
             </Tooltip> */}
-          </div>
-        </motion.aside>
-
+            </div>
+          </motion.aside>
+        </div>
+        {listView && (
+          <RoadmapStepList
+            nodes={nodes}
+            onOpen={openDetails}
+            onMove={onSwapStepOrder ? moveStep : undefined}
+            saving={savingOrder}
+          />
+        )}
         <RoadmapNodeDetailsSheet
           data={activeNodeDetailsData}
-          open={Boolean(activeNodeDetailsData) && isNodeDetailsOpen}
-          onOpenChange={setIsNodeDetailsOpen}
+          open={Boolean(activeNodeDetailsData)}
+          onOpenChange={(open) => {
+            if (!open) setDetailsId(null);
+          }}
+          onCloseAutoFocus={(event) => {
+            if (detailsOrigin.current?.isConnected) {
+              event.preventDefault();
+              detailsOrigin.current.focus({ preventScroll: true });
+            }
+          }}
           onStepStatusChange={handleStepStatusChange}
-          isStepStatusUpdating={
-            activeNodeDetailsData?.nodeKind === 'step' && statusUpdateStepId === selectedNodeId
-          }
+          isStepStatusUpdating={!!statusUpdateStepId}
         />
       </div>
 
@@ -3249,7 +3494,10 @@ export const RoadmapReactFlowPage = ({
           if (!open) closeEditDialog();
         }}
       >
-        <DialogContent className="font-poppins flex max-h-[calc(100vh-1rem)] w-[min(680px,calc(100vw-1rem))] max-w-none flex-col gap-0 overflow-hidden border-slate-200 bg-white p-0 shadow-[0_28px_90px_-36px_rgba(15,23,42,0.35)]">
+        <DialogContent
+          hideCloseButton={savingDraft}
+          className="font-poppins flex max-h-[calc(100dvh-1rem)] w-[min(680px,calc(100vw-1rem))] max-w-none flex-col gap-0 overflow-hidden border-slate-200 bg-white p-0 shadow-[0_28px_90px_-36px_rgba(15,23,42,0.35)]"
+        >
           <form onSubmit={saveEditedNode} className="flex min-h-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-7">
               <DialogHeader className="relative items-start gap-3 pr-10 text-left">
@@ -3332,6 +3580,8 @@ export const RoadmapReactFlowPage = ({
                       </Label>
                       <Input
                         id="roadmap-note-title"
+                        maxLength={200}
+                        disabled={savingDraft}
                         value={editDraft.title}
                         onChange={onEditDraftChange('title')}
                         className="rounded-xl border border-slate-200 bg-white! text-black! shadow-none focus-visible:border-gray-500 focus-visible:ring-sky-100"
@@ -3347,6 +3597,8 @@ export const RoadmapReactFlowPage = ({
                       </Label>
                       <Textarea
                         id="roadmap-note-summary"
+                        maxLength={5000}
+                        disabled={savingDraft}
                         value={editDraft.summary}
                         onChange={onEditDraftChange('summary')}
                         className="min-h-32 rounded-xl border border-slate-200 bg-white! text-black! shadow-none focus-visible:border-slate-200 focus-visible:ring-0"
@@ -3376,20 +3628,29 @@ export const RoadmapReactFlowPage = ({
 
             <div className="shrink-0 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <DialogFooter className="sm:justify-end">
+                {noteError && (
+                  <p role="alert" className="text-sm text-rose-800">
+                    Nie udało się zapisać notatki. Treść pozostała w formularzu.
+                  </p>
+                )}
+                <DialogFooter className="sm:ml-auto sm:justify-end">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={closeEditDialog}
+                    disabled={savingDraft}
                     className="h-11 rounded-xl border-slate-200 px-5 text-slate-700"
                   >
                     Anuluj
                   </Button>
                   <Button
                     type="submit"
+                    disabled={
+                      savingDraft || (editingNodeType === 'roadmapNote' && !editDraft.title.trim())
+                    }
                     className="h-11 rounded-xl bg-slate-950 px-5 text-white hover:bg-slate-800"
                   >
-                    Zapisz zmiany
+                    {savingDraft ? 'Zapisuję…' : noteError ? 'Ponów zapis' : 'Zapisz zmiany'}
                   </Button>
                 </DialogFooter>
               </div>

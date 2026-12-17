@@ -38,10 +38,10 @@ const SwotAnalysis: React.FC<SwotAnalysisProps> = ({ data, className = '' }) => 
               <div className="mb-4 flex w-full items-center justify-start">
                 <Badge>Mocne strony</Badge>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto pr-2 text-xs text-gray-300 sm:text-sm lg:text-base">
+              <div className="text-foreground flex-1 space-y-2 overflow-y-auto pr-2 text-xs sm:text-sm lg:text-base">
                 {data.strengths.map((strength, i) => (
                   <div key={i} className="flex items-start">
-                    <span className="mr-2 font-bold text-gray-300">•</span>
+                    <span className="text-foreground mr-2 font-bold">•</span>
                     <span>{strength}</span>
                   </div>
                 ))}
@@ -54,10 +54,10 @@ const SwotAnalysis: React.FC<SwotAnalysisProps> = ({ data, className = '' }) => 
               <div className="mb-4 flex w-full items-center justify-end">
                 <Badge>Słabe strony</Badge>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto pr-2 text-xs text-gray-300 sm:text-sm lg:text-base">
+              <div className="text-foreground flex-1 space-y-2 overflow-y-auto pr-2 text-xs sm:text-sm lg:text-base">
                 {data.weaknesses.map((weakness, i) => (
                   <div key={i} className="flex items-start">
-                    <span className="mr-2 font-bold text-gray-300">•</span>
+                    <span className="text-foreground mr-2 font-bold">•</span>
                     <span>{weakness}</span>
                   </div>
                 ))}
@@ -70,10 +70,10 @@ const SwotAnalysis: React.FC<SwotAnalysisProps> = ({ data, className = '' }) => 
               <div className="mb-4 flex w-full items-center justify-start">
                 <Badge>Możliwości</Badge>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto pr-2 text-xs text-gray-300 sm:text-sm lg:text-base">
+              <div className="text-foreground flex-1 space-y-2 overflow-y-auto pr-2 text-xs sm:text-sm lg:text-base">
                 {data.opportunities.map((opportunity, i) => (
                   <div key={i} className="flex items-start">
-                    <span className="mr-2 font-bold text-gray-300">•</span>
+                    <span className="text-foreground mr-2 font-bold">•</span>
                     <span>{opportunity}</span>
                   </div>
                 ))}
@@ -86,10 +86,10 @@ const SwotAnalysis: React.FC<SwotAnalysisProps> = ({ data, className = '' }) => 
               <div className="mb-4 flex w-full items-center justify-end">
                 <Badge>Zagrożenia</Badge>
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto pr-2 text-xs text-gray-300 sm:text-sm lg:text-base">
+              <div className="text-foreground flex-1 space-y-2 overflow-y-auto pr-2 text-xs sm:text-sm lg:text-base">
                 {data.threats.map((threat, i) => (
                   <div key={i} className="flex items-start">
-                    <span className="mr-2 font-bold text-gray-300">•</span>
+                    <span className="text-foreground mr-2 font-bold">•</span>
                     <span>{threat}</span>
                   </div>
                 ))}

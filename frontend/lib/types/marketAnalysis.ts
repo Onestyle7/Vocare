@@ -69,6 +69,7 @@ export interface AiNarratorDto {
 }
 
 export interface MarketAnalysisDetailsDto {
+  analyzedAt?: string | null;
   industryStatistics: IndustryStatisticsDto[];
   skillDemand: SkillDemandDto[];
   marketTrends: MarketTrendsDto[];

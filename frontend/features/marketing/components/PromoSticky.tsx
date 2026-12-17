@@ -38,18 +38,19 @@ const subscribeToDismiss = (onChange: () => void) => {
 
 /** Closing either placement hides both, here and in other tabs, for a week. */
 function usePromoDismissed() {
+  const [closedHere, setClosedHere] = useState(false);
   const dismissed = useSyncExternalStore(subscribeToDismiss, isDismissed, () => false);
 
   const dismiss = useCallback(() => {
     try {
       window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {
-      // Storage blocked: hide for this page view only.
+      setClosedHere(true);
     }
     window.dispatchEvent(new Event(DISMISS_EVENT));
   }, []);
 
-  return [dismissed, dismiss] as const;
+  return [closedHere || dismissed, dismiss] as const;
 }
 
 const trackPromo = (
@@ -67,7 +68,7 @@ function CloseButton({ onClick, className }: { onClick: () => void; className?: 
       onClick={onClick}
       aria-label="Zamknij ofertę"
       className={cn(
-        'absolute flex size-7 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none',
+        'absolute z-10 flex size-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none',
         className
       )}
     >
@@ -142,7 +143,7 @@ export function PromoSidebar({
           {promo.ctaLabel}
           <ChevronRight className="size-4" />
         </Link>
-        <p className="text-xs font-light text-white/50">{promo.note}</p>
+        <p className="text-xs font-light text-white/75">{promo.note}</p>
         <Link
           href={promo.moreHref}
           className="inline-block text-sm text-white/80 underline underline-offset-4 hover:text-white"
@@ -169,7 +170,7 @@ export function PromoInline({ variant, className }: { variant: PromoVariant; cla
     <aside
       aria-label="Oferta Vocare"
       className={cn(
-        'font-poppins relative overflow-hidden rounded-2xl border border-white/10 bg-[#16171B] p-5 pr-11 text-[#F1F4FF]',
+        'font-poppins relative overflow-hidden rounded-2xl border border-white/10 bg-[#16171B] p-5 pr-14 text-[#F1F4FF]',
         className
       )}
     >
@@ -185,7 +186,7 @@ export function PromoInline({ variant, className }: { variant: PromoVariant; cla
         }}
       />
       <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4">
-        <div className="min-w-[13rem] flex-1 space-y-1.5">
+        <div className="min-w-[min(100%,13rem)] flex-1 space-y-1.5">
           <p
             className={cn(
               'bg-clip-text text-xs font-medium text-transparent uppercase',
@@ -202,14 +203,14 @@ export function PromoInline({ variant, className }: { variant: PromoVariant; cla
             href={promo.ctaHref}
             onClick={() => trackPromo('click', variant, 'inline')}
             className={cn(
-              'flex w-full items-center justify-center gap-1 rounded-[14px] px-5 py-3 text-sm font-medium whitespace-nowrap text-black transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none',
+              'flex w-full items-center justify-center gap-1 rounded-[14px] px-4 py-3 text-center text-sm font-medium text-black transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none',
               BRAND_GRADIENT
             )}
           >
             {promo.ctaLabel}
             <ChevronRight className="size-4" />
           </Link>
-          <p className="text-xs font-light text-white/50">{promo.note}</p>
+          <p className="text-xs font-light text-white/75">{promo.note}</p>
         </div>
       </div>
     </aside>
@@ -217,9 +218,7 @@ export function PromoInline({ variant, className }: { variant: PromoVariant; cla
 }
 
 /**
- * The bar waits until the reader has engaged with the page (scrolled past the
- * intro or stayed a while) and until the cookie banner is answered, because
- * that banner occupies the same bottom edge of the screen.
+ * Wait for engagement and a cookie decision before showing the offer.
  */
 function useBarReady(scrollThreshold: number, delayMs: number) {
   const [ready, setReady] = useState(false);
@@ -250,7 +249,7 @@ function useBarReady(scrollThreshold: number, delayMs: number) {
   return ready;
 }
 
-/** Slim promo pinned to the bottom of the viewport. Slides in once the reader is engaged. */
+/** In-flow offer following the calculator guide or the blog results. */
 export function PromoBar({
   variant,
   className,
@@ -265,21 +264,14 @@ export function PromoBar({
   const [dismissed, dismiss] = usePromoDismissed();
   const ready = useBarReady(scrollThreshold, delayMs);
   const promo = PROMO_CONTENT[variant];
-  const visible = ready && !dismissed;
-
-  if (dismissed) return null;
+  if (!ready || dismissed) return null;
 
   return (
     <aside
       aria-label="Oferta Vocare"
-      inert={!visible}
-      className={cn(
-        'font-poppins fixed inset-x-3 bottom-3 z-40 mx-auto max-w-3xl transition-all duration-500 ease-out motion-reduce:transition-none',
-        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[150%] opacity-0',
-        className
-      )}
+      className={cn('font-poppins mx-auto my-8 w-full max-w-3xl text-left', className)}
     >
-      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-white/10 bg-[#16171B]/95 p-4 pr-11 text-[#F1F4FF] shadow-[0_8px_40px_rgba(145,94,255,0.25)] backdrop-blur">
+      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-white/10 bg-[#16171B]/95 p-4 pr-14 text-[#F1F4FF] shadow-[0_8px_40px_rgba(145,94,255,0.25)] backdrop-blur">
         <CloseButton
           className="top-2 right-2"
           onClick={() => {
@@ -287,7 +279,7 @@ export function PromoBar({
             dismiss();
           }}
         />
-        <div className="min-w-[13rem] flex-1 space-y-1">
+        <div className="min-w-[min(100%,13rem)] flex-1 space-y-1">
           <p
             className={cn(
               'hidden bg-clip-text text-xs font-medium text-transparent uppercase sm:block',
@@ -297,7 +289,7 @@ export function PromoBar({
             {promo.eyebrow}
           </p>
           <p className="text-sm leading-snug font-medium sm:text-base">{promo.title}</p>
-          <p className="text-xs font-light text-white/50">{promo.note}</p>
+          <p className="text-xs font-light text-white/75">{promo.note}</p>
         </div>
         <div className="flex w-full items-center gap-4 sm:w-auto">
           <Link
@@ -310,7 +302,7 @@ export function PromoBar({
             href={promo.ctaHref}
             onClick={() => trackPromo('click', variant, 'bar')}
             className={cn(
-              'flex w-full items-center justify-center gap-1 rounded-[14px] px-5 py-3 text-sm font-medium whitespace-nowrap text-black transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:w-auto',
+              'flex w-full items-center justify-center gap-1 rounded-[14px] px-4 py-3 text-center text-sm font-medium text-black transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:w-auto',
               BRAND_GRADIENT
             )}
           >

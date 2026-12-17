@@ -15,20 +15,22 @@ export const metadata: Metadata = buildMarketingMetadata({
   path: '/assistant',
   title: 'Inteligentny Asystent Kariery AI',
   description:
-    'Zaplanuj całą karierę z AI. Algorytm Vocare analizuje tysiące scenariuszy, pomagając stworzyć precyzyjny i wieloletni plan Twojego rozwoju zawodowego.',
+    'Poznaj propozycje ścieżek kariery na podstawie profilu, porównaj ich mocne strony i ryzyka oraz sprawdź oferty pracy.',
   ogAlt: 'Inteligentny Asystent Kariery AI - Vocare',
 });
 
 const page = () => {
   return (
-    <div>
-      <JsonLd data={buildPageBreadcrumbJsonLd('Doradca kariery AI', '/assistant')} />
-      <Hero />
-      <Features />
-      <Approach />
-      <TrustScore />
+    <>
+      <main>
+        <JsonLd data={buildPageBreadcrumbJsonLd('Doradca kariery AI', '/assistant')} />
+        <Hero />
+        <Features />
+        <Approach />
+        <TrustScore />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 };
 

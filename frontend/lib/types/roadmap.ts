@@ -1,3 +1,5 @@
+import type { RoadmapNoteDto } from '@/features/roadmap/dal/schemas';
+
 export type RoadmapStatus = 'Generating' | 'Draft' | 'Active' | 'Completed' | 'Archived' | 'Failed';
 export type StepStatus = 'NotStarted' | 'InProgress' | 'Completed';
 export type StepType = 'Required' | 'Optional';
@@ -69,6 +71,7 @@ export interface RoadmapDetailsDto {
   careerPathName: string;
   progress: number;
   phases: RoadmapPhaseDto[];
+  notes?: RoadmapNoteDto[];
 }
 
 export interface UpdateStepRequestDto {

@@ -196,9 +196,20 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                 r => r.DeleteByAiRecommendationIdAsync(recommendation.Id),
                 Times.Once
             );
-            _careerStats.Verify(r => r.AddAsync(It.IsAny<CareerStatistics>()), Times.Once);
-            _skillDemand.Verify(r => r.AddAsync(It.IsAny<SkillDemand>()), Times.Once);
-            _marketTrends.Verify(r => r.AddAsync(It.IsAny<MarketTrends>()), Times.Once);
+            var analyzedAt = result.MarketAnalysis.AnalyzedAt;
+            analyzedAt.Should().NotBeNull();
+            _careerStats.Verify(
+                r => r.AddAsync(It.Is<CareerStatistics>(x => x.LastUpdated == analyzedAt)),
+                Times.Once
+            );
+            _skillDemand.Verify(
+                r => r.AddAsync(It.Is<SkillDemand>(x => x.LastUpdated == analyzedAt)),
+                Times.Once
+            );
+            _marketTrends.Verify(
+                r => r.AddAsync(It.Is<MarketTrends>(x => x.StartDate == analyzedAt)),
+                Times.Once
+            );
             _recommendations.Verify(
                 r => r.IncrementMarketAnalysisCountAsync(recommendation.Id),
                 Times.Once
@@ -221,6 +232,27 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
         }
 
         [Fact]
+        public async Task GetLatestMarketAnalysisAsync_DoesNotInventDateWhenTimestampsAreMissing()
+        {
+            var recommendation = RecommendationWithProfile();
+            _recommendations
+                .Setup(r => r.GetLatestByUserIdAsync(UserId))
+                .ReturnsAsync(recommendation);
+            _careerStats
+                .Setup(r => r.GetByAiRecommendationIdAsync(recommendation.Id))
+                .ReturnsAsync(new List<CareerStatistics>());
+            _skillDemand
+                .Setup(r => r.GetByAiRecommendationIdAsync(recommendation.Id))
+                .ReturnsAsync(new List<SkillDemand> { new() { SkillName = "SQL" } });
+            _marketTrends
+                .Setup(r => r.GetByAiRecommendationIdAsync(recommendation.Id))
+                .ReturnsAsync(new List<MarketTrends>());
+            var result = await CreateSut(FakeHttpMessageHandler.Returning(HttpStatusCode.OK, "{}"))
+                .GetLatestMarketAnalysisAsync(UserId);
+            result.MarketAnalysis.AnalyzedAt.Should().BeNull();
+        }
+
+        [Fact]
         public async Task GetLatestMarketAnalysisAsync_BuildsDtoFromStoredRepositories()
         {
             var recommendation = RecommendationWithProfile();
@@ -228,6 +260,7 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                 .Setup(r => r.GetLatestByUserIdAsync(UserId))
                 .ReturnsAsync(recommendation);
 
+            var analyzedAt = new DateTime(2026, 12, 10, 11, 0, 0, DateTimeKind.Utc);
             var careerStatId = Guid.NewGuid();
             _careerStats
                 .Setup(r => r.GetByAiRecommendationIdAsync(recommendation.Id))
@@ -237,6 +270,7 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                         new()
                         {
                             Id = careerStatId,
+                            LastUpdated = analyzedAt,
                             CareerName = "Backend Developer",
                             AverageSalaryMin = 8000,
                             AverageSalaryMax = 16000,
@@ -253,6 +287,7 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                         new()
                         {
                             SkillName = "C#",
+                            LastUpdated = analyzedAt.AddSeconds(1),
                             DemandLevel = "wysoki",
                             Industry = "IT",
                         },
@@ -278,6 +313,7 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                 .GetLatestMarketAnalysisAsync(UserId);
 
             result.MarketAnalysis.IndustryStatistics.Should().ContainSingle();
+            result.MarketAnalysis.AnalyzedAt.Should().Be(analyzedAt);
             result.MarketAnalysis.IndustryStatistics[0].Industry.Should().Be("Backend Developer");
             result.MarketAnalysis.IndustryStatistics[0].MinSalary.Should().Be(8000);
             result

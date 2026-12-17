@@ -85,7 +85,10 @@ export function PricingFaq() {
       aria-labelledby="pricing-faq-title"
       className="font-poppins mx-auto w-full max-w-5xl px-4 pb-16 text-[#F1F4FF] md:px-6 md:pb-24"
     >
-      <h2 id="pricing-faq-title" className="text-center text-2xl font-medium md:text-4xl">
+      <h2
+        id="pricing-faq-title"
+        className="text-foreground text-center text-2xl font-medium md:text-4xl"
+      >
         Jak działają plany i tokeny
       </h2>
 
@@ -137,9 +140,9 @@ export function PricingFaq() {
         ))}
       </dl>
 
-      <p className="mt-8 text-center text-sm font-light text-white/60">
+      <p className="text-foreground/75 mt-8 text-center text-sm">
         Pełne zasady znajdziesz w{' '}
-        <Link href="/terms-of-service" className="text-white underline underline-offset-4">
+        <Link href="/terms-of-service" className="text-foreground underline underline-offset-4">
           Regulaminie
         </Link>
         .

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 import { CACHE_TAGS } from '@/lib/tags';
 import { actionErr, actionOk } from '@/lib/types/result';
@@ -8,7 +9,7 @@ import { getUserFromCookie } from '@/lib/utils/get-user-from-cookie';
 
 import { getUserProfileService } from './services';
 
-export async function getUserProfileQuery() {
+export const getUserProfileQuery = cache(async () => {
   const userId = getUserFromCookie(await cookies());
   if (!userId) {
     return actionErr({
@@ -24,22 +25,6 @@ export async function getUserProfileQuery() {
 
   return result.match(
     (response) => actionOk(response),
-    async (error) => {
-      switch (error.type) {
-        case 'ProfileNotFound': {
-          return actionOk(null);
-        }
-        case 'Unauthorized':
-        case 'CvImportFailed':
-        case 'ValidationFailed':
-        case 'CVImportLimitReached':
-        case 'GenericApiError': {
-          return actionErr(error);
-        }
-        default: {
-          throw new Error(`ERROR: ${error.type satisfies never}`);
-        }
-      }
-    }
+    (error) => (error.type === 'ProfileNotFound' ? actionOk(null) : actionErr(error))
   );
-}
+});

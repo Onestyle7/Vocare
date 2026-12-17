@@ -1,10 +1,12 @@
 'use client';
 
 import { BriefcaseBusiness, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import ServiceCostConfirmationDialog from '@/features/billing/components/ServiceCostConfirmationDialog';
+import { useTokenBalanceContext } from '@/features/billing/components/SubscriptionTokenProvider';
 import { ASSISTANT_RECOMMENDATIONS_PRICE } from '@/features/billing/constants';
 import type { ServiceCostActionResult } from '@/features/billing/types';
 import { GridBackgroundDemo } from '@/features/market-analysis/components/GridBackgroundDemo';
@@ -15,6 +17,8 @@ interface NoRecommendationsStateProps {
 
 export default function NoRecommendationsState({ onGenerate }: NoRecommendationsStateProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { tokenBalance, hasActiveSubscription } = useTokenBalanceContext();
+  const canGenerate = hasActiveSubscription || tokenBalance >= ASSISTANT_RECOMMENDATIONS_PRICE;
 
   return (
     <>
@@ -26,9 +30,9 @@ export default function NoRecommendationsState({ onGenerate }: NoRecommendations
               <div className="flex flex-col gap-10">
                 <div className="flex flex-col items-start gap-4">
                   <div className="flex flex-col gap-2">
-                    <h2 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
+                    <h1 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
                       Twoje rekomendacje
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground max-w-xl text-left text-lg leading-relaxed tracking-tight lg:max-w-lg">
                       Spersonalizowane rekomendacje kariery AI dopasowane do Twojego profilu.
                     </p>
@@ -40,12 +44,20 @@ export default function NoRecommendationsState({ onGenerate }: NoRecommendations
                     <BriefcaseBusiness className="text-muted-foreground mb-4 h-12 w-12" />
                     <h3 className="mb-2 text-lg font-medium">Brak aktualnych rekomendacji</h3>
                     <p className="text-muted-foreground mb-4 max-w-sm text-center text-sm">
-                      Wygeneruj rekomendacje kariery AI i odkryj idealną ścieżkę zawodową.
+                      {hasActiveSubscription
+                        ? 'Rekomendacje są w Twojej subskrypcji. Nie zużyjesz tokenów.'
+                        : `Potrzebujesz ${ASSISTANT_RECOMMENDATIONS_PRICE} tokenów. Masz ${tokenBalance}.`}
                     </p>
-                    <Button className="gap-2" onClick={() => setIsDialogOpen(true)}>
-                      <Plus className="h-4 w-4" />
-                      Wygeneruj
-                    </Button>
+                    {canGenerate ? (
+                      <Button className="min-h-11 gap-2" onClick={() => setIsDialogOpen(true)}>
+                        <Plus aria-hidden className="h-4 w-4" />
+                        Wygeneruj
+                      </Button>
+                    ) : (
+                      <Button asChild className="min-h-11">
+                        <Link href="/pricing">Zobacz opcje</Link>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

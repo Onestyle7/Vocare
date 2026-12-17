@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { TOOL_DESTINATIONS } from '@/features/auth/tool-destination';
 import {
   ai_grid,
   approach_elipse_1,
@@ -20,7 +21,7 @@ import {
 
 const Approach = () => {
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5 lg:min-h-0">
+    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5 lg:min-h-0">
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-0">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">
@@ -43,7 +44,7 @@ const Approach = () => {
                   <p className="text-[22px] text-[#F1F4FF] opacity-75">
                     1. Twój profil, Twoja ścieżka
                   </p>
-                  <p className="text-[14px] leading-6 font-light opacity-50">
+                  <p className="text-[14px] leading-6 font-light opacity-75">
                     Wprowadź swoje dane, a system stworzy dopasowany profil i określi najlepszy
                     kierunek rozwoju kariery.
                   </p>
@@ -52,7 +53,7 @@ const Approach = () => {
                 <div className="relative flex min-h-40 w-full rounded-2xl bg-linear-to-br from-white/20 via-white/10 via-50% to-transparent to-55% p-px">
                   <div className="flex h-full w-full flex-col items-start justify-center space-y-2.5 rounded-[15px] bg-[#191B1F] p-6">
                     <p className="text-[22px] text-[#F1F4FF] opacity-75">2. Analiza AI</p>
-                    <p className="text-[14px] leading-6 font-light opacity-50">
+                    <p className="text-[14px] leading-6 font-light opacity-75">
                       AI w sekundach analizuje ogromne dane i tworzy dopasowaną, spersonalizowaną
                       ścieżkę kariery wraz z planem działania.
                     </p>
@@ -61,7 +62,7 @@ const Approach = () => {
 
                 <div className="flex min-h-40 w-full flex-col items-start justify-center space-y-2.5 rounded-2xl border-gray-600/40 p-6">
                   <p className="text-[22px] text-[#F1F4FF] opacity-75">3. Twoje ścieżki kariery</p>
-                  <p className="text-[14px] leading-6 font-light opacity-50">
+                  <p className="text-[14px] leading-6 font-light opacity-75">
                     Otrzymujesz 3 dopasowane ścieżki kariery z prawdopodobieństwem sukcesu, analizę
                     SWOT oraz konkretne oferty pracy z No Fluff Jobs.
                   </p>
@@ -303,10 +304,10 @@ const Approach = () => {
                   </h3>
 
                   <Link
-                    href="/dashboard"
-                    className="mt-6 flex cursor-pointer items-center gap-2 rounded-full bg-[#7B7DF5] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#6B6DE8]"
+                    href={TOOL_DESTINATIONS['/assistant']}
+                    className="bg-action-primary hover:bg-action-primary-hover mt-6 flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-[14px] font-medium text-white transition-colors"
                   >
-                    Sprawdź za darmo
+                    Otwórz doradcę
                     <ChevronRight size={18} />
                   </Link>
                 </div>

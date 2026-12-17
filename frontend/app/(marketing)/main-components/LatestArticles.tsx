@@ -39,7 +39,7 @@ export default function LatestArticles() {
               z bloga
             </span>
           </h2>
-          <p className="text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px]">
+          <p className="text-[14px] leading-normal font-light text-[#F1F4FF] opacity-75 sm:text-[15px] lg:text-[18px]">
             Poradniki o CV, karierze i rynku pracy.
           </p>
         </div>

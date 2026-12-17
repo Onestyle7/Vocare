@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { ReadError } from '@/components/SupportComponents/ReadState';
 import { DeleteAccountDialog } from '@/features/auth/components/DeleteAccountDialog';
 import { spinner_terminal } from '@/features/marketing/constants/index';
 import { PersonalityType, personalityTypeLabels } from '@/lib/types/personalityTypes';
@@ -16,9 +17,8 @@ import Section from '../../../components/SupportComponents/Section';
 import { Button } from '../../../components/ui/button';
 import { Separator } from '../../../components/ui/separator';
 import { useProfileActions } from '../hooks/useProfileActions';
-import ProfileCard from './ProfileCard';
 import ProfileForm from './ProfileForm';
-import { useProfileContext } from './ProfileProvider';
+import { useProfileContext, useProfileDraft } from './ProfileProvider';
 import UploadCvButton from './UploadCvButton';
 
 const getPersonalityLabel = (value: PersonalityType | string | undefined): string => {
@@ -50,12 +50,19 @@ const getRiskLabel = (value: Risk | string | undefined): string => {
   return riskLabels[numeric as Risk] ?? riskLabels[Risk.Unknown];
 };
 
-export default function ProfileDetails() {
-  const { profile, isProfileEmpty } = useProfileContext();
+export default function ProfileDetails({ startEditing = false }: { startEditing?: boolean }) {
+  const { profile, isProfileEmpty, profileUnavailable } = useProfileContext();
+  const { draft } = useProfileDraft();
   const { handleLogout, isPending } = useProfileActions();
 
   const [currentPage, setCurrentPage] = useState(0);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(startEditing && isProfileEmpty);
+  useEffect(() => {
+    if (!startEditing || profileUnavailable) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('edit');
+    window.history.replaceState(null, '', url);
+  }, [startEditing, profileUnavailable]);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -90,6 +97,9 @@ export default function ProfileDetails() {
   };
 
   const totalPages = 4;
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [currentPage]);
 
   const goToNextPage = () => {
     if (currentPage < totalPages - 1) setCurrentPage(currentPage + 1);
@@ -101,6 +111,16 @@ export default function ProfileDetails() {
 
   const handleEdit = () => setIsEditing(true);
   const handleCancelEdit = () => setIsEditing(false);
+
+  if (profileUnavailable) {
+    return (
+      <ReadError
+        className="relative m-4"
+        title="Nie udało się wczytać profilu"
+        description="Ponów odczyt, aby zobaczyć i edytować swoje dane."
+      />
+    );
+  }
 
   if (isEditing) {
     return (
@@ -158,9 +178,7 @@ export default function ProfileDetails() {
 
                   <div className="flex justify-between">
                     <span className="font-medium text-gray-600 dark:text-gray-200">Stopień:</span>
-                    <span className="ml-2 text-right">
-                      {getEducationDegreeLabel(edu.degree)}
-                    </span>
+                    <span className="ml-2 text-right">{getEducationDegreeLabel(edu.degree)}</span>
                   </div>
                   <Separator />
 
@@ -185,7 +203,7 @@ export default function ProfileDetails() {
                 </div>
               ))
             ) : (
-              <p className="text-gray-500 italic">Brak danych o wykształceniu</p>
+              <p className="text-muted-foreground italic">Brak danych o wykształceniu</p>
             )}
           </div>
         </div>
@@ -201,13 +219,13 @@ export default function ProfileDetails() {
             profile.languages.map((lang, index) => (
               <span
                 key={index}
-                className="rounded-lg bg-[#efe7ff] px-3 py-1 text-sm text-[#915EFF] dark:bg-gray-900/50"
+                className="text-action-link rounded-lg bg-[#efe7ff] px-3 py-1 text-sm dark:bg-gray-900/50 dark:text-violet-300"
               >
                 {lang.language} {lang.level && `(${lang.level})`}
               </span>
             ))
           ) : (
-            <p className="text-gray-500 italic">Brak danych o językach</p>
+            <p className="text-muted-foreground italic">Brak danych o językach</p>
           )}
         </div>
       </div>
@@ -222,13 +240,13 @@ export default function ProfileDetails() {
             profile.certificates.map((cert, index) => (
               <span
                 key={index}
-                className="rounded-full bg-[#efe7ff] px-3 py-1 text-sm text-[#915EFF] dark:bg-gray-900/50"
+                className="text-action-link rounded-full bg-[#efe7ff] px-3 py-1 text-sm dark:bg-gray-900/50 dark:text-violet-300"
               >
                 {cert.name}
               </span>
             ))
           ) : (
-            <p className="text-gray-500 italic">Brak certyfikatów</p>
+            <p className="text-muted-foreground italic">Brak certyfikatów</p>
           )}
         </div>
       </div>
@@ -247,13 +265,13 @@ export default function ProfileDetails() {
             profile.skills.map((skill, index) => (
               <span
                 key={index}
-                className="rounded-lg bg-[#efe7ff] px-3 py-1 text-sm text-[#915EFF] dark:bg-gray-900/50"
+                className="text-action-link rounded-lg bg-[#efe7ff] px-3 py-1 text-sm dark:bg-gray-900/50 dark:text-violet-300"
               >
                 {skill}
               </span>
             ))
           ) : (
-            <p className="text-gray-500 italic">Brak umiejętności</p>
+            <p className="text-muted-foreground italic">Brak umiejętności</p>
           )}
         </div>
       </div>
@@ -268,13 +286,13 @@ export default function ProfileDetails() {
             profile.softSkills.map((skill, index) => (
               <span
                 key={index}
-                className="rounded-lg bg-[#efe7ff] px-3 py-1 text-sm text-[#915EFF] dark:bg-gray-900/50"
+                className="text-action-link rounded-lg bg-[#efe7ff] px-3 py-1 text-sm dark:bg-gray-900/50 dark:text-violet-300"
               >
                 {skill}
               </span>
             ))
           ) : (
-            <p className="text-gray-500 italic">Brak umiejętności miękkich</p>
+            <p className="text-muted-foreground italic">Brak umiejętności miękkich</p>
           )}
         </div>
       </div>
@@ -290,7 +308,9 @@ export default function ProfileDetails() {
             <div key={index} className="space-y-4 rounded-lg p-2">
               <div className="flex justify-between">
                 <span className="font-medium text-gray-600 dark:text-gray-200">Stanowisko:</span>
-                <span className="ml-2 text-right text-[#915EFF]">{exp.position}</span>
+                <span className="text-action-link ml-2 text-right dark:text-violet-300">
+                  {exp.position}
+                </span>
               </div>
               <Separator />
 
@@ -322,7 +342,7 @@ export default function ProfileDetails() {
             </div>
           ))
         ) : (
-          <p className="text-gray-500 italic">Brak doświadczenia zawodowego</p>
+          <p className="text-muted-foreground italic">Brak doświadczenia zawodowego</p>
         )}
       </div>
     </div>
@@ -438,13 +458,7 @@ export default function ProfileDetails() {
       <div className="font-grotesk mt-10 lg:px-4 xl:mx-10 xl:mt-16 xl:border-t">
         <div className="font-grotesk mt-8 max-w-5xl max-md:px-4 xl:mx-auto 2xl:max-w-[1600px]">
           <div className="mt-2 flex h-screen flex-col xl:flex-row">
-            <div className="hidden w-2/5 xl:block xl:pr-8 2xl:w-1/2">
-              <div className="-mt-8 flex h-3/4 items-center justify-center">
-                <ProfileCard />
-              </div>
-            </div>
-
-            <div className="bg-background dark:bg-background relative z-20 w-full rounded-xl border p-4 xl:h-3/4 xl:w-3/5 2xl:w-1/2">
+            <div className="bg-background relative z-20 w-full rounded-xl border p-4 xl:h-3/4">
               <div className="flex h-full flex-col">
                 <div className="flex min-w-0 flex-col gap-4 border-b pb-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
                   <div className="flex min-w-0 items-start justify-between gap-3">
@@ -488,7 +502,7 @@ export default function ProfileDetails() {
                         disabled={isPending}
                         variant="outline"
                         size="lg"
-                        className="h-10 w-10 justify-center rounded-[7px] p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 h-10 w-10 justify-center rounded-[7px] p-0"
                         aria-label="Usuń konto"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -501,9 +515,9 @@ export default function ProfileDetails() {
                       <Button
                         onClick={handleEdit}
                         size="lg"
-                        className="order-2 shrink-0 justify-center rounded-lg bg-[#915EFF] text-white shadow-[0_12px_30px_rgba(145,94,255,0.35)] transition-shadow hover:bg-[#a779ff] hover:shadow-[0_16px_38px_rgba(145,94,255,0.4)] max-sm:w-full sm:order-2 sm:px-6"
+                        className="bg-action-primary hover:bg-action-primary-hover order-2 shrink-0 justify-center rounded-lg text-white shadow-[0_12px_30px_rgba(145,94,255,0.35)] transition-shadow hover:shadow-[0_16px_38px_rgba(145,94,255,0.4)] max-sm:w-full sm:order-2 sm:px-6"
                       >
-                        Edytuj
+                        {draft ? 'Wznów edycję' : isProfileEmpty ? 'Wpisz dane ręcznie' : 'Edytuj'}
                       </Button>
                       <Button
                         asChild
@@ -541,7 +555,7 @@ export default function ProfileDetails() {
                         disabled={isPending}
                         variant="outline"
                         size="lg"
-                        className="order-5 hidden h-10 w-10 shrink-0 justify-center rounded-full p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 sm:order-5 sm:inline-flex sm:w-10 sm:rounded-[7px]"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 order-5 hidden h-10 w-10 shrink-0 justify-center rounded-full p-0 sm:order-5 sm:inline-flex sm:w-10 sm:rounded-[7px]"
                         aria-label="Usuń konto"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -551,13 +565,27 @@ export default function ProfileDetails() {
                 </div>
 
                 {/* ✅ scroll container + floating down button */}
-                <div ref={scrollRef} className="relative flex-grow overflow-y-auto">
+                <div
+                  ref={scrollRef}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Profil, strona ${currentPage + 1} z ${totalPages}`}
+                  className="relative flex-grow overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-500"
+                >
                   {pages[currentPage]()}
                 </div>
 
                 <div className="relative mt-6 flex items-center justify-between border-t pt-4">
-                  {/* LEFT */}
-                  <button onClick={goToPreviousPage} disabled={currentPage === 0}>
+                  <span role="status" className="sr-only">
+                    Strona profilu {currentPage + 1} z {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="grid size-11 place-items-center rounded-lg focus-visible:outline-2 disabled:opacity-40"
+                    aria-label="Poprzednia strona profilu"
+                    onClick={goToPreviousPage}
+                    disabled={currentPage === 0}
+                  >
                     <ArrowLeft />
                   </button>
 
@@ -565,10 +593,12 @@ export default function ProfileDetails() {
                   <button
                     type="button"
                     onClick={atBottom ? scrollToTop : scrollToBottom}
-                    aria-label={atBottom ? 'Scroll to top' : 'Scroll to bottom'}
+                    aria-label={
+                      atBottom ? 'Przewiń profil na początek' : 'Przewiń profil na koniec'
+                    }
                     className={[
                       'absolute left-1/2 -translate-x-1/2',
-                      'bg-background/80 h-10 w-10 rounded-full border backdrop-blur',
+                      'bg-background/80 size-11 rounded-full border backdrop-blur',
                       'flex items-center justify-center',
                       'transition-all duration-300',
                       'hover:scale-105',
@@ -582,7 +612,13 @@ export default function ProfileDetails() {
                   </button>
 
                   {/* RIGHT */}
-                  <button onClick={goToNextPage} disabled={currentPage === totalPages - 1}>
+                  <button
+                    type="button"
+                    className="grid size-11 place-items-center rounded-lg focus-visible:outline-2 disabled:opacity-40"
+                    aria-label="Następna strona profilu"
+                    onClick={goToNextPage}
+                    disabled={currentPage === totalPages - 1}
+                  >
                     <ArrowRight />
                   </button>
                 </div>

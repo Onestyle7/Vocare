@@ -16,6 +16,7 @@ type StoreConnection = {
 };
 
 export type RoadmapNodeData = {
+  persistenceId?: string;
   phase: string;
   title: string;
   timeline: string;

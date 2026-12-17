@@ -1,75 +1,34 @@
 'use client';
 
-import { gsap } from 'gsap';
+import { Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { getHeaderNavLinks, logo } from '@/features/marketing/constants';
+import { useAuthContext } from '@/features/auth/components/AuthProvider';
+import { toolSignInHref } from '@/features/auth/tool-destination';
+import { logo } from '@/features/marketing/constants';
+import { dashboardLink, getHeaderNavLinks } from '@/features/marketing/navigation';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
 
 import { Badge } from '../ui/badge';
 
-// import ThemeSwitch from '../SupportComponents/ThemeSwitch';
-
 const MobileNav: React.FC = () => {
   const pathname = usePathname();
-  const isMobile = useIsMobile('(max-width: 767px)');
-  const line1Ref = useRef(null);
-  const line2Ref = useRef(null);
-  const line3Ref = useRef(null);
+  const isMobile = useIsMobile('(max-width: 1279px)');
   const [isOpen, setIsOpen] = React.useState(false);
 
   useEffect(() => {
     if (!isMobile) setIsOpen(false);
   }, [isMobile]);
 
-  useEffect(() => {
-    if (isOpen) {
-      gsap.to(line1Ref.current, {
-        rotation: 45,
-        top: '50%',
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-      gsap.to(line2Ref.current, {
-        opacity: 0,
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-      gsap.to(line3Ref.current, {
-        rotation: -45,
-        top: '50%',
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-    } else {
-      gsap.to(line1Ref.current, {
-        rotation: 0,
-        top: '35%',
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-      gsap.to(line2Ref.current, {
-        opacity: 1,
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-      gsap.to(line3Ref.current, {
-        rotation: 0,
-        top: '65%',
-        duration: 0.3,
-        ease: 'power2.inOut',
-      });
-    }
-  }, [isOpen]);
-
-  const filteredLinks = getHeaderNavLinks(false);
-  const ctaHref = '/sign-in';
-  const ctaLabel = 'zaloguj się';
+  const { isAuthenticated } = useAuthContext();
+  const filteredLinks = getHeaderNavLinks(isAuthenticated);
+  const ctaHref = isAuthenticated ? dashboardLink.url : toolSignInHref(pathname);
+  const ctaLabel = isAuthenticated ? dashboardLink.label : 'Zaloguj się';
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -77,28 +36,31 @@ const MobileNav: React.FC = () => {
         <Image src={logo} alt="Vocare" width={128} height={128} className="invert dark:invert-0" />
       </Link>
       <SheetTrigger asChild>
-        <button className="relative p-8" aria-label="menu" onClick={() => setIsOpen(!isOpen)}>
-          <span
-            ref={line1Ref}
-            className="absolute h-0.5 w-8 bg-black dark:bg-white"
-            style={{ left: '50%', top: '35%', transform: 'translate(-50%, -50%)' }}
-          />
-          <span
-            ref={line2Ref}
-            className="absolute h-0.5 w-8 bg-black dark:bg-white"
-            style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}
-          />
-          <span
-            ref={line3Ref}
-            className="absolute h-0.5 w-8 bg-black dark:bg-white"
-            style={{ left: '50%', bottom: '30%', transform: 'translate(-50%, -50%)' }}
-          />
+        <button
+          type="button"
+          aria-label="Menu"
+          className="grid size-16 shrink-0 place-items-center rounded-lg focus-visible:outline-2"
+        >
+          <Menu className="size-9" strokeWidth={1.5} aria-hidden />
         </button>
       </SheetTrigger>
-      <SheetContent side="top" className="font-korbin h-full">
-        <SheetTitle className="hidden">Vocare</SheetTitle>
+      <SheetContent
+        side="top"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="font-korbin z-[160] h-dvh overflow-y-auto"
+      >
+        <SheetTitle className="border-b px-5 pt-5 pr-16 pb-4 text-xl font-semibold">
+          Menu Vocare
+        </SheetTitle>
+        <SheetClose
+          aria-label="Zamknij menu"
+          className="absolute top-3 right-3 grid size-11 place-items-center rounded-full focus-visible:outline-2"
+        >
+          <X aria-hidden />
+        </SheetClose>
 
-        <ul className="mt-10 flex h-full flex-col items-center justify-center space-y-4">
+        <ul className="my-auto flex flex-col items-center gap-1 pb-6">
           {filteredLinks.map(({ label, url, highlighted, badge }) => {
             const isActive = pathname === url;
 
@@ -107,8 +69,9 @@ const MobileNav: React.FC = () => {
                 <SheetClose asChild>
                   <Link
                     href={url}
+                    aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'relative text-[18px] font-normal uppercase',
+                      'relative inline-flex min-h-11 items-center text-[18px] font-normal uppercase',
                       isActive && 'underline'
                     )}
                   >
@@ -127,12 +90,16 @@ const MobileNav: React.FC = () => {
               </li>
             );
           })}
-          <SheetClose asChild>
-            <Link href={ctaHref} className="text-[18px] font-normal uppercase">
-              {ctaLabel}
-            </Link>
-          </SheetClose>
-          {/* <ThemeSwitch /> */}
+          <li>
+            <SheetClose asChild>
+              <Link
+                href={ctaHref}
+                className="inline-flex min-h-11 items-center text-[18px] font-normal uppercase"
+              >
+                {ctaLabel}
+              </Link>
+            </SheetClose>
+          </li>
         </ul>
       </SheetContent>
     </Sheet>

@@ -66,6 +66,30 @@ namespace VocareWebApi.Tests.JobOffers
         }
 
         [Fact]
+        public async Task GetDetailsByIdAsync_PreservesMarkupAndSuppliesTheEntireEditableText()
+        {
+            var id = Guid.NewGuid();
+            var duties = new string('x', 350);
+            var description = $"<p>SQL &amp; Python</p><p>{duties}</p>";
+            _repository
+                .Setup(r => r.GetDetailsByIdAsync(id))
+                .ReturnsAsync(
+                    new JobOffer
+                    {
+                        Id = id,
+                        ReferenceNumber = "ref-1",
+                        Description = description,
+                        Skills = new List<JobOfferSkill>(),
+                    }
+                );
+
+            var dto = await _sut.GetDetailsByIdAsync(id);
+
+            dto.Description.Should().Be(description);
+            dto.PlainTextDescription.Should().Be($"SQL & Python {duties}");
+        }
+
+        [Fact]
         public async Task GetDetailsByIdAsync_WhenCountryNull_MapsToEmptyString()
         {
             var id = Guid.NewGuid();

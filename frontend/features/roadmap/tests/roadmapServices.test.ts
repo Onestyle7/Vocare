@@ -1,14 +1,16 @@
 import { err, ok } from 'neverthrow';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { generateRoadmapService } from '../dal/services';
+import { generateRoadmapService, swapStepOrderService } from '../dal/services';
 
 const apiMocks = vi.hoisted(() => ({
+  patch: vi.fn(),
   post: vi.fn(),
 }));
 
 vi.mock('../dal/api', () => ({
   roadmapApiClient: {
+    patch: apiMocks.patch,
     post: apiMocks.post,
   },
 }));
@@ -76,5 +78,27 @@ describe('generateRoadmapService', () => {
     if (result.isErr()) {
       expect(result.error.type).toBe('GenericApiError');
     }
+  });
+});
+
+describe('swapStepOrderService', () => {
+  const change = {
+    roadmapId: '10000000-0000-4000-8000-000000000001',
+    earlierStepId: '10000000-0000-4000-8000-000000000002',
+    laterStepId: '10000000-0000-4000-8000-000000000003',
+  };
+  it('does not send invalid IDs or a self swap', async () => {
+    expect((await swapStepOrderService({ ...change, roadmapId: 'invalid' })).isErr()).toBe(true);
+    expect(
+      (await swapStepOrderService({ ...change, laterStepId: change.earlierStepId })).isErr()
+    ).toBe(true);
+    expect(apiMocks.patch).not.toHaveBeenCalled();
+  });
+  it('maps stale order conflicts and scopes the request to one roadmap', async () => {
+    apiMocks.patch.mockResolvedValueOnce(err({ type: 'ConflictError' }));
+    const { roadmapId, ...body } = change;
+    const result = await swapStepOrderService(change);
+    expect(apiMocks.patch).toHaveBeenCalledWith('../RoadmapSteps/' + roadmapId + '/order', body);
+    expect(result.isErr() && result.error.type).toBe('InvalidOperation');
   });
 });

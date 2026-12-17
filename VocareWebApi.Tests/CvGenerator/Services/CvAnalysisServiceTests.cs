@@ -121,6 +121,8 @@ namespace VocareWebApi.Tests.CvGenerator.Services
                 {
                     overallScore = 78,
                     targetPositionScore = 65,
+                    analyzedAt = "2001-01-01T00:00:00Z",
+                    analyzedTargetPosition = "Untrusted role",
                     sectionScores = Array.Empty<object>(),
                     topImprovements = new[] { "Add a summary" },
                 }
@@ -133,11 +135,17 @@ namespace VocareWebApi.Tests.CvGenerator.Services
             var result = await CreateSut(handler).AnalyzeCvAsync(cvId, UserId);
 
             result.OverallScore.Should().Be(78);
+            result.AnalyzedTargetPosition.Should().BeEmpty();
+            result.AnalyzedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
             result.TopImprovements.Should().ContainSingle().Which.Should().Be("Add a summary");
             _analysisRepository.Verify(
                 r =>
                     r.SaveAsync(
-                        It.Is<CvAnalysis>(a => a.CvId == cvId && a.CvVersionAtAnalysis == 2)
+                        It.Is<CvAnalysis>(a =>
+                            a.CvId == cvId
+                            && a.CvVersionAtAnalysis == 2
+                            && a.AnalyzedAt == result.AnalyzedAt
+                        )
                     ),
                 Times.Once
             );
@@ -171,6 +179,7 @@ namespace VocareWebApi.Tests.CvGenerator.Services
                     new CvAnalysis
                     {
                         CvId = cvId,
+                        AnalyzedAt = DateTime.UnixEpoch,
                         ResultJson = JsonSerializer.Serialize(new { overallScore = 90 }),
                     }
                 );
@@ -179,6 +188,8 @@ namespace VocareWebApi.Tests.CvGenerator.Services
                 .GetAnalysisAsync(cvId, UserId);
 
             result.OverallScore.Should().Be(90);
+            result.AnalyzedAt.Should().Be(DateTime.UnixEpoch);
+            result.AnalyzedTargetPosition.Should().BeNull();
         }
     }
 }

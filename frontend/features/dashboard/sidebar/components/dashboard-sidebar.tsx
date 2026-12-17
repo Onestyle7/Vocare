@@ -23,6 +23,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { logo } from '@/features/marketing/constants';
+import { destinations } from '@/features/marketing/navigation';
 
 import NavSection from './nav-section';
 
@@ -40,41 +41,41 @@ export const SIDEBAR_DATA = {
       to: '/dashboard',
     },
     {
-      name: 'Profil',
+      name: destinations.profile.label,
       icon: User,
-      to: '/dashboard/profile',
+      to: destinations.profile.authenticatedUrl,
     },
     {
-      name: 'Asystent',
+      name: destinations.assistant.label,
       icon: BriefcaseBusiness,
-      to: '/dashboard/assistant',
+      to: destinations.assistant.authenticatedUrl,
     },
     {
-      name: 'Analiza rynku',
+      name: destinations.market.label,
       icon: TrendingUp,
-      to: '/dashboard/market-analysis',
+      to: destinations.market.authenticatedUrl,
     },
     {
-      name: 'Roadmap',
+      name: destinations.roadmap.label,
       icon: Map,
-      to: '/dashboard/roadmap',
+      to: destinations.roadmap.authenticatedUrl,
     },
     {
-      name: 'Kreator CV',
+      name: destinations.resume.label,
       icon: FileCheck,
-      to: '/dashboard/resume',
+      to: destinations.resume.authenticatedUrl,
     },
     {
-      name: 'Kalkulator',
+      name: destinations.salary.label,
       icon: Calculator,
-      to: '/dashboard/salary-calculator',
+      to: destinations.salary.authenticatedUrl,
     },
   ],
   info: [
     {
-      name: 'Pakiety',
+      name: destinations.pricing.label,
       icon: CreditCard,
-      to: '/pricing',
+      to: destinations.pricing.authenticatedUrl,
     },
     {
       name: 'Polityka Prywatności',
@@ -102,9 +103,9 @@ export default function DashboardSidebar() {
                 width={140}
                 height={40}
                 priority
-                className="object-contain"
+                className="object-contain invert dark:invert-0"
               />
-              <p className="text-muted-foreground mt-0.5 text-[12px]">Odblokuj swój potencjał</p>
+              <p className="text-foreground/75 mt-0.5 text-xs">Odblokuj swój potencjał</p>
             </div>
 
             <SidebarTrigger className="size-10 shrink-0 transition-all duration-300 group-data-[collapsible=icon]:w-full [&_svg]:size-5!" />

@@ -28,6 +28,7 @@ import { makeClientId } from '@/lib/utils/id';
 import { FLUENCY_OPTIONS, getFluencyLabel } from '@/lib/utils/normalizeFluency';
 import { SOCIAL_LINK_SUGGESTIONS } from '@/lib/utils/socialLinks';
 
+import type { AnalysisEditTarget } from '../CvAnalysisDrawer';
 import type {
   Certificate,
   Education,
@@ -41,6 +42,7 @@ import type {
   SocialLink,
 } from '../resumeEditorTypes';
 import {
+  AnalysisEditFocus,
   AreaField,
   EntryFooter,
   Field,
@@ -288,12 +290,16 @@ export function MobileCvSections({
   setters,
   sectionOrder,
   highlightedSection,
+  analysisEdit,
+  onAnalysisEditClose,
   privacyTemplate,
 }: {
   data: MobileCvData;
   setters: MobileCvSetters;
   sectionOrder: string[];
   highlightedSection: string | null;
+  analysisEdit?: AnalysisEditTarget | null;
+  onAnalysisEditClose?: () => void;
   privacyTemplate: string;
 }) {
   const [sheet, setSheet] = useState<SheetState | null>(null);
@@ -306,12 +312,27 @@ export function MobileCvSections({
     setOpening((n) => n + 1);
     setOpen(true);
   };
-  const close = () => setOpen(false);
+  const close = () => {
+    if (analysisEdit) onAnalysisEditClose?.();
+    else setOpen(false);
+  };
   const onOpenChange = (next: boolean) => {
     if (!next) close();
   };
 
   const { personalInfo: info } = data;
+  const analysisSheets: Record<AnalysisEditTarget, SheetState> = {
+    target: { kind: 'basics' },
+    profile: { kind: 'summary' },
+    social: { kind: 'link', id: info.socialLinks[0]?.id },
+    experience: { kind: 'experience', id: data.experiences[0]?.id },
+    projects: { kind: 'project', id: data.projects[0]?.id },
+    education: { kind: 'education', id: data.education[0]?.id },
+    certificates: { kind: 'certificate', id: data.certificates[0]?.id },
+    skills: { kind: 'skills' },
+    languages: { kind: 'language', id: data.languages[0]?.id },
+  };
+  const activeSheet = analysisEdit ? analysisSheets[analysisEdit] : sheet;
   const contact = joinDot(info.email, info.phone, joinDot(info.address, info.country));
 
   const cards: Record<string, ReactNode> = {
@@ -538,17 +559,19 @@ export function MobileCvSections({
 
       {sectionOrder.map((id) => (cards[id] ? <div key={id}>{cards[id]}</div> : null))}
 
-      {sheet && (
-        <ActiveSheet
-          key={opening}
-          sheet={sheet}
-          open={open}
-          onOpenChange={onOpenChange}
-          close={close}
-          data={data}
-          setters={setters}
-          privacyTemplate={privacyTemplate}
-        />
+      {activeSheet && (
+        <AnalysisEditFocus.Provider value={Boolean(analysisEdit)}>
+          <ActiveSheet
+            key={analysisEdit ?? opening}
+            sheet={activeSheet}
+            open={Boolean(analysisEdit) || open}
+            onOpenChange={onOpenChange}
+            close={close}
+            data={data}
+            setters={setters}
+            privacyTemplate={privacyTemplate}
+          />
+        </AnalysisEditFocus.Provider>
       )}
     </div>
   );
@@ -628,6 +651,7 @@ function BasicsSheet({ open, onOpenChange, close, data, setters }: SheetProps) {
       </Field>
       <Field label="Stanowisko docelowe" hint="Pod imieniem i nazwiskiem w CV.">
         <TextField
+          id="mobile-cv-target-position"
           value={draft.profession}
           onChange={set('profession')}
           placeholder="np. Junior Data Analyst"

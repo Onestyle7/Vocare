@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SafeSpline } from '@/components/SupportComponents/SafeSpline';
@@ -41,6 +41,31 @@ describe('SafeSpline', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('only checks WebGL while the decoration is visible and motion is allowed', async () => {
+    const listeners = new Set<() => void>();
+    const media = {
+      matches: false,
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    };
+    vi.stubGlobal('matchMedia', () => media);
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(fakeWebGLContext as unknown as RenderingContext);
+    const { unmount } = render(<SafeSpline scene="test" mediaQuery="(min-width: 64rem)" />);
+    expect(getContext).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('scene')).toBeNull();
+    media.matches = true;
+    act(() => listeners.forEach((fn) => fn()));
+    expect(await screen.findByTestId('scene')).toBeTruthy();
+    media.matches = false;
+    act(() => listeners.forEach((fn) => fn()));
+    expect(screen.queryByTestId('scene')).toBeNull();
+    unmount();
+    expect(listeners.size).toBe(0);
   });
 
   it('shows the scene when the browser has WebGL', async () => {

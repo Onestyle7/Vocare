@@ -93,6 +93,7 @@ describe('ServiceCostConfirmationDialog', () => {
       expect(screen.getByRole('alert').textContent).toContain(
         'Niewystarczające saldo (0/50 tokenów)'
       );
+      expect(screen.queryByText(/Zostanie pobrane/)).toBeNull();
       expect(screen.queryByRole('button', { name: 'Generuj' })).toBeNull();
     }
   );

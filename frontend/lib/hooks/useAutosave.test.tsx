@@ -153,4 +153,48 @@ describe('useAutosave', () => {
 
     expect(save.mock.calls.map(([payload]) => payload.revision)).toEqual([2, 1]);
   });
+
+  it('keeps new edits dirty during a slow save and flushes through the latest change', async () => {
+    vi.useFakeTimers();
+    const first = deferred();
+    const save = vi.fn<TestSave>().mockResolvedValue(undefined).mockReturnValueOnce(first.promise);
+    const { result, rerender } = renderHook(
+      (revision: number) => useAutosave({ value: { revision }, enabled: true }),
+      { initialProps: 1 }
+    );
+    act(() => result.current.trigger(save));
+    expect(result.current.status).toBe('dirty');
+    let exit!: Promise<void>;
+    act(() => {
+      exit = result.current.flush();
+    });
+    expect(result.current.status).toBe('saving');
+    rerender(2);
+    act(() => result.current.trigger(save));
+    expect(result.current.status).toBe('dirty');
+    await act(async () => {
+      first.resolve();
+      await Promise.all([exit, result.current.flush()]);
+    });
+    expect(save.mock.calls.map(([payload]) => payload.revision)).toEqual([1, 2]);
+    expect(result.current.status).toBe('saved');
+  });
+
+  it('keeps a failed exit retryable without another keystroke', async () => {
+    const save = vi
+      .fn<TestSave>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(undefined);
+    const { result } = renderHook(() => useAutosave({ value: { revision: 1 }, enabled: true }));
+    act(() => result.current.trigger(save));
+    await act(async () => {
+      await expect(result.current.flush()).rejects.toThrow('offline');
+    });
+    expect(result.current.status).toBe('error');
+    await act(async () => {
+      await result.current.flush();
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe('saved');
+  });
 });

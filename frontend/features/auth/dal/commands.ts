@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 
 import { AUTH_COOKIE_OPTIONS } from '@/features/auth/auth-cookie';
 import {
@@ -116,12 +116,16 @@ export async function resetPassword(
     return actionErr(error);
   }
 
-  const result = await resetPasswordService({ ...link, ...passwords });
+  const result = await resetPasswordService({
+    ...link,
+    newPassword: passwords.newPassword,
+    confirmPassword: passwords.confirmPassword,
+  });
 
   return result.match(
     () => {
       cookieStore.delete({ name: RESET_PASSWORD_COOKIE, path: RESET_PASSWORD_PATH });
-      return actionOk({ success: true });
+      redirect('/sign-in?reason=password-changed', RedirectType.replace);
     },
     (error) => actionErr(error)
   );

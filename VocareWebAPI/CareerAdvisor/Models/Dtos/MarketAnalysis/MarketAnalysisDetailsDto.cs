@@ -10,6 +10,7 @@ namespace VocareWebAPI.Models.Dtos.MarketAnalysis
     /// </summary>
     public class MarketAnalysisDetailsDto
     {
+        public DateTime? AnalyzedAt { get; set; }
         public List<IndustryStatisticsDto> IndustryStatistics { get; set; } =
             new List<IndustryStatisticsDto>();
         public List<SkillDemandDto> SkillDemand { get; set; } = new List<SkillDemandDto>();

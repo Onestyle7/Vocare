@@ -223,6 +223,8 @@ export default function ServiceCostConfirmationDialog({
               freeDescription
             ) : hasUnlimitedAccess && !insufficientTokensDetected ? (
               <>Masz aktywną subskrypcję, więc ta akcja nie wykorzysta żadnych tokenów.</>
+            ) : !hasEnoughTokens ? (
+              'Aby kontynuować, sprawdź dostępne pakiety.'
             ) : (
               <>
                 Zostanie pobrane{' '}

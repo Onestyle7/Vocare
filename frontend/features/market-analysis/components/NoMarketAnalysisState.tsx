@@ -35,9 +35,9 @@ export default function NoMarketAnalysisState({
               <div className="flex flex-col gap-10">
                 <div className="flex flex-col items-start gap-4">
                   <div className="flex flex-col gap-2">
-                    <h2 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
+                    <h1 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
                       Twoja analiza rynku
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground max-w-xl text-left text-lg leading-relaxed tracking-tight lg:max-w-lg">
                       Szczegółowa analiza rynku pracy dopasowana do Twojego profilu zawodowego.
                     </p>

@@ -493,6 +493,8 @@ const TailorCvFromEditorDialog = ({
               <DialogDescription className="max-w-xl text-[15px] leading-relaxed font-light text-white/70">
                 {hasConfirmedUnlimitedTailoring ? (
                   <>Masz aktywną subskrypcję, więc ta akcja nie wykorzysta żadnych tokenów.</>
+                ) : !hasEnoughTokens ? (
+                  'Aby kontynuować, sprawdź dostępne pakiety.'
                 ) : (
                   <>
                     Zostanie pobrane{' '}

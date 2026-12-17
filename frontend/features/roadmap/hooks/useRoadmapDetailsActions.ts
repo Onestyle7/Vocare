@@ -1,18 +1,29 @@
-import { useTransition } from 'react';
+import { useCallback, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { StepStatus, UpdateStepPositionsPayload, UpdateStepRequestDto } from '../dal/api';
 import {
   deleteRoadmapPhaseCommand,
   deleteRoadmapStepCommand,
+  swapStepOrderCommand,
+  updateRoadmapNotesCommand,
   updateRoadmapPhaseNameCommand,
   updateRoadmapStepCommand,
   updateRoadmapStepPositionsCommand,
   updateRoadmapStepStatusCommand,
 } from '../dal/commands';
+import type { RoadmapNoteChanges } from '../dal/schemas';
 
 export function useRoadmapDetailsActions(roadmapId: string) {
   const [isPending, startTransition] = useTransition();
+
+  const handleUpdateNotes = useCallback(
+    async (changes: RoadmapNoteChanges) => {
+      const [error] = await updateRoadmapNotesCommand(roadmapId, changes);
+      return !error;
+    },
+    [roadmapId]
+  );
 
   const handleDeleteStep = (stepId: string) => {
     startTransition(async () => {
@@ -23,6 +34,13 @@ export function useRoadmapDetailsActions(roadmapId: string) {
         toast.success('Krok został usunięty');
       }
     });
+  };
+
+  const handleSwapStepOrder = async (earlierStepId: string, laterStepId: string) => {
+    const [error] = await swapStepOrderCommand({ roadmapId, earlierStepId, laterStepId });
+    if (error?.type === 'InvalidOperation' || error?.type === 'NotFound')
+      return 'conflict' as const;
+    return error ? ('error' as const) : ('saved' as const);
   };
 
   const handleUpdatePositions = (payload: UpdateStepPositionsPayload) => {
@@ -75,7 +93,9 @@ export function useRoadmapDetailsActions(roadmapId: string) {
   };
 
   return {
+    handleUpdateNotes,
     handleUpdatePositions,
+    handleSwapStepOrder,
     handleUpdateStatus,
     handleDeleteStep,
     handleUpdatePhaseName,

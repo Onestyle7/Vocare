@@ -29,7 +29,7 @@ export function useAutosave<T>({
    */
   onSkipConsumed?: () => void;
 }) {
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle');
   const lastHashRef = useRef<string>('');
   const valueRef = useRef(value);
   const saveRef = useRef<SaveFn<T> | null>(null);
@@ -75,7 +75,7 @@ export function useAutosave<T>({
         try {
           await save(payload, abortController.signal);
           lastHashRef.current = hash;
-          if (mountedRef.current) {
+          if (mountedRef.current && hash === stableStringify(valueRef.current)) {
             setStatus('saved');
             statusTimerRef.current = setTimeout(() => {
               if (mountedRef.current) setStatus('idle');
@@ -83,7 +83,7 @@ export function useAutosave<T>({
           }
         } catch (error) {
           if (error instanceof Error && error.name === 'AbortError') return;
-          if (mountedRef.current) setStatus('error');
+          if (mountedRef.current && hash === stableStringify(valueRef.current)) setStatus('error');
           throw error;
         }
       })();
@@ -109,16 +109,24 @@ export function useAutosave<T>({
     clearDebounce();
     const payload = valueRef.current;
     const hash = stableStringify(payload);
-    if (hash === queuedHashRef.current) return;
-    if (hash === lastHashRef.current && !inFlightRef.current) return;
+    clearStatusTimer();
+    if (hash === queuedHashRef.current) {
+      setStatus('saving');
+      return;
+    }
+    if (hash === lastHashRef.current && !inFlightRef.current) {
+      setStatus('idle');
+      return;
+    }
 
+    setStatus('dirty');
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
       const save = saveRef.current;
       if (!save || pausedRef.current) return;
       void runSave(payload, hash, save).catch(() => undefined);
     }, delay);
-  }, [clearDebounce, delay, enabled, runSave]);
+  }, [clearDebounce, clearStatusTimer, delay, enabled, runSave]);
 
   const trigger = useCallback(
     (save: SaveFn<T>) => {
@@ -146,19 +154,19 @@ export function useAutosave<T>({
       if (save) saveRef.current = save;
       clearDebounce();
 
-      const pendingSave = inFlightRef.current;
-      if (pendingSave) {
-        await pendingSave.catch(() => undefined);
+      // Edits can arrive while a previous request is still in flight. Only
+      // resolve a manual save / exit once the latest revision is confirmed.
+      while (saveRef.current && mountedRef.current) {
+        clearDebounce();
+        if (inFlightRef.current) {
+          await inFlightRef.current;
+          continue;
+        }
+        const payload = valueRef.current;
+        const hash = stableStringify(payload);
+        if (hash === lastHashRef.current) return;
+        await runSave(payload, hash, saveRef.current);
       }
-
-      const latestSave = saveRef.current;
-      if (!latestSave) return;
-
-      const payload = valueRef.current;
-      const hash = stableStringify(payload);
-      if (hash === lastHashRef.current) return;
-
-      await runSave(payload, hash, latestSave);
     },
     [clearDebounce, runSave]
   );

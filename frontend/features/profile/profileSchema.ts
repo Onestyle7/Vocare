@@ -51,7 +51,7 @@ const financialSurveySchema = z.object({
       z
         .number({ invalid_type_error: 'Wprowadź poprawną liczbę' })
         .int('Oczekiwana pensja musi być liczbą całkowitą')
-        .positive('Oczekiwana pensja musi byc liczbą dodatnią')
+        .positive('Oczekiwana pensja musi być liczbą dodatnią')
         .optional()
     )
     .optional(),
@@ -62,22 +62,15 @@ const financialSurveySchema = z.object({
 });
 
 const baseProfileSchema = z.object({
-  firstName: z.string().min(1, 'Imię jest wymagane'),
-  lastName: z.string().min(1, 'Nazwisko jest wymagane'),
-  country: z.string().min(1, 'Kraj jest wymagany'),
-  address: z.string().min(1, 'Adres jest wymagany'),
-  phoneNumber: z.preprocess(
-    (val) => {
-      if (typeof val === 'string') {
-        return val.replace(/[\s\-]/g, '');
-      }
-      return val;
-    },
-    z
-      .string()
-      .min(1, 'Numer telefonu jest wymagany')
-      .regex(/^\d{9}$/, 'Numer telefonu musi składać się dokładnie z 9 cyfr')
-  ),
+  firstName: z.string().trim().min(1, 'Imię jest wymagane'),
+  lastName: z.string().trim().min(1, 'Nazwisko jest wymagane'),
+  country: z.string().trim().min(1, 'Kraj jest wymagany'),
+  address: z.string().trim().optional(),
+  phoneNumber: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/[\s().-]/g, ''))
+    .optional(),
   education: z.array(educationEntrySchema).optional(),
   workExperience: z.array(workExperienceEntrySchema).optional(),
   skills: z.array(z.string()).optional(),
@@ -87,13 +80,34 @@ const baseProfileSchema = z.object({
   additionalInformation: z.string().optional(),
   aboutMe: z.string().optional(),
   willingToRebrand: z.boolean().default(false),
-  personalityType: z.nativeEnum(PersonalityType),
+  personalityType: z.nativeEnum(PersonalityType).default(PersonalityType.Unknown),
   financialSurvey: financialSurveySchema.optional(),
 });
 
-export const createProfileSchema = baseProfileSchema;
+export const createProfileSchema = baseProfileSchema.superRefine(
+  ({ country, phoneNumber }, ctx) => {
+    if (!phoneNumber) return;
+    const polish = /^(PL|Poland|Polska)$/i.test(country);
+    const valid = phoneNumber.startsWith('+48')
+      ? /^\+48\d{9}$/.test(phoneNumber)
+      : phoneNumber.startsWith('+')
+        ? /^\+[1-9]\d{6,14}$/.test(phoneNumber)
+        : polish
+          ? /^\d{9}$/.test(phoneNumber)
+          : /^\d{7,15}$/.test(phoneNumber);
+    if (!valid)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['phoneNumber'],
+        message:
+          polish || phoneNumber.startsWith('+48')
+            ? 'Wpisz 9 cyfr polskiego numeru lub numer międzynarodowy z prefiksem +.'
+            : 'Wpisz numer telefonu złożony z 7–15 cyfr, np. +49 151 23456789.',
+      });
+  }
+);
 
-export const updateProfileSchema = baseProfileSchema;
+export const updateProfileSchema = createProfileSchema;
 
 export type CreateProfileFormType = z.infer<typeof createProfileSchema>;
 export type UpdateProfileFormType = z.infer<typeof updateProfileSchema>;

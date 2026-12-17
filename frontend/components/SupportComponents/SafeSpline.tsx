@@ -42,6 +42,7 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 interface SafeSplineProps {
   scene: string;
   className?: string;
+  mediaQuery?: string;
 }
 
 /**
@@ -49,15 +50,18 @@ interface SafeSplineProps {
  * fails, the error stays inside this component. Without that, Spline's "Error creating WebGL
  * context" reached the app's error page and took the whole sign-in page down with it.
  */
-export function SafeSpline({ scene, className }: SafeSplineProps) {
-  const [webGL, setWebGL] = useState<boolean | null>(null);
+export function SafeSpline({ scene, className, mediaQuery }: SafeSplineProps) {
+  const [webGL, setWebGL] = useState(false);
   const spinner = <Image src={Spinner} alt="spinner" width={60} height={60} />;
 
   useEffect(() => {
-    setWebGL(canUseWebGL());
-  }, []);
+    const media = mediaQuery ? window.matchMedia(mediaQuery) : null;
+    const update = () => setWebGL((!media || media.matches) && canUseWebGL());
+    update();
+    media?.addEventListener('change', update);
+    return () => media?.removeEventListener('change', update);
+  }, [mediaQuery]);
 
-  if (webGL === null) return spinner;
   if (!webGL) return null;
 
   return (

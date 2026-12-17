@@ -1,0 +1,163 @@
+obszar,scenariusz,szerokość_px,motyw,axe-core,liczba_naruszonych_reguł,reguły_do_oceny_ręcznej
+Aplikacja,advisor,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,advisor,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,audit,1440,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Aplikacja,audit,390,ciemny,4.11.1,0,aria-hidden-focus color-contrast
+Aplikacja,creator,1440,jasny,4.11.1,0,color-contrast video-caption
+Aplikacja,creator,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Aplikacja,cv-list,1440,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv-list,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv,1440,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv,390,ciemny,4.11.1,0,color-contrast
+Aplikacja,home,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,home,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,legal,1440,jasny,4.11.1,0,
+Aplikacja,legal,390,ciemny,4.11.1,0,
+Aplikacja,market,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,market,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,panel,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,panel,390,ciemny,4.11.1,0,color-contrast
+Aplikacja,plans,1440,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,plans,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,pricing,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,pricing,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,profile,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,profile,390,ciemny,4.11.1,0,color-contrast
+Aplikacja,roadmap,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,roadmap,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,salary,1440,jasny,4.11.1,0,color-contrast
+Aplikacja,salary,390,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,terms,1440,jasny,4.11.1,0,
+Aplikacja,terms,390,ciemny,4.11.1,0,color-contrast
+Aplikacja,advisor,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,advisor,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,audit,1440,ciemny,4.11.1,0,aria-hidden-focus color-contrast
+Aplikacja,audit,390,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Aplikacja,creator,1440,ciemny,4.11.1,0,color-contrast video-caption
+Aplikacja,creator,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Aplikacja,cv-list,1440,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv-list,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv,1440,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,cv,390,jasny,4.11.1,0,color-contrast
+Aplikacja,home,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,home,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,legal,1440,ciemny,4.11.1,0,
+Aplikacja,legal,390,jasny,4.11.1,0,
+Aplikacja,market,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,market,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,panel,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,panel,390,jasny,4.11.1,0,color-contrast
+Aplikacja,plans,1440,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,plans,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,pricing,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,pricing,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,profile,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,profile,390,jasny,4.11.1,0,color-contrast
+Aplikacja,roadmap,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,roadmap,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,salary,1440,ciemny,4.11.1,0,color-contrast
+Aplikacja,salary,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Aplikacja,terms,1440,ciemny,4.11.1,0,
+Aplikacja,terms,390,jasny,4.11.1,0,color-contrast
+Blog,article,1440,ciemny,4.11.1,0,color-contrast link-in-text-block
+Blog,article,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast link-in-text-block
+Blog,article,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast link-in-text-block
+Blog,blog,1440,ciemny,4.11.1,0,
+Blog,blog,320,ciemny,4.11.1,0,aria-valid-attr-value
+Blog,blog,390,jasny,4.11.1,0,aria-valid-attr-value
+Blog,blogpromo,1440,ciemny,4.11.1,0,color-contrast
+Blog,blogpromo,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,blogpromo,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,category,1440,ciemny,4.11.1,0,
+Blog,category,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,category,390,jasny,4.11.1,0,aria-valid-attr-value
+Blog,noresults,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,promo,1440,ciemny,4.11.1,0,color-contrast
+Blog,promo,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,promo,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,promopromo,1440,ciemny,4.11.1,0,color-contrast
+Blog,promopromo,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,promopromo,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Blog,retry,390,jasny,4.11.1,0,aria-valid-attr-value
+Blog,search,390,jasny,4.11.1,0,aria-valid-attr-value
+Blog,second,1440,ciemny,4.11.1,0,
+Blog,second,320,ciemny,4.11.1,0,aria-valid-attr-value
+Blog,second,390,jasny,4.11.1,0,aria-valid-attr-value
+Plan i CV,planEmpty,1440,ciemny,4.11.1,0,color-contrast
+Plan i CV,planEmpty,390,jasny,4.11.1,0,color-contrast
+Plan i CV,planFail,1440,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Plan i CV,planFail,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Plan i CV,planForm,1440,ciemny,4.11.1,0,aria-hidden-focus color-contrast
+Plan i CV,planForm,390,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Plan i CV,print,1440,ciemny,4.11.1,0,aria-hidden-focus color-contrast
+Plan i CV,print,390,jasny,4.11.1,0,aria-hidden-focus
+Menu i cennik,blogIn,1440,ciemny,4.11.1,0,
+Menu i cennik,blogIn,390,jasny,4.11.1,0,aria-hidden-focus
+Menu i cennik,blogOut,1440,ciemny,4.11.1,0,
+Menu i cennik,discount,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,discountpremium,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,emptyPlan,390,jasny,4.11.1,0,color-contrast
+Menu i cennik,failPlan,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,homeIn,1280,jasny,4.11.1,0,color-contrast
+Menu i cennik,homeIn,390,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Menu i cennik,homeOut,390,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Menu i cennik,priceIn,1280,jasny,4.11.1,0,color-contrast
+Menu i cennik,priceIn,1440,ciemny,4.11.1,0,color-contrast
+Menu i cennik,priceIn,390,jasny,4.11.1,0,aria-hidden-focus color-contrast
+Menu i cennik,priceOut,1280,jasny,4.11.1,0,color-contrast
+Menu i cennik,priceOut,768,ciemny,4.11.1,0,aria-hidden-focus color-contrast
+Menu i cennik,pricing,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,pricing,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,pricingpremium,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,pricingpremium,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,trial,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Menu i cennik,trialpremium,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Oczekiwanie,wait,390,jasny,4.11.1,0,color-contrast
+Analiza rynku,raport-rynku,1440,ciemny,4.11.1,0,color-contrast
+Analiza rynku,raport-rynku,320,ciemny,4.11.1,0,color-contrast
+Analiza rynku,raport-rynku,390,jasny,4.11.1,0,color-contrast
+Analiza rynku,raport-rynku,768,jasny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,archive1,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,archive1,390,jasny,4.11.1,0,
+Dokumenty i widoki responsywne,archive2,1440,ciemny,4.11.1,0,
+Dokumenty i widoki responsywne,archive2,390,jasny,4.11.1,0,
+Dokumenty i widoki responsywne,auth,1440,ciemny,4.11.1,0,aria-valid-attr-value
+Dokumenty i widoki responsywne,auth,390,jasny,4.11.1,0,aria-valid-attr-value
+Dokumenty i widoki responsywne,creator,1024,jasny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Dokumenty i widoki responsywne,creator,1440,ciemny,4.11.1,0,color-contrast video-caption
+Dokumenty i widoki responsywne,creator,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Dokumenty i widoki responsywne,creator,360,ciemny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Dokumenty i widoki responsywne,creator,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Dokumenty i widoki responsywne,creator,768,ciemny,4.11.1,0,aria-valid-attr-value color-contrast video-caption
+Dokumenty i widoki responsywne,form,1440,ciemny,4.11.1,0,aria-valid-attr-value
+Dokumenty i widoki responsywne,form,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,home,1280,jasny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,home,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,home,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,home,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,payment,1440,ciemny,4.11.1,0,
+Dokumenty i widoki responsywne,payment,390,jasny,4.11.1,0,
+Dokumenty i widoki responsywne,policy,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,policy,390,jasny,4.11.1,0,
+Dokumenty i widoki responsywne,prefs,1440,ciemny,4.11.1,0,
+Dokumenty i widoki responsywne,prefs,390,jasny,4.11.1,0,
+Dokumenty i widoki responsywne,price,1024,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,price,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,price,320,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,price,360,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,price,390,jasny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,price,768,ciemny,4.11.1,0,aria-valid-attr-value color-contrast
+Dokumenty i widoki responsywne,profile,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,profile,390,jasny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,recommend,1280,jasny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,recommend,1440,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,recommend,320,ciemny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,recommend,390,jasny,4.11.1,0,color-contrast
+Dokumenty i widoki responsywne,terms,1440,ciemny,4.11.1,0,
+Dokumenty i widoki responsywne,terms,390,jasny,4.11.1,0,
+Atrybuty profilu,dashboard,1024,jasny,4.11.1,0,color-contrast
+Atrybuty profilu,dashboard,1440,ciemny,4.11.1,0,color-contrast
+Atrybuty profilu,dashboard,1920,ciemny,4.11.1,0,color-contrast
+Atrybuty profilu,dashboard,320,ciemny,4.11.1,0,color-contrast
+Atrybuty profilu,dashboard,390,jasny,4.11.1,0,color-contrast
+Atrybuty profilu,dashboard,768,ciemny,4.11.1,0,color-contrast

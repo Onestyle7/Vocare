@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -16,8 +17,10 @@ using VocareWebAPI.Models;
 using VocareWebAPI.Models.Entities;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.RoadmapService.Exceptions;
+using VocareWebAPI.RoadmapService.Models.Dtos;
 using VocareWebAPI.RoadmapService.Models.Entities;
 using VocareWebAPI.RoadmapService.Models.Enums;
+using VocareWebAPI.RoadmapService.Repositories.Implementations;
 using VocareWebAPI.RoadmapService.Repositories.Interfaces;
 using VocareWebAPI.RoadmapService.Services.Implementations;
 using VocareWebApi.Tests.Common;
@@ -61,6 +64,119 @@ namespace VocareWebApi.Tests.RoadmapService
         }
 
         public void Dispose() => _context.Dispose();
+
+        [Fact]
+        public async Task Notes_RoundTripAcrossContexts_UpdatesOnlyChangedNotes()
+        {
+            var database = Guid.NewGuid().ToString();
+            var roadmapId = Guid.NewGuid();
+            var otherId = Guid.NewGuid();
+            var note = new RoadmapNoteDto
+            {
+                Id = Guid.NewGuid(),
+                Title = "SQL",
+                Summary = "Ćwiczenia",
+                X = -15,
+                Y = 40,
+                Theme = "mint",
+                Rotation = -1.8,
+            };
+            var second = new RoadmapNoteDto { Id = Guid.NewGuid(), Title = "Wrócić jutro" };
+
+            using (var seed = TestDbContextFactory.CreateContext(database))
+            {
+                seed.Roadmaps.AddRange(
+                    new Roadmap { Id = roadmapId, UserId = UserId },
+                    new Roadmap { Id = otherId, UserId = UserId }
+                );
+                await seed.SaveChangesAsync();
+            }
+
+            async Task Save(Guid id, UpdateRoadmapNotesRequestDto changes)
+            {
+                using var db = TestDbContextFactory.CreateContext(database);
+                var service = new CareerRoadmapService(
+                    new RoadmapRepository(db),
+                    db,
+                    _backgroundJobs.Object,
+                    _profiles.Object,
+                    _careerPaths.Object,
+                    _billing.Object
+                );
+                await service.UpdateNotesAsync(id, UserId, changes);
+            }
+
+            await Save(roadmapId, new() { Upsert = [note, second] });
+            await Save(otherId, new() { Upsert = [note] });
+            note.X = 120;
+            note.Summary = "Ćwiczenia i test";
+            await Save(roadmapId, new() { Upsert = [note] });
+            await Save(roadmapId, new() { Upsert = [note] });
+
+            using (var db = TestDbContextFactory.CreateContext(database))
+            {
+                var saved = await new RoadmapRepository(db).GetByIdAsync(roadmapId);
+                saved!.Notes.Should().HaveCount(2);
+                saved.Notes.Single(n => n.Id == note.Id).Should().BeEquivalentTo(note);
+                saved.Notes.Single(n => n.Id == second.Id).Should().BeEquivalentTo(second);
+            }
+
+            await Save(roadmapId, new() { Delete = [note.Id] });
+            await Save(roadmapId, new() { Delete = [note.Id] });
+            using var read = TestDbContextFactory.CreateContext(database);
+            var repository = new RoadmapRepository(read);
+            (await repository.GetByIdAsync(roadmapId))!
+                .Notes.Should()
+                .ContainSingle()
+                .Which.Id.Should()
+                .Be(second.Id);
+            (await repository.GetByIdAsync(otherId))!
+                .Notes.Should()
+                .ContainSingle()
+                .Which.X.Should()
+                .Be(-15);
+        }
+
+        [Fact]
+        public async Task Notes_RejectWritesToForeignOrArchivedRoadmaps()
+        {
+            var roadmap = new Roadmap { Id = Guid.NewGuid(), UserId = "other" };
+            _roadmaps.Setup(r => r.GetByIdAsync(roadmap.Id)).ReturnsAsync(roadmap);
+            var changes = new UpdateRoadmapNotesRequestDto
+            {
+                Upsert = [new() { Id = Guid.NewGuid(), Title = "SQL" }],
+                Delete = [Guid.NewGuid()],
+            };
+            await Assert.ThrowsAsync<RoadmapAccessDeniedException>(
+                () => _sut.UpdateNotesAsync(roadmap.Id, UserId, changes)
+            );
+            roadmap.UserId = UserId;
+            roadmap.LifecycleStatus = LifecycleStatus.Archived;
+            await Assert.ThrowsAsync<RoadmapNotFoundException>(
+                () => _sut.UpdateNotesAsync(roadmap.Id, UserId, changes)
+            );
+            _roadmaps.Verify(r => r.UpdateAsync(It.IsAny<Roadmap>()), Times.Never);
+        }
+
+        [Fact]
+        public void Notes_RejectConflictingIdsAndInvalidFields()
+        {
+            var note = new RoadmapNoteDto
+            {
+                Id = Guid.NewGuid(),
+                Theme = "unknown",
+                Title = "  ",
+            };
+            var changes = new UpdateRoadmapNotesRequestDto { Upsert = [note], Delete = [note.Id] };
+            Validator
+                .TryValidateObject(changes, new ValidationContext(changes), null, true)
+                .Should()
+                .BeFalse();
+            Validator
+                .TryValidateObject(note, new ValidationContext(note), null, true)
+                .Should()
+                .BeFalse();
+        }
 
         private async Task<Guid> SeedOwnedCareerPathAsync()
         {

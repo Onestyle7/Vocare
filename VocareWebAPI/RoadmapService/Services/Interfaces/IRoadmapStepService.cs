@@ -30,6 +30,12 @@ namespace VocareWebAPI.RoadmapService.Services.Interfaces
             StepType? stepType
         );
         Task DeleteStepAsync(Guid stepId, string userId);
+        Task SwapStepOrderAsync(
+            Guid roadmapId,
+            string userId,
+            Guid earlierStepId,
+            Guid laterStepId
+        );
         Task UpdateStepPositionAsync(
             string userId,
             Dictionary<Guid, (double x, double y)> positions

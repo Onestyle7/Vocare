@@ -1,10 +1,13 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ResumeComponent from '../components/ResumeComponent';
 
 const autosaveCapture = vi.hoisted(() => ({ value: null as unknown }));
+const save = vi.hoisted(() => vi.fn());
+const push = vi.hoisted(() => vi.fn());
+const replace = vi.hoisted(() => vi.fn());
 
 vi.mock('next/image', () => ({
   default: () => <span data-testid="mock-image" />,
@@ -13,7 +16,8 @@ vi.mock('next/image', () => ({
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     back: vi.fn(),
-    push: vi.fn(),
+    push,
+    replace,
     refresh: vi.fn(),
   }),
 }));
@@ -40,19 +44,15 @@ vi.mock('@/components/ui/select', () => ({
   SelectValue: () => null,
 }));
 
-vi.mock('@/lib/hooks/useAutosave', () => ({
-  useAutosave: ({ value }: { value: unknown }) => {
-    autosaveCapture.value = value;
-    return {
-      status: 'idle',
-      trigger: vi.fn(),
-      pause: vi.fn(),
-      flush: vi.fn(),
-      resume: vi.fn(),
-      reset: vi.fn(),
-    };
-  },
-}));
+vi.mock('@/lib/hooks/useAutosave', async (importOriginal) => {
+  const { useAutosave } = await importOriginal<typeof import('@/lib/hooks/useAutosave')>();
+  return {
+    useAutosave: (options: Parameters<typeof useAutosave>[0]) => {
+      autosaveCapture.value = options.value;
+      return useAutosave(options);
+    },
+  };
+});
 
 vi.mock('@/lib/hooks/useIsMobile', () => ({
   useIsMobile: () => false,
@@ -60,7 +60,7 @@ vi.mock('@/lib/hooks/useIsMobile', () => ({
 
 vi.mock('../hooks/useResumeDetailsActions', () => ({
   useResumeDetailsActions: () => ({
-    handleAutosave: vi.fn(),
+    handleAutosave: save,
     handleGetCvLimits: vi.fn(),
     handleLoadFromProfile: vi.fn(),
     handleCreateTailoredCopy: vi.fn(),
@@ -299,6 +299,23 @@ describe('ResumeComponent item reordering', () => {
 });
 
 describe('ResumeComponent section order', () => {
+  it('moves a whole section by keyboard and keeps the privacy statement last', () => {
+    render(<ResumeComponent />);
+    const sections = () =>
+      Array.from(document.querySelectorAll('[data-cv-form-section]')).map((el) =>
+        el.getAttribute('data-cv-form-section')
+      );
+    const handle = screen.getByRole('button', { name: 'Zmień kolejność sekcji: Doświadczenie' });
+    fireEvent.keyDown(handle, { key: 'ArrowUp' });
+    expect(sections().slice(0, 4)).toEqual(['contact', 'profile', 'experience', 'education']);
+    fireEvent.click(handle);
+    fireEvent.click(screen.getByRole('button', { name: 'Przesuń sekcję Doświadczenie w dół' }));
+    expect(sections()).toEqual(['contact', ...sectionOrder]);
+    const last = screen.getByRole('button', { name: 'Zmień kolejność sekcji: Zainteresowania' });
+    fireEvent.keyDown(last, { key: 'ArrowDown' });
+    expect(sections().at(-1)).toEqual('privacy');
+  });
+
   it('keeps the privacy clause last even when a stored order moved it up', async () => {
     localStorage.setItem(
       'sectionOrder',
@@ -318,5 +335,99 @@ describe('ResumeComponent section order', () => {
     expect(
       document.querySelector('[data-cv-form-section="privacy"] [data-drag-handle="true"]')
     ).toBeNull();
+  });
+});
+
+describe('CV editor navigation', () => {
+  beforeEach(() => {
+    save.mockReset();
+    push.mockReset();
+    replace.mockReset();
+  });
+  const cv = {
+    id: 'my-cv',
+    name: 'CV',
+    isDefault: true,
+    createdAt: '',
+    lastModifiedAt: '',
+    version: 1,
+    cvData: {
+      basics: {
+        firstName: 'Ala',
+        lastName: 'Kot',
+        email: '',
+        phoneNumber: '',
+        summary: '',
+        location: { city: '', country: '' },
+      },
+      work: [],
+      education: [],
+      projects: [],
+      certificates: [],
+      skills: [],
+      social: [],
+      languages: [],
+      hobbies: [],
+    },
+  };
+  it('keeps the draft on failure and waits for confirmation before leaving', async () => {
+    let confirm!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      confirm = resolve;
+    });
+    save.mockRejectedValueOnce(new Error('offline')).mockReturnValueOnce(pending);
+    localStorage.setItem('personalInfo', '{invalid');
+    render(<ResumeComponent initialCv={cv} />);
+    const input = screen.getByPlaceholderText('Grzegorz') as HTMLInputElement;
+    expect(input.value).toBe('Ala');
+    fireEvent.change(input, { target: { value: 'Alicja' } });
+    expect(screen.getByText('Niezapisane zmiany')).toBeTruthy();
+    const back = screen.getByTitle('Wróć do listy CV');
+    fireEvent.click(back);
+    await screen.findByText('Błąd zapisu · Ponów');
+    expect(input.value).toBe('Alicja');
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ponów zapis i wyjdź' }));
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1][0].cvData.basics.firstName).toBe('Alicja');
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => {
+      confirm();
+      await pending;
+    });
+    expect(push).toHaveBeenCalledWith('/dashboard/resume');
+    expect(localStorage.getItem('personalInfo')).toBe('{invalid');
+  });
+
+  it('delays the app router on browser Back only while changes are pending', async () => {
+    await import('@/instrumentation-client');
+    const original = window.location.href;
+    const routerListener = vi.fn();
+    window.addEventListener('popstate', routerListener);
+    try {
+      window.history.replaceState({}, '', '/resume/my-cv');
+      let confirm!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        confirm = resolve;
+      });
+      save.mockReturnValueOnce(pending);
+      render(<ResumeComponent initialCv={cv} />);
+      fireEvent.change(screen.getByPlaceholderText('Grzegorz'), { target: { value: 'Basia' } });
+      window.history.replaceState({}, '', '/dashboard/resume');
+      fireEvent(window, new PopStateEvent('popstate'));
+      expect(routerListener).not.toHaveBeenCalled();
+      expect(replace).not.toHaveBeenCalled();
+      expect(save.mock.calls[0][0].cvData.basics.firstName).toBe('Basia');
+      await act(async () => {
+        confirm();
+        await pending;
+      });
+      expect(replace).toHaveBeenCalledWith(window.location.href);
+      fireEvent(window, new PopStateEvent('popstate'));
+      expect(routerListener).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('popstate', routerListener);
+      window.history.replaceState({}, '', original);
+    }
   });
 });

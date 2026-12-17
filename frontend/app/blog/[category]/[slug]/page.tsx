@@ -56,6 +56,13 @@ const markdownComponents = {
   h3: H3,
   hr: HR,
   img: Img,
+  input: ({ type, checked }: React.ComponentPropsWithoutRef<'input'>) =>
+    type === 'checkbox' ? (
+      <span className="text-muted-foreground mr-1 text-sm font-medium">
+        {checked ? 'Gotowe' : 'Do sprawdzenia'}
+        <span aria-hidden="true"> · </span>
+      </span>
+    ) : null,
   li: LI,
   ol: OL,
   p: P,

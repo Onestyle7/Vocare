@@ -94,12 +94,14 @@ interface RoadmapDashboardPageProps {
   initialRoadmaps: RoadmapListItemDto[];
   initialError: string | null;
   availableCareerPaths: CareerPathOption[];
+  careerPathsFailed?: boolean;
 }
 
 export default function RoadmapDashboardPage({
   initialRoadmaps,
   initialError,
-  availableCareerPaths: serverCareerPaths,
+  availableCareerPaths,
+  careerPathsFailed = false,
 }: RoadmapDashboardPageProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -115,7 +117,9 @@ export default function RoadmapDashboardPage({
     null
   );
   const [selectedCareerPathId, setSelectedCareerPathId] = useState('');
-  const [selectedCareerPathName, setSelectedCareerPathName] = useState('');
+  const selectedCareerPathName =
+    availableCareerPaths.find((path) => path.id === selectedCareerPathId)?.careerName ?? '';
+  const canChoosePath = !careerPathsFailed && availableCareerPaths.length > 0 && !initialError;
   const [deleteDialogRoadmapId, setDeleteDialogRoadmapId] = useState<string | null>(null);
   const dialogHandoffTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -129,8 +133,8 @@ export default function RoadmapDashboardPage({
   // Looked up rather than passed in the address, which GA4 and the ad pixels receive.
   // A string, so the effect below doesn't re-run on every refresh of the server props.
   const intentCareerPathName = useMemo(
-    () => serverCareerPaths.find((path) => path.id === intentCareerPathId)?.careerName ?? '',
-    [serverCareerPaths, intentCareerPathId]
+    () => availableCareerPaths.find((path) => path.id === intentCareerPathId)?.careerName ?? '',
+    [availableCareerPaths, intentCareerPathId]
   );
 
   const createPayload = useMemo<GenerateRoadmapPayload>(
@@ -152,24 +156,6 @@ export default function RoadmapDashboardPage({
   const currentRoadmapCount = activeRoadmapsForLimits.length;
   const isRoadmapLimitReached = currentRoadmapCount >= roadmapLimit;
 
-  const availableCareerPaths = useMemo(() => {
-    if (
-      !selectedCareerPathId ||
-      serverCareerPaths.some((path) => path.id === selectedCareerPathId)
-    ) {
-      return serverCareerPaths;
-    }
-
-    return [
-      {
-        id: selectedCareerPathId,
-        careerName: selectedCareerPathName || 'Wybrana sciezka kariery',
-        description: '',
-      },
-      ...serverCareerPaths,
-    ];
-  }, [serverCareerPaths, selectedCareerPathId, selectedCareerPathName]);
-
   const selectedPathExistingRoadmap = useMemo(() => {
     const normalizedCareerPathName = selectedCareerPathName.trim().toLowerCase();
     if (!normalizedCareerPathName) {
@@ -184,7 +170,8 @@ export default function RoadmapDashboardPage({
   }, [activeRoadmapsForLimits, selectedCareerPathName]);
 
   const canCreateRoadmap =
-    selectedCareerPathId.length > 0 &&
+    canChoosePath &&
+    selectedCareerPathName.length > 0 &&
     !isCreatingRoadmap &&
     !selectedPathExistingRoadmap &&
     !isRoadmapLimitReached;
@@ -255,12 +242,13 @@ export default function RoadmapDashboardPage({
   }, [clearDialogHandoffTimeout, isRoadmapLimitReached, showRoadmapLimitReachedToast]);
 
   useEffect(() => {
-    if (!intentCareerPathId) {
+    if (!intentCareerPathId || !canChoosePath) return;
+    if (!intentCareerPathName) {
+      router.replace(pathname, { scroll: false });
+      toast.info('Ten kierunek nie jest już dostępny. Wybierz inny z aktualnej listy.');
       return;
     }
-
     setSelectedCareerPathId(intentCareerPathId);
-    setSelectedCareerPathName(intentCareerPathName || 'Wybrana ścieżka kariery');
 
     if (isRoadmapLimitReached) {
       showRoadmapLimitReachedToast();
@@ -275,6 +263,7 @@ export default function RoadmapDashboardPage({
   }, [
     intentCareerPathId,
     intentCareerPathName,
+    canChoosePath,
     isRoadmapLimitReached,
     pathname,
     router,
@@ -299,15 +288,6 @@ export default function RoadmapDashboardPage({
       return () => clearInterval(interval);
     }
   }, [isAnyRoadmapGenerating, router]);
-
-  // removed loadCareerPaths useEffect
-
-  const handleSelectCareerPath = (careerPathId: string) => {
-    const nextCareerPath = availableCareerPaths.find((path) => path.id === careerPathId);
-
-    setSelectedCareerPathId(careerPathId);
-    setSelectedCareerPathName(nextCareerPath?.careerName ?? '');
-  };
 
   const handleRequestCreateRoadmap = () => {
     if (isRoadmapLimitReached) {
@@ -369,18 +349,15 @@ export default function RoadmapDashboardPage({
           <div className="container mx-auto">
             <div className="flex flex-col gap-8 md:gap-10">
               <CreateRoadmapDialog
-                open={isCreateDialogOpen}
+                open={canChoosePath && isCreateDialogOpen}
                 onOpenChange={setIsCreateDialogOpen}
                 careerPathOptions={availableCareerPaths}
                 selectedCareerPathId={selectedCareerPathId}
-                onCareerPathChange={handleSelectCareerPath}
+                onCareerPathChange={setSelectedCareerPathId}
                 timeHorizonMonths={timeHorizonMonths}
                 onTimeHorizonChange={setTimeHorizonMonths}
                 onCreate={handleRequestCreateRoadmap}
-                onReloadCareerPaths={() => Promise.resolve()} // obsolete
                 isCreatingRoadmap={isCreatingRoadmap}
-                isLoadingCareerPaths={false}
-                careerPathsError={null}
                 existingRoadmap={selectedPathExistingRoadmap}
                 isRoadmapLimitReached={isRoadmapLimitReached}
                 roadmapLimitReachedDescription={roadmapLimitHoverMessage}
@@ -388,7 +365,7 @@ export default function RoadmapDashboardPage({
               />
 
               <ServiceCostConfirmationDialog
-                open={isCostDialogOpen}
+                open={canChoosePath && isCostDialogOpen && Boolean(selectedCareerPathName)}
                 onOpenChange={handleCostDialogOpenChange}
                 icon={Map}
                 title="Wygenerować roadmapę?"
@@ -413,18 +390,20 @@ export default function RoadmapDashboardPage({
                     {roadmapUsageLabel}
                   </Badge>
 
-                  <CreateRoadmapButton
-                    onClick={handleOpenCreateDialog}
-                    disabled={isRoadmapLimitReached}
-                    tooltipContent={roadmapLimitHoverMessage}
-                    className="font-poppins gap-2"
-                  />
+                  {canChoosePath && visibleRoadmaps.length > 0 && (
+                    <CreateRoadmapButton
+                      onClick={handleOpenCreateDialog}
+                      disabled={isRoadmapLimitReached}
+                      tooltipContent={roadmapLimitHoverMessage}
+                      className="font-poppins gap-2"
+                    />
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <h2 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
+                  <h1 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
                     Twoje roadmapy
-                  </h2>
+                  </h1>
                   <p className="text-muted-foreground max-w-xl text-left text-lg leading-relaxed tracking-tight lg:max-w-lg">
                     {roadmapLimitDescription}
                   </p>
@@ -435,24 +414,57 @@ export default function RoadmapDashboardPage({
                 id={ROADMAPS_SECTION_ID}
                 className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3"
               >
+                {!roadmapsError && !canChoosePath && (
+                  <div className="col-span-full flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center">
+                    <Map className="text-muted-foreground size-9" aria-hidden="true" />
+                    {careerPathsFailed ? (
+                      <>
+                        <h3 role="alert" className="text-lg font-medium">
+                          Nie udało się pobrać kierunków kariery
+                        </h3>
+                        <p className="text-muted-foreground max-w-md text-sm">
+                          Spróbuj ponownie, żeby wybrać kierunek do nowego planu.
+                        </p>
+                        <Button type="button" onClick={() => router.refresh()}>
+                          Spróbuj ponownie
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="text-lg font-medium">Najpierw wybierz kierunek kariery</h3>
+                        <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
+                          W asystencie sprawdź rekomendacje i wybierz „Roadmapa” przy interesującym
+                          Cię kierunku. Wrócisz tu, aby ustalić czas nauki.
+                        </p>
+                        <Button asChild>
+                          <Link href="/dashboard/assistant">
+                            Przejdź do asystenta <ArrowRight aria-hidden="true" />
+                          </Link>
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
                 {roadmapsError ? (
                   <div className="col-span-full rounded-xl border border-rose-200 bg-rose-50 p-6">
-                    <p className="text-sm text-rose-700">{roadmapsError}</p>
+                    <p className="text-sm text-rose-800">{roadmapsError}</p>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => router.refresh()}
-                      className="font-poppins mt-4"
+                      className="font-poppins mt-4 bg-white text-slate-950"
                     >
                       Odśwież
                     </Button>
                   </div>
                 ) : visibleRoadmaps.length === 0 ? (
-                  <EmptyState
-                    onCreate={handleOpenCreateDialog}
-                    isCreateDisabled={isRoadmapLimitReached}
-                    createTooltipContent={roadmapLimitHoverMessage}
-                  />
+                  canChoosePath && (
+                    <EmptyState
+                      onCreate={handleOpenCreateDialog}
+                      isCreateDisabled={isRoadmapLimitReached}
+                      createTooltipContent={roadmapLimitHoverMessage}
+                    />
+                  )
                 ) : (
                   <>
                     {visibleRoadmaps.map((roadmap) => {
@@ -468,19 +480,7 @@ export default function RoadmapDashboardPage({
                           : 'Generowanie nie powiodło się - usuń roadmapę i spróbuj ponownie';
 
                       return (
-                        <Link
-                          key={roadmap.id}
-                          href={isBlocked ? '#' : `/roadmap/${roadmap.id}`}
-                          onClick={(e) => {
-                            if (isBlocked) {
-                              e.preventDefault();
-                            }
-                          }}
-                          className={cn(
-                            'block min-w-0',
-                            isBlocked ? 'cursor-not-allowed' : 'cursor-pointer'
-                          )}
-                        >
+                        <article key={roadmap.id} className="relative min-w-0">
                           <div
                             className={cn(
                               'group bg-background flex h-[400px] min-w-0 flex-col gap-2 overflow-hidden rounded-xl border p-3 transition-shadow md:p-4',
@@ -516,7 +516,7 @@ export default function RoadmapDashboardPage({
                                   </div>
                                 </div>
 
-                                <div className="absolute top-0 left-0 z-10 p-2">
+                                <div className="absolute top-0 left-0 z-20 p-2">
                                   <AlertDialog
                                     open={deleteDialogRoadmapId === roadmap.id}
                                     onOpenChange={(open) =>
@@ -531,12 +531,13 @@ export default function RoadmapDashboardPage({
                                           event.stopPropagation();
                                           setDeleteDialogRoadmapId(roadmap.id);
                                         }}
+                                        aria-label={`Usuń plan ${roadmap.title || roadmap.careerPathName}`}
                                         disabled={deletingRoadmapId === roadmap.id}
                                         className={cn(
-                                          'flex h-9 w-9 cursor-pointer items-center justify-center rounded border p-2 text-white shadow-md backdrop-blur-md transition-all disabled:cursor-not-allowed disabled:opacity-100 md:h-10 md:w-10',
+                                          'flex size-11 cursor-pointer items-center justify-center rounded-lg border p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed',
                                           isFailed
-                                            ? 'border-rose-400 bg-rose-500 opacity-100 hover:bg-rose-600'
-                                            : 'border-white/20 bg-white/30 opacity-100 hover:bg-red-500/80 md:opacity-0 md:group-hover:opacity-100'
+                                            ? 'border-rose-700 bg-rose-700 text-white hover:bg-rose-800'
+                                            : 'border-slate-300 bg-white text-slate-700 hover:bg-rose-50 hover:text-rose-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-rose-950'
                                         )}
                                       >
                                         <Trash2
@@ -549,10 +550,11 @@ export default function RoadmapDashboardPage({
                                     <AlertDialogContent className="font-grotesk border-white/10 bg-[#0b1016] text-white shadow-[0_24px_80px_-32px_rgba(0,0,0,0.65)]">
                                       <AlertDialogHeader>
                                         <AlertDialogTitle className="text-white">
-                                          Usunąć roadmapę?
+                                          Usunąć plan kariery?
                                         </AlertDialogTitle>
                                         <AlertDialogDescription className="text-white/60">
-                                          Ta akcja nie może być cofnięta.
+                                          Usuniesz plan „{roadmap.title || roadmap.careerPathName}”.
+                                          Tej operacji nie można cofnąć.
                                         </AlertDialogDescription>
                                       </AlertDialogHeader>
                                       <AlertDialogFooter>
@@ -584,9 +586,15 @@ export default function RoadmapDashboardPage({
                                   <Layers3 className="text-muted-foreground/50 h-56 w-56 translate-y-[65%] transition-all group-hover:translate-y-[50%] md:h-72 md:w-72" />
 
                                   <div className="mt-5 w-full">
-                                    <div className="bg-muted mt-3 h-2 rounded-full">
+                                    <div
+                                      className="absolute inset-x-4 bottom-3 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600"
+                                      role="progressbar"
+                                      aria-label={`Postęp planu ${roadmap.title || roadmap.careerPathName}`}
+                                      aria-valuenow={roadmap.progress}
+                                      aria-valuemax={100}
+                                    >
                                       <div
-                                        className="bg-foreground h-full rounded-full"
+                                        className="bg-action-primary h-full rounded-full dark:bg-violet-300"
                                         style={{ width: `${roadmap.progress}%` }}
                                       />
                                     </div>
@@ -614,25 +622,21 @@ export default function RoadmapDashboardPage({
                               <Separator className="w-full" />
 
                               <div className="flex min-h-[72px] min-w-0 items-center justify-between gap-3 p-3 md:p-4">
-                                {isFailed ? (
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    disabled
-                                    className="shrink-0 cursor-not-allowed opacity-80"
-                                  >
-                                    Błąd
-                                  </Button>
+                                {isBlocked ? (
+                                  <span className="text-muted-foreground text-sm font-medium">
+                                    {isFailed ? 'Błąd generowania' : 'Tworzenie planu…'}
+                                  </span>
                                 ) : (
-                                  <Button
-                                    size="sm"
-                                    className="shrink-0"
-                                    disabled={isGeneratingOrPending}
-                                  >
-                                    Otwórz
+                                  <Button asChild size="sm" className="shrink-0">
+                                    <Link
+                                      href={`/roadmap/${roadmap.id}`}
+                                      aria-label={`Otwórz plan ${roadmap.title || roadmap.careerPathName}`}
+                                      className="after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-violet-600"
+                                    >
+                                      Otwórz
+                                    </Link>
                                   </Button>
                                 )}
-
                                 <div className="text-muted-foreground flex min-w-0 items-center gap-2">
                                   <Clock className="h-4 w-4 shrink-0" />
                                   <p className="min-w-0 text-sm font-semibold break-words">
@@ -642,7 +646,7 @@ export default function RoadmapDashboardPage({
                               </div>
                             </div>
                           </div>
-                        </Link>
+                        </article>
                       );
                     })}
                   </>
@@ -665,10 +669,7 @@ function CreateRoadmapDialog({
   timeHorizonMonths,
   onTimeHorizonChange,
   onCreate,
-  onReloadCareerPaths,
   isCreatingRoadmap,
-  isLoadingCareerPaths,
-  careerPathsError,
   existingRoadmap,
   isRoadmapLimitReached,
   roadmapLimitReachedDescription,
@@ -682,10 +683,7 @@ function CreateRoadmapDialog({
   timeHorizonMonths: number;
   onTimeHorizonChange: (months: number) => void;
   onCreate: () => void;
-  onReloadCareerPaths: () => Promise<void>;
   isCreatingRoadmap: boolean;
-  isLoadingCareerPaths: boolean;
-  careerPathsError: string | null;
   existingRoadmap: RoadmapListItemDto | null;
   isRoadmapLimitReached: boolean;
   roadmapLimitReachedDescription: string;
@@ -693,7 +691,7 @@ function CreateRoadmapDialog({
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const canSubmit =
-    selectedCareerPathId.length > 0 &&
+    careerPathOptions.some((path) => path.id === selectedCareerPathId) &&
     !isCreatingRoadmap &&
     !existingRoadmap &&
     !isRoadmapLimitReached;
@@ -705,7 +703,7 @@ function CreateRoadmapDialog({
           event.preventDefault();
           titleRef.current?.focus();
         }}
-        className="font-poppins max-w-xl rounded-[24px] border p-0 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.25)]"
+        className="font-poppins max-h-[90dvh] max-w-xl overflow-y-auto rounded-[24px] border p-0 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.25)]"
       >
         <DialogHeader className="px-6 pt-6">
           <DialogTitle
@@ -723,48 +721,21 @@ function CreateRoadmapDialog({
         <Separator />
         <div className="flex flex-col gap-6 px-6 py-6">
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Sciezka kariery</p>
-
-            {isLoadingCareerPaths && careerPathOptions.length === 0 ? (
-              <div className="bg-muted/40 text-muted-foreground rounded-xl border px-4 py-3 text-sm">
-                Ladowanie sciezek kariery...
-              </div>
-            ) : careerPathOptions.length > 0 || selectedCareerPathId ? (
-              <Select value={selectedCareerPathId} onValueChange={onCareerPathChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Wybierz sciezke kariery" />
-                </SelectTrigger>
-                <SelectContent>
-                  {careerPathOptions.map((careerPath) => (
-                    <SelectItem key={careerPath.id} value={careerPath.id}>
-                      {careerPath.careerName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <div className="rounded-xl border border-dashed p-4">
-                <p className="text-sm font-medium">Brak sciezek kariery do wyboru.</p>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                  Najpierw wygeneruj lub odswiez rekomendacje w asystencie, zeby miec z czego
-                  utworzyc roadmapę.
-                </p>
-                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void onReloadCareerPaths()}
-                  >
-                    Odswiez sciezki
-                  </Button>
-                  <Button asChild>
-                    <Link href="/dashboard/assistant">Przejdź do asystenta</Link>
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {careerPathsError ? <p className="text-sm text-rose-600">{careerPathsError}</p> : null}
+            <label htmlFor="plan-career-path" className="text-sm font-medium">
+              Ścieżka kariery
+            </label>
+            <Select value={selectedCareerPathId} onValueChange={onCareerPathChange}>
+              <SelectTrigger id="plan-career-path" className="w-full">
+                <SelectValue placeholder="Wybierz ścieżkę kariery" />
+              </SelectTrigger>
+              <SelectContent>
+                {careerPathOptions.map((careerPath) => (
+                  <SelectItem key={careerPath.id} value={careerPath.id}>
+                    {careerPath.careerName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-3">
@@ -815,15 +786,13 @@ function CreateRoadmapDialog({
             </div>
           ) : existingRoadmap ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-medium text-amber-800">
-                Masz juz roadmapę dla tej sciezki.
-              </p>
+              <p className="text-sm font-medium text-amber-800">Masz już plan dla tej ścieżki.</p>
               <p className="mt-1 text-sm leading-relaxed text-amber-700">
-                Zamiast tworzyc duplikat, przejdz od razu do istniejacego planu.
+                Możesz kontynuować naukę w zapisanym planie.
               </p>
               <div className="mt-4">
                 <Button asChild className="w-full sm:w-auto">
-                  <Link href={`/roadmap/${existingRoadmap.id}`}>Otworz istniejaca roadmapę</Link>
+                  <Link href={`/roadmap/${existingRoadmap.id}`}>Otwórz zapisany plan</Link>
                 </Button>
               </div>
             </div>

@@ -51,8 +51,6 @@ export function useProductShowcase() {
       const videos = panels.map((panel) =>
         panel.querySelector<HTMLVideoElement>('[data-tour-video]')
       );
-      // The first play waits until the preview is on screen; later ones follow the tabs.
-      let hasPlayedVideo = false;
       let media: gsap.MatchMedia | undefined;
       let minimumHeight = 0;
       let resizeFrame = 0;
@@ -92,21 +90,24 @@ export function useProductShowcase() {
 
             // Bind callbacks to this media context, not its parent useGSAP context.
             // That also reverts event-created animations when a media query changes.
-            // A walkthrough plays from the start whenever its feature is shown and stops on its
-            // last frame; hidden ones pause. Reduced motion keeps the final frame still.
+            // Keep the poster until this panel is visible. A tab change must not
+            // start a download for any other walkthrough.
+            let started = false;
             const playVideos = (index: number) => {
               videos.forEach((video, videoIndex) => {
                 if (!video) return;
                 if (reduced || videoIndex !== index) {
                   video.pause();
-                  if (reduced && video.currentTime > 0 && Number.isFinite(video.duration)) {
-                    video.currentTime = video.duration;
+                  if (reduced && video.hasAttribute('src')) {
+                    video.removeAttribute('src');
+                    video.load();
                   }
                   return;
                 }
-                hasPlayedVideo = true;
+                if (!video.dataset.src) return;
+                if (!video.hasAttribute('src')) video.src = video.dataset.src;
+                started = true;
                 video.currentTime = 0;
-                // Playback can be refused (e.g. power saving); the poster then stays.
                 video.play().catch(() => {});
               });
             };
@@ -150,21 +151,12 @@ export function useProductShowcase() {
             selectRef.current = (index) => activate(index);
 
             if (!reduced) {
-              // Fetch the walkthrough before it is needed, then start it once it is visible.
-              ScrollTrigger.create({
-                trigger: stage,
-                start: 'top bottom+=50%',
-                once: true,
-                onEnter: () => {
-                  for (const video of videos) if (video) video.preload = 'auto';
-                },
-              });
               ScrollTrigger.create({
                 trigger: section.querySelector('[data-tour-card]'),
                 start: 'center 90%',
                 once: true,
                 onEnter: () => {
-                  if (!hasPlayedVideo) playVideos(activeRef.current);
+                  if (!started) playVideos(activeRef.current);
                 },
               });
 

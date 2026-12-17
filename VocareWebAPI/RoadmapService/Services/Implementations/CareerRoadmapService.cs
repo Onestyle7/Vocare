@@ -9,6 +9,7 @@ using VocareWebAPI.JobOffers.Exceptions;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.RoadmapService.Exceptions;
 using VocareWebAPI.RoadmapService.Jobs.Interfaces;
+using VocareWebAPI.RoadmapService.Models.Dtos;
 using VocareWebAPI.RoadmapService.Models.Entities;
 using VocareWebAPI.RoadmapService.Models.Enums;
 using VocareWebAPI.RoadmapService.Repositories.Interfaces;
@@ -129,6 +130,38 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
                 throw new ArgumentException("User ID cannot be null or empty.");
 
             return await _roadmapRepository.GetByUserIdAsync(userId);
+        }
+
+        public async Task UpdateNotesAsync(
+            Guid roadmapId,
+            string userId,
+            UpdateRoadmapNotesRequestDto changes
+        )
+        {
+            var roadmap = await GetByIdAsync(roadmapId, userId);
+            if (roadmap == null || roadmap.LifecycleStatus == LifecycleStatus.Archived)
+                throw new RoadmapNotFoundException(roadmapId);
+
+            var deleted = changes.Delete.ToHashSet();
+            roadmap.Notes.RemoveAll(note => deleted.Contains(note.Id));
+            var existing = roadmap.Notes.ToDictionary(note => note.Id);
+            foreach (var input in changes.Upsert)
+            {
+                if (!existing.TryGetValue(input.Id, out var note))
+                {
+                    note = new RoadmapNote { RoadmapId = roadmapId, Id = input.Id };
+                    roadmap.Notes.Add(note);
+                }
+                note.Title = input.Title.Trim();
+                note.Summary = input.Summary;
+                note.X = input.X;
+                note.Y = input.Y;
+                note.Theme = input.Theme;
+                note.Rotation = input.Rotation;
+            }
+
+            roadmap.UpdatedAt = DateTime.UtcNow;
+            await _roadmapRepository.UpdateAsync(roadmap);
         }
 
         public async Task UpdateStatusAsync(Guid roadmapId, string userId, LifecycleStatus status)

@@ -48,6 +48,21 @@ namespace VocareWebAPI.Extensions.ServiceCollectionExtensions
                     }
                 );
                 options.AddPolicy(
+                    "RoadmapNotesPolicy",
+                    context =>
+                        RateLimitPartition.GetFixedWindowLimiter(
+                            context
+                                .RequestServices.GetRequiredService<IClientInfoProvider>()
+                                .GetClientInfo()
+                                .IpAddress,
+                            _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 120,
+                                Window = TimeSpan.FromMinutes(1),
+                            }
+                        )
+                );
+                options.AddPolicy(
                     "CookieConsentPolicy",
                     context =>
                     {

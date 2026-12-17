@@ -48,7 +48,7 @@ const Benefits = () => {
   );
 
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5">
+    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5">
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-16 md:px-12 lg:px-16 lg:py-20 2xl:py-24">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">
@@ -67,18 +67,13 @@ const Benefits = () => {
               <div className="mb-6 flex items-center gap-10 lg:gap-12">
                 <span className="text-[20px] font-light text-[#F1F4FF]/90 lg:text-[22px]">01</span>
                 <h3 className="text-[20px] font-light text-[#F1F4FF]/90 lg:text-[22px]">
-                  Generowanie CV
+                  Przykład dopasowania CV
                 </h3>
               </div>
               <p className="text-[17px] leading-7 font-light text-[#F1F4FF]/70 lg:text-[18px] lg:leading-8">
-                Wystarczy link do ogłoszenia resztą zajmie się kreator, który pobiera wymagania,
-                porównuje je z Twoim profilem i generuje kompletne CV dopasowane do stanowiska.
-                <br />
-                Cały proces zajmuje{' '}
-                <span className="bg-[linear-gradient(180deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)] bg-clip-text font-normal text-transparent">
-                  mniej niż 3 minuty
-                </span>
-                .
+                Wklej treść ogłoszenia i sprawdź, jak opisać doświadczenie ważne dla pracodawcy.
+                Jeśli w pracy tworzysz raporty sprzedaży w Excelu, zamiast ogólnego „Obsługa Excela”
+                możesz napisać „Tworzę raporty sprzedaży w Excelu”.
               </p>
             </div>
 

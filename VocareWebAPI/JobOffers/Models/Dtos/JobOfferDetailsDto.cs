@@ -12,6 +12,7 @@ namespace VocareWebAPI.JobOffers.Models.Dtos
         public string CompanyName { get; set; } = "";
         public string Country { get; set; } = "";
         public string Description { get; set; } = "";
+        public string PlainTextDescription { get; set; } = "";
         public string Category { get; set; } = "";
         public ICollection<string> Skills { get; set; } = new List<string>();
         public bool IsActive { get; set; }

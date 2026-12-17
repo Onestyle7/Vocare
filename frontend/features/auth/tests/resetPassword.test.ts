@@ -8,6 +8,12 @@ const { cookieStore, resetPasswordService } = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({
+  RedirectType: { replace: 'replace' },
+  redirect: (path: string, type: string) => {
+    throw new Error(type + ' ' + path);
+  },
+}));
 vi.mock('next/headers', () => ({ cookies: async () => cookieStore }));
 vi.mock('@/features/auth/dal/api', () => ({ getOAuthEndpoint: vi.fn() }));
 vi.mock('@/features/auth/oauth/base', () => ({ getOauthClient: vi.fn() }));
@@ -38,16 +44,17 @@ describe('resetPassword', () => {
   it('sends the token and email from the cookie, not from the browser', async () => {
     resetPasswordService.mockResolvedValue(okResult());
 
-    const [error] = await resetPassword(passwords);
-
-    expect(error).toBeNull();
+    const posted = { ...passwords, token: 'extra', email: 'other@example.com' };
+    await expect(resetPassword(posted)).rejects.toThrow('replace /sign-in?reason=password-changed');
     expect(resetPasswordService).toHaveBeenCalledWith({ ...link, ...passwords });
   });
 
   it('removes the cookie once the password has changed', async () => {
     resetPasswordService.mockResolvedValue(okResult());
 
-    await resetPassword(passwords);
+    await expect(resetPassword(passwords)).rejects.toThrow(
+      'replace /sign-in?reason=password-changed'
+    );
 
     expect(cookieStore.delete).toHaveBeenCalledWith({
       name: RESET_PASSWORD_COOKIE,

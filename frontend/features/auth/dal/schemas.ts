@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Niepoprawny adres e-mail'),
+  email: z.string().min(1, 'Wpisz adres e-mail').email('Niepoprawny adres e-mail'),
 });
 
 export type ForgotPasswordFormType = z.infer<typeof forgotPasswordSchema>;
@@ -30,7 +30,7 @@ export const resetPasswordSchema = z
 export type ResetPasswordFormType = z.infer<typeof resetPasswordSchema>;
 
 export const signInSchema = z.object({
-  email: z.string().email('Niepoprawny adres email'),
+  email: z.string().email('Wpisz poprawny adres e-mail'),
   password: z.string().min(1, 'Hasło jest wymagane'),
 });
 
@@ -38,10 +38,14 @@ export type SignInFormType = z.infer<typeof signInSchema>;
 
 export const signUpSchema = z
   .object({
-    email: z.string().email('Niepoprawny format adresu email'),
+    email: z.string().email('Wpisz poprawny adres e-mail'),
     password: signUpPasswordSchema,
     confirmPassword: signUpPasswordSchema,
-    fullName: z.string().min(2).max(50),
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Wpisz imię i nazwisko (co najmniej 2 znaki)')
+      .max(50, 'Imię i nazwisko mogą mieć łącznie do 50 znaków'),
     acceptMarketingConsent: z.boolean().default(false),
     acceptTermsAndConditions: z
       .boolean()

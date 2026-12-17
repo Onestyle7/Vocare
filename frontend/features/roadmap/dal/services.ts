@@ -1,4 +1,4 @@
-import { Result } from 'neverthrow';
+import { err, ok, Result } from 'neverthrow';
 import { RequestInit } from 'next/dist/server/web/spec-extension/request';
 
 import { ApiError } from '@/lib/api/api-client';
@@ -15,6 +15,13 @@ import {
   UpdateStepPositionsPayload,
   UpdateStepRequestDto,
 } from './api';
+import {
+  type RoadmapNoteChanges,
+  roadmapNoteChangesSchema,
+  roadmapNoteSchema,
+  type StepOrderChange,
+  stepOrderChangeSchema,
+} from './schemas';
 
 export type RoadmapDomainError = BaseAppError<
   | 'Unauthorized'
@@ -122,6 +129,41 @@ export async function getRoadmapByIdService(
   requestOptions?: RequestInit
 ): Promise<Result<RoadmapDetailsDto, RoadmapDomainError>> {
   const result = await roadmapApiClient.get<RoadmapDetailsDto>(`/${roadmapId}`, requestOptions);
+  if (result.isErr()) return err(mapRoadmapError(result.error));
+  const roadmap = result.value.data;
+  const notes = roadmapNoteSchema.array().safeParse(roadmap.notes ?? []);
+  if (!notes.success) {
+    return err({ type: 'InvalidOperation', message: 'Nie udało się odczytać notatek z planu.' });
+  }
+  return ok({ ...roadmap, notes: notes.data });
+}
+
+export async function updateRoadmapNotesService(
+  roadmapId: string,
+  changes: RoadmapNoteChanges
+): Promise<Result<void, RoadmapDomainError>> {
+  const payload = roadmapNoteChangesSchema.safeParse(changes);
+  if (!payload.success || !/^[a-zA-Z0-9-]+$/.test(roadmapId)) {
+    return err({ type: 'InvalidOperation', message: 'Sprawdź dane notatki.' });
+  }
+  const result = await roadmapApiClient.patch<void, RoadmapNoteChanges>(
+    `/${roadmapId}/notes`,
+    payload.data
+  );
+  return result.map((response) => response.data).mapErr(mapRoadmapError);
+}
+
+export async function swapStepOrderService(
+  change: StepOrderChange
+): Promise<Result<void, RoadmapDomainError>> {
+  const parsed = stepOrderChangeSchema.safeParse(change);
+  if (!parsed.success)
+    return err({ type: 'InvalidOperation', message: 'Sprawdź kolejność kroków.' });
+  const { roadmapId, earlierStepId, laterStepId } = parsed.data;
+  const result = await roadmapApiClient.patch<void>(`../RoadmapSteps/${roadmapId}/order`, {
+    earlierStepId,
+    laterStepId,
+  });
   return result.map((response) => response.data).mapErr(mapRoadmapError);
 }
 

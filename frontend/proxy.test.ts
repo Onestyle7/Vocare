@@ -13,6 +13,9 @@ import {
 
 import { proxy } from './proxy';
 
+const offerId = '1c98a2c2-df61-46f2-bcce-a240d584cd2d';
+const offerPath = `/dashboard/resume?create=1&offerId=${offerId}`;
+
 function requestWithCookies(url: string, cookies: Record<string, string> = {}) {
   const cookie = Object.entries(cookies)
     .map(([name, value]) => `${name}=${value}`)
@@ -64,6 +67,52 @@ describe('proxy – restricted pages without a token', () => {
     expect(new URL(response.headers.get('location') ?? '').pathname).toBe('/sign-up');
   });
 
+  it.each([
+    [`${offerPath}&description=private&autoGenerate=1`, offerPath],
+    [`${offerPath}&offerId=${offerId}`, '/dashboard/resume?create=1'],
+    ['/dashboard/resume?create=1&offerId=invalid', '/dashboard/resume?create=1'],
+    [`/dashboard/resume?offerId=${offerId}`, '/dashboard/resume'],
+    [
+      '/dashboard/profile/payments?success=true&session_id=cs_test_test&amount=0',
+      '/dashboard/profile/payments?success=true&session_id=cs_test_test',
+    ],
+    [
+      '/dashboard/profile/payments?success=true&session_id=invalid',
+      '/dashboard/profile/payments?success=true',
+    ],
+    ['/dashboard/resume?create=1&autoGenerate=1&utm_source=test', '/dashboard/resume?create=1'],
+    ['/dashboard/resume?create=0', '/dashboard/resume'],
+    ['/dashboard/assistant?autoGenerate=1', '/dashboard/assistant'],
+    ['/dashboard/market-analysis', '/dashboard/market-analysis'],
+    ['/dashboard/roadmap', '/dashboard/roadmap'],
+  ])('keeps only the intended action for %s across sign-up and sign-in', async (path, target) => {
+    for (const marker of [undefined, SESSION_MARKER.active, SESSION_MARKER.signedOut]) {
+      const response = await proxy(
+        requestWithCookies(
+          'https://vocare.pl' + path,
+          marker ? { [SESSION_MARKER_COOKIE]: marker } : {}
+        )
+      );
+      const destination = new URL(response.headers.get('location') ?? '');
+      expect(destination.pathname).toBe(marker ? '/sign-in' : '/sign-up');
+      expect(destination.searchParams.get('callbackUrl')).toBe(target);
+    }
+  });
+
+  it.each([
+    ['/dashboard/resume?create=1', '/dashboard/resume?create=1'],
+    ['/api/auth/logout', '/dashboard'],
+    ['//other.example/dashboard', '/dashboard'],
+  ])('resolves %s for an existing session without another login', async (callback, expected) => {
+    const response = await proxy(
+      requestWithCookies('https://vocare.pl/sign-in?callbackUrl=' + encodeURIComponent(callback), {
+        token: 'abc',
+        userId: '1',
+      })
+    );
+    expect(response.headers.get('location')).toBe('https://vocare.pl' + expected);
+  });
+
   it('lets a signed-in user through', async () => {
     const response = await proxy(
       requestWithCookies('https://vocare.pl/dashboard', { token: 'abc', userId: '1' })
@@ -81,8 +130,24 @@ describe('proxy – restricted pages without a token', () => {
 
 describe('safeCallbackPath', () => {
   it.each([
+    [`${offerPath}&cvId=private&description=private#extra`, offerPath],
+    [`${offerPath}&offerId=invalid`, '/dashboard/resume?create=1'],
     ['/dashboard', '/dashboard'],
     ['/dashboard/resume?x=1', '/dashboard/resume?x=1'],
+    ['/dashboard/assistant?autoGenerate=1&reason=expired', '/dashboard/assistant'],
+    ['/dashboard/../api/auth', undefined],
+    ['/dashboard-other', undefined],
+    ['/sign-in', undefined],
+    ['/resume/cv-123', '/resume/cv-123'],
+    ['/roadmap/abc', '/roadmap/abc'],
+    ['/pricing', '/pricing'],
+    [
+      '/pricing?plan=premium&period=quarterly&priceId=bad&trial=99',
+      '/pricing?plan=premium&period=quarterly',
+    ],
+    ['/pricing?plan=tokens&amount=0', '/pricing?plan=tokens'],
+    ['/pricing?plan=premium&period=monthly&period=quarterly', '/pricing'],
+    ['/\n/bad:port', undefined],
     ['https://evil.example', undefined],
     ['//evil.example', undefined],
     ['/\\evil.example', undefined],

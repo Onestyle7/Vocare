@@ -34,7 +34,7 @@ const ReusableCard = ({ data }: ReusableCardProps) => {
       <CardContent>
         <div className="flex flex-col space-y-4">
           <Badge className="w-fit">{data.badgeText}</Badge>
-          <ol className="text-md ibm-plex-mono-regular list-inside list-decimal space-y-2 text-left leading-relaxed text-gray-300">
+          <ol className="text-md ibm-plex-mono-regular text-foreground list-inside list-decimal space-y-2 text-left leading-relaxed">
             {data.items.map((item, index) => (
               <li key={index}>{item}</li>
             ))}

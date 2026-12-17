@@ -21,13 +21,14 @@ const OAuthButton = ({ icon, label, url, onClick, bgColor, className }: OAuthBut
       onClick={onClick}
       type={onClick ? 'button' : undefined}
     >
-      <Image src={icon} alt={label} width={24} height={24} />
-      <span className="ml-2 text-gray-500 transition-colors duration-300 group-hover:text-gray-700">
+      <Image src={icon} alt="" width={24} height={24} />
+      <span className="text-foreground/90 group-hover:text-foreground ml-2 transition-colors duration-300">
         {label}
       </span>
 
       <svg
-        className="absolute right-4 h-4 w-4 translate-x-8 transform text-gray-500 opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100"
+        aria-hidden="true"
+        className="text-foreground/80 absolute right-4 h-4 w-4 translate-x-8 transform opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

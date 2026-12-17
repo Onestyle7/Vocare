@@ -280,6 +280,13 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             {
                 MarketAnalysis = new MarketAnalysisDetailsDto
                 {
+                    // Older reports saved each part separately, starting with the industry data.
+                    AnalyzedAt = careerStats
+                        .Select(stat => stat.LastUpdated)
+                        .Concat(skillDemands.Select(skill => skill.LastUpdated))
+                        .Concat(marketTrends.Select(trend => trend.StartDate))
+                        .Where(date => date != default)
+                        .Min(date => (DateTime?)date),
                     IndustryStatistics = new List<IndustryStatisticsDto>(),
                     SkillDemand = skillDemands
                         .Select(sd => new SkillDemandDto
@@ -388,6 +395,9 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
             Guid aiRecommendationId
         )
         {
+            var analyzedAt = DateTime.UtcNow;
+            analysis.MarketAnalysis.AnalyzedAt = analyzedAt;
+
             await _careerStatisticsRepository.DeleteByAiRecommendationIdAsync(aiRecommendationId);
             await _skillDemandRepository.DeleteByAiRecommendationIdAsync(aiRecommendationId);
             await _marketTrendsRepository.DeleteByAiRecommendationIdAsync(aiRecommendationId);
@@ -404,7 +414,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                     AverageSalaryMax = industryStat.MaxSalary,
                     EmploymentRate = industryStat.EmploymentRate,
                     GrowthForecast = industryStat.GrowthForecast,
-                    LastUpdated = DateTime.UtcNow,
+                    LastUpdated = analyzedAt,
                     AiRecommendationId = aiRecommendationId,
                 };
                 await _careerStatisticsRepository.AddAsync(careerStat);
@@ -486,7 +496,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                     SkillName = skill.Skill,
                     Industry = skill.Industry,
                     DemandLevel = skill.DemandLevel,
-                    LastUpdated = DateTime.UtcNow,
+                    LastUpdated = analyzedAt,
                     AiRecommendationId = aiRecommendationId,
                 };
                 await _skillDemandRepository.AddAsync(skillDemand);
@@ -500,7 +510,7 @@ namespace VocareWebAPI.CareerAdvisor.Services.Implementations
                     TrendName = trend.TrendName,
                     Description = trend.Description,
                     Impact = trend.Impact,
-                    StartDate = DateTime.UtcNow,
+                    StartDate = analyzedAt,
                     EndDate = null,
                     AiRecommendationId = aiRecommendationId,
                 };

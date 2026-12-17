@@ -1421,6 +1421,43 @@ namespace VocareWebAPI.Migrations
                     b.ToTable("Roadmaps", "public");
                 });
 
+            modelBuilder.Entity("VocareWebAPI.RoadmapService.Models.Entities.RoadmapNote", b =>
+                {
+                    b.Property<Guid>("RoadmapId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Rotation")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("X")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Y")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RoadmapId", "Id");
+
+                    b.ToTable("RoadmapNotes", "public");
+                });
+
             modelBuilder.Entity("VocareWebAPI.RoadmapService.Models.Entities.RoadmapPhase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1460,6 +1497,7 @@ namespace VocareWebAPI.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("OrderIndex")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<Guid?>("ParentStepId")
@@ -2034,6 +2072,15 @@ namespace VocareWebAPI.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VocareWebAPI.RoadmapService.Models.Entities.RoadmapNote", b =>
+                {
+                    b.HasOne("VocareWebAPI.RoadmapService.Models.Entities.Roadmap", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("RoadmapId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VocareWebAPI.RoadmapService.Models.Entities.RoadmapPhase", b =>
                 {
                     b.HasOne("VocareWebAPI.RoadmapService.Models.Entities.Roadmap", "Roadmap")
@@ -2196,6 +2243,8 @@ namespace VocareWebAPI.Migrations
 
             modelBuilder.Entity("VocareWebAPI.RoadmapService.Models.Entities.Roadmap", b =>
                 {
+                    b.Navigation("Notes");
+
                     b.Navigation("Phases");
                 });
 

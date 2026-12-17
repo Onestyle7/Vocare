@@ -23,7 +23,7 @@ const steps: Step[] = [
     link: 'swój profil',
     href: '/dashboard/profile',
     description:
-      'To Twój punkt startowy. Algorytm analizuje każdy szczegół profilu - od kompetencji po cele zawodowe - żeby plan, który dostaniesz, był dopasowany wyłącznie do Ciebie, a nie do średniej z internetu.',
+      'Opisz, czym się zajmujesz, co już potrafisz i w jakim kierunku chcesz się rozwijać. Doradca wykorzysta te informacje do przygotowania rekomendacji.',
     position: 'lg:col-start-1 lg:row-start-1',
   },
   {
@@ -32,7 +32,7 @@ const steps: Step[] = [
     link: 'Doradcy Zawodowego',
     href: '/assistant',
     description:
-      'Mając Twój profil, algorytm analizuje tysiące scenariuszy i tworzy 3 realistyczne ścieżki kariery - każda z analizą SWOT, prawdopodobieństwem sukcesu i dopasowanymi ofertami od NoFluffJobs. Do każdej z wygenerowanych ścieżek otrzymasz również Roadmapę, aby jasno widzieć co musisz zrobić, aby zrealizować swój cel. To moment, w którym dane zamieniają się w konkretne kierunki.',
+      'Porównaj proponowane ścieżki zawodowe, ich mocne strony i ryzyka. Dla wybranej ścieżki możesz utworzyć plan nauki i śledzić postępy.',
     position: 'lg:col-start-2 lg:row-start-2',
   },
   {
@@ -41,7 +41,7 @@ const steps: Step[] = [
     link: 'Analizy Rynkowej',
     href: '/market-analysis',
     description:
-      'Dla każdej rekomendowanej ścieżki dostajesz osobny raport rynkowy - widełki na czterech poziomach kariery, trudność wejścia i brakujące kompetencje. Wiesz nie tylko dokąd iść, ale i ile to realnie kosztuje.',
+      'Sprawdź szacowane widełki wynagrodzeń i wymagania dla wybranej ścieżki. Zobacz, które umiejętności warto rozwinąć.',
     position: 'lg:col-start-1 lg:row-start-3',
   },
   {
@@ -50,14 +50,17 @@ const steps: Step[] = [
     link: 'Kreatora CV',
     href: '/resume-creator',
     description:
-      'Ostatni krok to zmiana planu w aplikację. Wklej link do ogłoszenia, a kreator porówna je z Twoim profilem, uzupełni słowa kluczowe i wygeneruje CV w 100% odporne na ATS. Od pustego profilu do gotowego PDF - w jednym miejscu. Pamiętaj, że z Kreatora możesz skorzystać w dowolnym momencie.',
+      'Wklej treść ogłoszenia. Zobacz, które wymagania widać w Twoim CV i co warto doprecyzować. Sprawdź propozycje zmian przed pobraniem PDF.',
     position: 'lg:col-start-2 lg:row-start-4',
   },
 ];
 
 const HowItWorks = () => {
   return (
-    <div id="how-it-works" className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5">
+    <div
+      id="how-it-works"
+      className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5"
+    >
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <LightBeam />
 
@@ -118,7 +121,7 @@ const HowItWorks = () => {
                   <ArrowUpRight size={15} strokeWidth={1.5} className="text-[#F1F4FF]/80" />
                 </p>
 
-                <p className="mt-3 max-w-[420px] text-[13px] leading-relaxed font-light text-[#7B7D84] sm:text-[14px] lg:mt-4 lg:text-[15px]">
+                <p className="mt-3 max-w-[420px] text-[13px] leading-relaxed font-light text-[#b8bbc7] sm:text-[14px] lg:mt-4 lg:text-[15px]">
                   {step.description}
                 </p>
               </div>

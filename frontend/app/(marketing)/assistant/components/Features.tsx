@@ -16,7 +16,7 @@ const Features = () => {
   };
 
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5">
+    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5">
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-16 md:px-12 lg:px-16 lg:py-20 2xl:py-24">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">
@@ -29,7 +29,7 @@ const Features = () => {
               <span className="opacity-[0.79]">w Doradztwie Zawodowym</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-75 sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Wykorzystaj moc zaawansowanych algorytmów, które analizują globalne trendy i Twoje
               unikalne kompetencje. Nasz system AI eliminuje domysły, dostarczając precyzyjny plan
               rozwoju, który realnie zwiększa Twoją wartość na rynku pracy.
@@ -44,7 +44,7 @@ const Features = () => {
               className="cursor-pointer lg:h-13 lg:px-6 lg:text-[15px]"
             >
               <span className="cursor-pointer bg-[linear-gradient(180deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)] bg-clip-text text-transparent">
-                Poznaj funckcjonalności
+                Poznaj możliwości
               </span>
             </Button>
           </div>

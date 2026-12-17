@@ -10,19 +10,17 @@ import {
   MapPin,
   Sparkles,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { createCvForOfferPath } from '@/features/auth/tool-destination';
 import ReusableCard from '@/features/market-analysis/components/AssistantCards';
 import SwotAnalysis from '@/features/market-analysis/components/SwotAnalysis';
-import { cone_3, cone_4, cone_5, cone_6, cone_7, cone_8 } from '@/features/marketing/constants';
-import { useCollapse } from '@/lib/hooks/useCollapse';
 import { CareerPathMatchResult, ConfidenceLevel, ScoredJobOffer } from '@/lib/types/jobOffers';
 import { CareerPath } from '@/lib/types/recommendation';
 
@@ -34,12 +32,6 @@ import {
 } from '../utils/jobOfferDisplay';
 import CollapsibleButton from './CollapsibleButton';
 import HorizontalCarousel from './HorizontalCarousel';
-
-const conePairs = [
-  [cone_3, cone_4],
-  [cone_5, cone_6],
-  [cone_7, cone_8],
-] as const;
 
 interface CareerPathSectionProps {
   path: CareerPath;
@@ -56,11 +48,7 @@ export default function CareerPathSection({
   offersLoading = false,
   offersError,
 }: CareerPathSectionProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const contentWrapperRef = useRef<HTMLDivElement>(null);
-  const { isCollapsed, toggleCollapse } = useCollapse(contentWrapperRef, contentRef);
-
-  const [leftImg, rightImg] = conePairs[index] ?? conePairs[conePairs.length - 1];
+  const [isCollapsed, setIsCollapsed] = useState(true);
 
   const cards = [
     {
@@ -119,28 +107,28 @@ export default function CareerPathSection({
     high: {
       label: 'Wysoka pewność',
       shortLabel: 'Wysoka pewność',
-      className: 'bg-primary text-black hover:bg-primary',
+      className: 'bg-primary text-primary-foreground hover:bg-primary',
       ArrowIcon: ArrowUpRight,
       arrowClassName: 'text-emerald-500',
     },
     medium: {
       label: 'Średnia pewność',
       shortLabel: 'Średnia pewność',
-      className: 'bg-primary text-black hover:bg-primary',
+      className: 'bg-primary text-primary-foreground hover:bg-primary',
       ArrowIcon: ArrowRight,
       arrowClassName: 'text-amber-500',
     },
     low: {
       label: 'Niska pewność',
       shortLabel: 'Niska pewność',
-      className: 'bg-primary text-black hover:bg-primary',
+      className: 'bg-primary text-primary-foreground hover:bg-primary',
       ArrowIcon: ArrowDownRight,
       arrowClassName: 'text-orange-500',
     },
     very_low: {
       label: 'Bardzo niska pewność',
       shortLabel: 'B. niska pewność',
-      className: 'bg-primary text-black hover:bg-primary',
+      className: 'bg-primary text-primary-foreground hover:bg-primary',
       ArrowIcon: ArrowDown,
       arrowClassName: 'text-rose-500',
     },
@@ -152,9 +140,8 @@ export default function CareerPathSection({
         <TooltipTrigger asChild>
           <Badge
             variant="outline"
-            className={`border-white/10 px-2 py-0.5 text-[11px] whitespace-nowrap ${tone} ${
-              items.length === 0 ? 'opacity-50' : ''
-            }`}
+            tabIndex={0}
+            className={`border-border px-2 py-1 text-xs whitespace-nowrap ${tone}`}
           >
             {label} {items.length}
           </Badge>
@@ -174,9 +161,10 @@ export default function CareerPathSection({
   };
 
   // Etykiety w prawym rogu karty mają ten sam styl co nazwa firmy po lewej, żeby górne linie się zgrywały
-  const offerMetaLabelClassName = 'text-[10px] font-bold tracking-wider text-gray-500 uppercase';
+  const offerMetaLabelClassName =
+    'text-[10px] font-bold tracking-wider text-muted-foreground uppercase';
   const offerMetaValueClassName =
-    'mt-0.5 text-[11px] font-semibold whitespace-nowrap text-gray-300 @min-[32rem]/offer:text-xs';
+    'mt-0.5 text-[11px] font-semibold whitespace-nowrap text-foreground @min-[32rem]/offer:text-xs';
 
   const renderOfferCard = (offer: ScoredJobOffer) => {
     const locationLabel = formatLocations(offer.locations);
@@ -192,15 +180,17 @@ export default function CareerPathSection({
         <div className="relative z-10 flex flex-1 flex-col overflow-hidden rounded-[14px] border bg-white/2 p-5 backdrop-blur-xl">
           <div className="relative mb-3 flex min-h-[56px] items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <p className="mb-0.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+              <p className="text-muted-foreground mb-0.5 text-[10px] font-bold tracking-wider uppercase">
                 {offer.companyName}
               </p>
-              <h5 className="line-clamp-2 text-base leading-tight font-bold text-white sm:text-lg">
+              <h5 className="text-foreground line-clamp-2 text-base leading-tight font-bold sm:text-lg">
                 {offer.title}
               </h5>
               <p
                 className={`mt-1.5 text-sm font-bold ${
-                  hasSalary ? 'text-[#915EFF]' : 'font-semibold text-gray-500'
+                  hasSalary
+                    ? 'text-action-link dark:text-violet-300'
+                    : 'text-muted-foreground font-semibold'
                 }`}
               >
                 {formatSalary(offer)}
@@ -227,7 +217,7 @@ export default function CareerPathSection({
             </dl>
           </div>
 
-          <div className="relative mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-300/80">
+          <div className="text-foreground/80 relative mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
             <span className="flex items-center gap-1">
               <MapPin className="h-3 w-3" /> {locationLabel || '—'}
             </span>
@@ -237,19 +227,19 @@ export default function CareerPathSection({
           </div>
 
           <div className="relative mb-6">
-            <p className="line-clamp-3 text-[12px] leading-relaxed text-gray-400">
+            <p className="text-muted-foreground line-clamp-3 text-[12px] leading-relaxed">
               {offer.descriptionPreview || 'Szczegóły oferty dostępne po przejściu do ogłoszenia.'}
             </p>
           </div>
 
           <div className="relative mt-auto space-y-3">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-primary/[0.85] rounded-full border-none px-2 py-0.5 text-[10px] text-black">
-                {offer.matchScore}% Match
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-primary text-primary-foreground rounded-full border-none px-2 py-0.5 text-xs">
+                Dopasowanie {offer.matchScore}%
               </Badge>
               <Badge
                 variant="secondary"
-                className="bg-primary/[0.85] hover:bg-primary/[0.85]! rounded-full border-none px-2 py-0.5 text-[10px] text-black"
+                className="bg-primary hover:bg-primary text-primary-foreground rounded-full border-none px-2 py-0.5 text-xs"
               >
                 {confidence.shortLabel}
               </Badge>
@@ -264,35 +254,40 @@ export default function CareerPathSection({
 
             <div className="flex flex-wrap items-center gap-1.5">
               {renderSkillBadge(
-                'Dopas.',
+                'Pasujące',
                 offer.matchDetails?.userMatchedSkills ?? [],
-                'text-white'
+                'text-foreground'
               )}
-              {renderSkillBadge('Braki', offer.matchDetails?.missingSkills ?? [], 'text-white')}
+              {renderSkillBadge(
+                'Braki',
+                offer.matchDetails?.missingSkills ?? [],
+                'text-foreground'
+              )}
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-5 py-4">
+        <div className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 p-3">
           <Link
-            href={{
-              pathname: '/dashboard/resume',
-              query: { create: '1' },
-            }}
-            aria-label="Przejdź do kreatora CV"
-            className="btn-light-edge flex flex-1 cursor-pointer items-center justify-center rounded-full bg-white/[0.03] px-3.5 py-2.5 text-[12px] font-bold whitespace-nowrap text-white transition-colors hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:outline-none @min-[24rem]/offer:flex-none @min-[30rem]/offer:px-5 @min-[30rem]/offer:text-[13px]"
+            href={createCvForOfferPath(offer.id)}
+            prefetch={false}
+            aria-label={`Stwórz CV pod ofertę ${offer.title} w ${offer.companyName}`}
+            className="bg-action-primary hover:bg-action-primary-hover inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-center text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            Stwórz cv
+            Stwórz CV
           </Link>
 
           {offer.url && (
-            <button
-              onClick={() => window.open(offer.url, '_blank')}
-              className="group flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border bg-white/[0.03] px-3.5 py-2.5 text-[12px] font-bold whitespace-nowrap text-white shadow-lg transition-colors hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:outline-none @min-[24rem]/offer:flex-none @min-[30rem]/offer:px-5 @min-[30rem]/offer:text-[13px]"
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={offer.url}
+              className="hover:bg-muted inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Zobacz ofertę
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-            </button>
+              <span className="sr-only"> (otwiera się w nowej karcie)</span>
+              <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
+            </a>
           )}
         </div>
       </div>
@@ -300,36 +295,12 @@ export default function CareerPathSection({
   };
 
   return (
-    <div className="clip-corner-bevel mb-4 flex w-full min-w-0 flex-col overflow-hidden rounded-[28px] border-t border-b border-l shadow-sm sm:border md:flex-row">
-      <div className="relative flex items-center justify-center overflow-hidden p-4 md:w-1/6 md:shrink-0 md:border-r md:p-8">
-        <Image
-          src={leftImg}
-          alt="decor"
-          width={148}
-          height={148}
-          className="pointer-events-none absolute -top-2 -left-14 z-10"
-        />
-        <Image
-          src={rightImg}
-          alt="decor"
-          width={148}
-          height={148}
-          className="pointer-events-none absolute -right-8 bottom-2 z-10 -rotate-12 sm:-right-14 sm:-bottom-8"
-        />
-        <span className="font-korbin relative z-20 rounded-xl border border-r-6 border-b-6 px-5 py-3 text-4xl font-bold text-white md:text-6xl">
-          {index + 1}
-        </span>
-      </div>
-
-      <div className="min-w-0 p-4 max-md:border-t md:w-5/6 md:p-6">
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-3 sm:mb-0">
-          <h2 className="font-grotesk mb-1 text-xl">Alternatywna ścieżka</h2>
-          <div className="relative flex items-center gap-2">
-            <Button
-              asChild
-              variant="ghost"
-              className="hover-shine-fill group h-9 rounded-[14px] border border-white/10 bg-white/[0.02] px-3.5 text-[12px] font-medium text-white/80 shadow-none backdrop-blur-sm transition-[background-color,color] hover:bg-white/[0.05] hover:text-white"
-            >
+    <div className="bg-card text-card-foreground w-full min-w-0 rounded-2xl border shadow-sm">
+      <div className="min-w-0 p-5 sm:p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-grotesk text-xl font-semibold wrap-anywhere">{path.careerName}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" className="min-h-11">
               <Link
                 href={{
                   pathname: '/dashboard/roadmap',
@@ -342,36 +313,31 @@ export default function CareerPathSection({
                   },
                 }}
                 className="font-poppins"
-                aria-label="Przejdz do dashboardu roadmapy"
+                aria-label={`Roadmapa dla ścieżki ${path.careerName}`}
               >
                 <span>Roadmapa</span>
               </Link>
             </Button>
-            <CollapsibleButton isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
+            <CollapsibleButton
+              label={path.careerName}
+              isCollapsed={isCollapsed}
+              toggleCollapse={() => setIsCollapsed((current) => !current)}
+            />
           </div>
         </div>
 
-        <h3 className="text-md ibm-plex-mono-regular mb-2 max-w-full font-medium break-words text-[#915EFF] sm:text-lg">
-          {path.careerName}
-        </h3>
+        <p className="font-grotesk text-muted-foreground break-words">{path.description}</p>
 
-        <p className="font-grotesk break-words text-gray-500">{path.description}</p>
-
-        <div
-          ref={contentWrapperRef}
-          className="overflow-hidden"
-          style={{
-            height: isCollapsed ? 0 : 'auto',
-            opacity: isCollapsed ? 0 : 1,
-            visibility: isCollapsed ? 'hidden' : 'visible',
-          }}
-        >
-          <div ref={contentRef} className="space-y-5">
+        <div hidden={isCollapsed}>
+          <div className="space-y-5">
             <p className="ibm-plex-mono-regular mt-2">
-              <strong>Prawdopodobieństwo sukcesu:</strong> {path.probability}%
+              <strong>Dopasowanie profilu według AI</strong> {path.probability}%
             </p>
 
-            <HorizontalCarousel desktopCardsPerView={2.33}>
+            <HorizontalCarousel
+              label={`Informacje o ścieżce — ${path.careerName}`}
+              desktopCardsPerView={2.33}
+            >
               {cards.map((card, idx) => (
                 <div
                   key={idx}
@@ -392,48 +358,46 @@ export default function CareerPathSection({
             <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-1">
-                  <div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:items-center">
-                    <h4 className="font-grotesk text-lg font-semibold">Dopasowane oferty pracy</h4>
-                    <Badge className="relative isolate overflow-hidden border border-gray-800 bg-transparent text-white hover:bg-transparent">
-                      <span className="relative z-10">Powered by NoFluffJobs</span>
-                      <span
-                        aria-hidden="true"
-                        className="motion-safe:animate-badge-shine pointer-events-none absolute inset-y-[-120%] left-[-30%] w-10 bg-linear-to-r from-transparent via-white/70 to-transparent opacity-0 blur-md motion-reduce:hidden"
-                      />
-                    </Badge>
-                  </div>
-                  <p className="font-grotesk text-xs text-gray-500">
-                    Scoring: embeddingi, umiejętności, kategoria i seniority
+                  <h4 className="font-grotesk text-lg font-semibold">Dopasowane oferty pracy</h4>
+                  <p className="text-muted-foreground text-sm">
+                    Przy dopasowaniu uwzględniamy m.in. umiejętności, branżę i poziom doświadczenia.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <Badge
-                    variant="secondary"
-                    className="bg-white/5 px-2 py-0.5 whitespace-nowrap text-gray-200"
-                  >
-                    Średnio {Math.round(matchResult?.averageMatchScore ?? 0)}%
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="border-white/10 px-2 py-0.5 whitespace-nowrap text-gray-300"
-                  >
-                    Top {matchResult?.highQualityMatches ?? 0}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="border-white/10 px-2 py-0.5 whitespace-nowrap text-gray-300"
-                  >
-                    {matchResult?.totalOffersInCategory ?? 0} w kategorii
-                  </Badge>
-                </div>
+                {!offersLoading &&
+                  !offersError &&
+                  matchResult &&
+                  matchResult.matchedOffers.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                      <Badge
+                        variant="secondary"
+                        className="text-foreground bg-white/5 px-2 py-0.5 whitespace-nowrap"
+                      >
+                        Średnio {Math.round(matchResult.averageMatchScore)}%
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className="text-foreground border-white/10 px-2 py-0.5 whitespace-nowrap"
+                      >
+                        Wysokie dopasowanie · {matchResult.highQualityMatches}
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className="text-foreground border-white/10 px-2 py-0.5 whitespace-nowrap"
+                      >
+                        {matchResult.totalOffersInCategory} w kategorii
+                      </Badge>
+                    </div>
+                  )}
               </div>
 
-              {offersError && <div className="mt-3 text-xs text-rose-200">{offersError}</div>}
+              {offersError && (
+                <div className="mt-3 text-sm text-rose-800 dark:text-rose-200">{offersError}</div>
+              )}
 
               {!offersError && matchResult?.dataQualityWarning && (
-                <div className="font-grotesk mt-3 inline-flex items-center gap-2 text-xs text-amber-200">
+                <div className="font-grotesk mt-3 inline-flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
                   <Sparkles className="h-3 w-3" />
-                  Zebrano zbyt mało danych o ofertach pracy żeby wygenerować dodatkowe statystyki
+                  Za mało ofert, aby wyświetlić dodatkowe statystyki.
                 </div>
               )}
 
@@ -459,7 +423,7 @@ export default function CareerPathSection({
               {!offersLoading &&
                 !offersError &&
                 (matchResult?.matchedOffers?.length ?? 0) === 0 && (
-                  <div className="font-grotesk mt-4 text-sm text-gray-400">
+                  <div className="font-grotesk text-muted-foreground mt-4 text-sm">
                     Brak dopasowanych ofert dla tej ścieżki.
                   </div>
                 )}

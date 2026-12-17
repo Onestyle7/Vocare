@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 
 function Slider({
   className,
+  'aria-label': label,
+  'aria-valuetext': valueText,
   defaultValue,
   value,
   min = 0,
@@ -40,6 +42,8 @@ function Slider({
       {values.map((_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
+          aria-label={label}
+          aria-valuetext={valueText}
           key={index}
           className="bg-background block size-4 shrink-0 rounded-full border-2 border-[#915EFF] shadow-sm transition-[box-shadow] hover:ring-4 hover:ring-[#915EFF]/30 focus-visible:ring-4 focus-visible:ring-[#915EFF]/30 focus-visible:outline-hidden disabled:pointer-events-none"
         />

@@ -1,11 +1,5 @@
 :root {
-  --sidebar-primary-gradient: linear-gradient(
-    90deg,
-    oklch(71.394% 0.14872 280.246) 0%,
-    oklch(69.517% 0.15945 276.305) 50%,
-    oklch(73.257% 0.14307 283.193) 77%,
-    oklch(79.205% 0.12194 299.838) 100%
-  );
+  --sidebar-primary-gradient: var(--dashboard-primary-gradient);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(73.257% 0.14307 283.193);

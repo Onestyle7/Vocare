@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 import { CACHE_TAGS } from '@/lib/tags';
 import { actionErr, actionOk } from '@/lib/types/result';
@@ -8,7 +9,7 @@ import { getUserFromCookie } from '@/lib/utils/get-user-from-cookie';
 
 import { getUserAttributesService, getUserProfileSummaryService } from './services';
 
-export async function getUserProfileSummaryQuery() {
+export const getUserProfileSummaryQuery = cache(async () => {
   const userId = getUserFromCookie(await cookies());
   if (!userId) {
     return actionErr({
@@ -25,9 +26,9 @@ export async function getUserProfileSummaryQuery() {
     (response) => actionOk(response),
     (error) => actionErr(error)
   );
-}
+});
 
-export async function getUserAttributesQuery() {
+export const getUserAttributesQuery = cache(async () => {
   const userId = getUserFromCookie(await cookies());
   if (!userId) {
     return actionErr({
@@ -44,4 +45,4 @@ export async function getUserAttributesQuery() {
     (response) => actionOk(response),
     (error) => actionErr(error)
   );
-}
+});

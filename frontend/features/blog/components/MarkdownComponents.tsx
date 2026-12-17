@@ -25,6 +25,7 @@ import {
 } from '../types';
 import { isArticleWidgetName } from '../utils/articleWidgets';
 import { getImageSizeFromTitle } from '../utils/blogUtils';
+import { ArticleTable } from './ArticleTable';
 import ArticleWidget from './ArticleWidget';
 
 export function H1(props: HeadingProps) {
@@ -118,7 +119,12 @@ export function Pre({ node, ...props }: PreProps & ExtraProps) {
     );
   }
 
-  return <pre className="bg-muted/60 my-6 overflow-x-auto rounded-xl p-4 text-sm" {...props} />;
+  return (
+    <pre
+      className="bg-muted/60 my-6 rounded-xl p-4 text-sm [overflow-wrap:anywhere] whitespace-pre-wrap"
+      {...props}
+    />
+  );
 }
 
 export function HR(props: HrProps) {
@@ -135,9 +141,9 @@ export function Em(props: EmProps) {
 
 export function Table(props: TableProps) {
   return (
-    <div className="border-border/60 my-6 overflow-x-auto rounded-xl border">
+    <ArticleTable>
       <table className="w-full border-collapse text-left text-sm" {...props} />
-    </div>
+    </ArticleTable>
   );
 }
 
@@ -156,6 +162,7 @@ export function TR(props: TableRowProps) {
 export function TH(props: TableHeaderCellProps) {
   return (
     <th
+      scope="col"
       className="text-foreground border-border/60 border-b px-4 py-3 font-semibold whitespace-nowrap"
       {...props}
     />

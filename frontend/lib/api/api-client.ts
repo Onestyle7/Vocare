@@ -95,18 +95,18 @@ export class ApiClient {
   ): Promise<Result<ApiResponse<T>, ApiError>> {
     const url = this.buildUrl(endpoint);
     const requestOptions = await this.buildRequestOptions(options);
+    // Reset links and credentials can be present in queries, headers and JSON bodies.
+    const requestLog = { method: requestOptions.method, url: url.split(/[?#]/, 1)[0] };
 
     try {
-      Logger.debug('[REQUEST LOGGER]', { url, ...requestOptions });
+      Logger.debug('[REQUEST LOGGER]', requestLog);
       const response = await fetch(url, {
         ...requestOptions,
       });
 
       if (!response.ok) {
-        Logger.debug('[RAW ERROR]', response);
-        const error = await this.handleErrorResponse(response);
-        Logger.error(...error, { url });
-        return error;
+        Logger.error('[API ERROR]', { ...requestLog, status: response.status });
+        return await this.handleErrorResponse(response);
       }
 
       const parseResult = await this.parseResponse<T>(response);
@@ -115,7 +115,7 @@ export class ApiClient {
         return err(parseResult.error);
       }
 
-      Logger.debug('[RESPONSE LOGGER]', parseResult);
+      Logger.debug('[RESPONSE LOGGER]', { ...requestLog, status: response.status });
 
       return ok({
         success: true,
@@ -123,8 +123,8 @@ export class ApiClient {
         status: response.status,
         headers: response.headers,
       });
-    } catch (error: unknown) {
-      if (error instanceof Error) console.log('ERROR_LOGGER', error.cause);
+    } catch {
+      Logger.error('[REQUEST FAILED]', requestLog);
       return err({
         type: 'UnexpectedApiError',
         message: 'Niespodziewany błąd po stronie servera',
@@ -143,6 +143,7 @@ export class ApiClient {
     } catch {}
 
     const statusCode = response.status;
+    errorDetails = { ...errorDetails, status: statusCode };
 
     switch (statusCode) {
       case 400:
@@ -221,6 +222,9 @@ export class ApiClient {
   }
 
   private async parseResponse<T>(response: Response): Promise<Result<T, ApiError>> {
+    // A successful no-content mutation has no JSON body, even if a proxy
+    // retained the content type from the request.
+    if (response.status === 204) return ok(undefined as T);
     const contentType = response.headers.get('content-type');
 
     if (contentType?.includes('application/json')) {

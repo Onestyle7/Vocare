@@ -6,7 +6,7 @@ import { useTokenBalanceContext } from '@/features/billing/components/Subscripti
 import { cn } from '@/lib/utils';
 
 const tokenBoxVariants = cva(
-  'flex items-center rounded-full border border-[#1f2026] bg-[#0f1014] transition hover:cursor-pointer hover:border-[#2a2b33]',
+  'flex items-center rounded-full border border-[#1f2026] bg-[#0f1014] text-gray-100 transition hover:cursor-pointer hover:border-[#2a2b33]',
   {
     variants: {
       size: {
@@ -44,24 +44,37 @@ export const TokenCounter = ({
   size,
   className,
 }: TokenCounterProps & React.ComponentProps<'a'>) => {
-  const { tokenBalance, subscriptionStatus } = useTokenBalanceContext();
+  const { tokenBalance, subscriptionStatus, hasActiveSubscription } = useTokenBalanceContext();
 
   const displayBalance = String(tokenBalance ?? '0');
-  const isSubscribed = subscriptionStatus === 'Active' || subscriptionStatus === 'Trialing';
+  const isSubscribed = hasActiveSubscription;
   const statusLabel = isSubscribed ? 'PRO' : 'FREE';
+  const statusDescription = {
+    None: 'Bez subskrypcji',
+    Active: 'Aktywna subskrypcja',
+    Trialing: 'Okres próbny',
+    Cancelled: 'Subskrypcja anulowana',
+    PastDue: 'Zaległa płatność',
+  }[subscriptionStatus];
 
   return (
-    <Link href="/pricing" className={cn('block', showAnimation && 'xl:mr-8', className)}>
+    <Link
+      href="/pricing"
+      aria-label={`Tokeny ${displayBalance}. Plan ${statusLabel}. ${statusDescription}. Zobacz pakiety`}
+      className={cn('block', showAnimation && 'xl:mr-8', className)}
+    >
       <div className="group relative mx-auto flex w-fit flex-col items-center">
         <div className={cn(tokenBoxVariants({ size }))}>
           <div className="flex items-center">
             Tokeny:
-            <span className="font-poppins ml-2 font-semibold text-[#915EFF]">{displayBalance}</span>
+            <span className="font-poppins ml-2 font-semibold text-violet-300">
+              {displayBalance}
+            </span>
           </div>
           {showAnimation && (
             <div className="absolute -right-8 hidden h-8 w-8 items-center justify-center rounded-full border border-[#915EFF] opacity-0 transition-all duration-300 group-hover:-right-10 group-hover:opacity-100 xl:flex">
               <Plus
-                className="text-[#915EFF] transition-transform duration-300 group-hover:rotate-90"
+                className="text-violet-300 transition-transform duration-300 group-hover:rotate-90"
                 size={14}
               />
             </div>
@@ -69,14 +82,13 @@ export const TokenCounter = ({
         </div>
 
         <div
-          className={cn(badgeVariants({ size }), isSubscribed ? 'text-[#915EFF]' : 'text-gray-400')}
+          className={cn(
+            badgeVariants({ size }),
+            isSubscribed ? 'text-violet-300' : 'text-gray-400'
+          )}
         >
           <p className={cn(size === 'small' ? 'leading-none' : 'mt-2')}>{statusLabel}</p>
         </div>
-
-        {subscriptionStatus && (
-          <span className="sr-only">Subscription status: {subscriptionStatus}</span>
-        )}
       </div>
     </Link>
   );

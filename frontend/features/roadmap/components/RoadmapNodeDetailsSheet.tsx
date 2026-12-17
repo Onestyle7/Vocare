@@ -20,19 +20,16 @@ import type { RoadmapNodeData } from '@/features/roadmap/components/RoadmapTileN
 import type { StepStatus } from '@/lib/types/roadmap';
 import { cn } from '@/lib/utils';
 
+import { stepStatusLabels } from '../stepOrder';
+
 type Props = {
   data: RoadmapNodeData | null;
   open: boolean;
+  onCloseAutoFocus?: (event: Event) => void;
   onOpenChange: (open: boolean) => void;
   onStepStatusChange?: (status: StepStatus) => void | Promise<void>;
   isStepStatusUpdating?: boolean;
 };
-
-const stepStatusLabels = {
-  NotStarted: 'Nie rozpoczęto',
-  InProgress: 'W trakcie',
-  Completed: 'Ukończono',
-} as const;
 
 const stepTypeLabels = {
   Required: 'Wymagany',
@@ -134,12 +131,12 @@ const formatMonthRange = (startMonth: number, endMonth: number) =>
   startMonth === endMonth ? `M${startMonth}` : `M${startMonth}-M${endMonth}`;
 
 const formatDurationLabel = (durationMonths: number) =>
-  durationMonths === 1 ? '1 miesiac' : `${durationMonths} mies.`;
+  durationMonths === 1 ? '1 miesiąc' : `${durationMonths} mies.`;
 
 const formatTimelineSummary = (startMonth: number, endMonth: number) =>
   startMonth === endMonth
-    ? `Zaplanowane na miesiac ${startMonth}.`
-    : `Zaplanowane od miesiaca ${startMonth} do ${endMonth}.`;
+    ? `Zaplanowano na miesiąc ${startMonth}.`
+    : `Zaplanowano od miesiąca ${startMonth} do ${endMonth}.`;
 
 const detailCardSurfaceClassName =
   'relative overflow-hidden rounded-[12px] border border-b-4 border-r-4 border-slate-200 bg-[linear-gradient(135deg,rgba(248,250,252,0.98),rgba(255,255,255,0.94)_52%,rgba(241,245,249,0.88))] shadow-xs';
@@ -212,10 +209,11 @@ const StatusHeaderButton = ({
     type="button"
     variant="outline"
     disabled={disabled}
+    aria-label={`Status kroku: ${stepStatusLabels[status]}. Zmień na: ${stepStatusLabels[getNextStepStatus(status)]}`}
     onClick={() => void onClick?.(getNextStepStatus(status))}
     className={cn(
       headerBadgeBaseClassName,
-      'hover:text-none h-auto rounded-[7px] pr-2 pl-3 transition-transform hover:-translate-y-0.5',
+      'h-auto min-h-11 rounded-[7px] pr-2 pl-3 transition-transform hover:-translate-y-0.5',
       stepStatusBadgeClassNames[status]
     )}
   >
@@ -243,10 +241,10 @@ const TimelineMetaCard = ({
     <div className="absolute top-2 right-2 h-16 w-16 rounded-full bg-slate-200/70 blur-2xl" />
 
     <div className="relative">
-      <div className="flex items-center justify-between gap-3 text-slate-500">
+      <div className="flex items-center justify-between gap-3 text-slate-600">
         <div className="flex items-center gap-2">
           <CalendarRange className="h-4 w-4" />
-          <span className="text-[11px] font-semibold uppercase">Cel osiągniesz w ciągu</span>
+          <span className="text-[11px] font-semibold uppercase">Planowany czas</span>
         </div>
       </div>
 
@@ -273,6 +271,7 @@ const TimelineMetaCard = ({
 export function RoadmapNodeDetailsSheet({
   data,
   open,
+  onCloseAutoFocus,
   onOpenChange,
   onStepStatusChange,
   isStepStatusUpdating = false,
@@ -291,14 +290,12 @@ export function RoadmapNodeDetailsSheet({
   const phaseTitle = isPhaseNode
     ? displayData.title
     : displayData?.phaseTitle?.trim() || displayData?.phase?.trim() || 'Nie przypisano';
-  const phaseLabel = displayData?.phase?.trim() || (isPhaseNode ? 'Faza' : 'Roadmap');
+  const phaseLabel = displayData?.phase?.trim() || (isPhaseNode ? 'Etap' : 'Plan kariery');
   const subtitle = displayData?.subtitle?.trim() || null;
   const description =
     displayData?.description?.trim() ||
     displayData?.summary?.trim() ||
-    (isPhaseNode
-      ? 'Ta faza nie ma jeszcze dodatkowego opisu.'
-      : 'Ten krok nie ma jeszcze dodatkowego opisu.');
+    (isPhaseNode ? 'Ten etap nie ma jeszcze opisu.' : 'Ten krok nie ma jeszcze dodatkowego opisu.');
   const topics = Array.from(
     new Set((displayData?.topics ?? []).map((topic) => topic.trim()).filter(Boolean))
   );
@@ -336,16 +333,19 @@ export function RoadmapNodeDetailsSheet({
       {displayData ? (
         <SheetContent
           side="right"
-          className="font-poppins w-full gap-0 overflow-hidden border-l border-slate-200 bg-white/95 p-0 backdrop-blur-xl data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-md"
+          showCloseButton={false}
+          onCloseAutoFocus={onCloseAutoFocus}
+          className="font-poppins w-full gap-0 overflow-y-auto overscroll-contain border-l border-slate-200 bg-white p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] wrap-anywhere text-slate-950 backdrop-blur-xl data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-md"
         >
-          <div className="flex h-full flex-col">
+          <div className="flex min-h-full flex-col">
             <SheetHeader className="relative gap-4 border-b border-slate-100 px-6 pt-5 pb-4">
               <SheetClose asChild>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute top-5 right-5 h-9 w-9 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-950"
+                  aria-label="Zamknij szczegóły"
+                  className="absolute top-3 right-3 size-11 rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-950"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -388,9 +388,9 @@ export function RoadmapNodeDetailsSheet({
                 {subtitle ? (
                   <p className="pr-12 text-sm leading-6 font-medium text-slate-900">{subtitle}</p>
                 ) : null}
-                <SheetDescription className="text-sm leading-6 font-medium text-slate-500">
+                <SheetDescription className="text-sm leading-6 font-medium text-slate-600">
                   {isPhaseNode ? (
-                    'Szczegoly fazy roadmapy.'
+                    'Szczegóły etapu planu kariery.'
                   ) : (
                     <>
                       Element przypisany do:{' '}
@@ -401,12 +401,12 @@ export function RoadmapNodeDetailsSheet({
               </div>
             </SheetHeader>
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-6 pt-4 pb-6">
+            <div className="flex-1 space-y-4 px-6 pt-4 pb-6">
               <TimelineMetaCard timelineMeta={timelineMeta} />
 
               {isPhaseNode ? (
                 <div className="rounded-[12px] border border-slate-200 bg-white p-5 shadow-[0_24px_60px_-48px_rgba(15,23,42,0.22)]">
-                  <div className="flex items-center gap-2 text-slate-500">
+                  <div className="flex items-center gap-2 text-slate-600">
                     <CircleDot className="h-4 w-4" />
                     <span className="text-[11px] font-semibold uppercase">Kroki</span>
                   </div>
@@ -458,14 +458,14 @@ export function RoadmapNodeDetailsSheet({
                     </>
                   ) : (
                     <p className="mt-4 text-[15px] leading-7 text-slate-700">
-                      Ta faza nie ma jeszcze zadnych krokow.
+                      Ten etap nie ma jeszcze kroków.
                     </p>
                   )}
                 </div>
               ) : (
                 <Card className={cn(detailCardSurfaceClassName, 'gap-0 py-0')}>
                   <CardHeader className="gap-0 px-5 py-5">
-                    <div className="flex items-center gap-2 text-slate-500">
+                    <div className="flex items-center gap-2 text-slate-600">
                       <CircleDot className="h-4 w-4" />
                       <span className="text-[11px] font-semibold uppercase">Opis</span>
                     </div>

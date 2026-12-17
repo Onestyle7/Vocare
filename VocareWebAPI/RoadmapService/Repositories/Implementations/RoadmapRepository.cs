@@ -24,6 +24,8 @@ namespace VocareWebAPI.RoadmapService.Repositories.Implementations
             var roadmap = await _context
                 .Roadmaps.Include(r => r.Phases)
                 .ThenInclude(p => p.Steps)
+                .Include(r => r.Notes)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == roadmapId);
 
             if (roadmap != null)

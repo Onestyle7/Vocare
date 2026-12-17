@@ -6,23 +6,27 @@ import { useRef } from 'react';
 
 interface HorizontalCarouselProps {
   children: React.ReactNode;
-  /** Ile px przewinąć po kliknięciu strzałki */
-  scrollByPx?: number;
+  label: string;
   /** Ile kart ma być widać jednocześnie (desktop). Np. 2.33 */
   desktopCardsPerView?: number;
 }
 
 export default function HorizontalCarousel({
   children,
-  scrollByPx = 520,
+  label,
   desktopCardsPerView = 2.33,
 }: HorizontalCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: 'left' | 'right') => {
-    if (!trackRef.current) return;
-    const delta = dir === 'left' ? -scrollByPx : scrollByPx;
-    trackRef.current.scrollBy({ left: delta, behavior: 'smooth' });
+    const track = trackRef.current;
+    if (!track) return;
+    const step = track.firstElementChild?.getBoundingClientRect().width || track.clientWidth;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({
+      left: dir === 'left' ? -step : step,
+      behavior: reduced ? 'instant' : 'smooth',
+    });
   };
 
   return (
@@ -39,7 +43,19 @@ export default function HorizontalCarousel({
       {/* TOR */}
       <div
         ref={trackRef}
-        className="no-scrollbar flex w-full max-w-full snap-x snap-mandatory overflow-x-auto px-1"
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (
+            event.target !== event.currentTarget ||
+            (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+          )
+            return;
+          event.preventDefault();
+          scroll(event.key === 'ArrowLeft' ? 'left' : 'right');
+        }}
+        className="no-scrollbar focus-visible:outline-action-link flex w-full max-w-full snap-x snap-mandatory overflow-x-auto px-1 focus-visible:outline-2 focus-visible:-outline-offset-2 dark:focus-visible:outline-violet-300"
         style={{
           width: '100%',
           maxWidth: '100%',
@@ -51,15 +67,15 @@ export default function HorizontalCarousel({
       {/* Strzałki – wewnątrz kontenera, desktop only */}
       <button
         onClick={() => scroll('left')}
-        className="bg-background/80 absolute top-1/2 left-1 z-10 hidden -translate-y-1/2 rounded-full border p-2 shadow md:block"
-        aria-label="Prev"
+        className="bg-background/80 absolute top-1/2 left-1 z-10 hidden size-11 -translate-y-1/2 rounded-full border p-2 shadow md:grid md:place-items-center"
+        aria-label="Poprzednia karta"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
       <button
         onClick={() => scroll('right')}
-        className="bg-background/80 absolute top-1/2 right-1 z-10 hidden -translate-y-1/2 rounded-full border p-2 shadow md:block"
-        aria-label="Next"
+        className="bg-background/80 absolute top-1/2 right-1 z-10 hidden size-11 -translate-y-1/2 rounded-full border p-2 shadow md:grid md:place-items-center"
+        aria-label="Następna karta"
       >
         <ChevronRight className="h-5 w-5" />
       </button>

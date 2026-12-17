@@ -2,8 +2,8 @@ import AssistantSkeleton from '@/features/assistant/components/AssistantSkeleton
 
 export default function Loading() {
   return (
-    <main>
+    <div role="status" aria-label="Wczytywanie">
       <AssistantSkeleton />
-    </main>
+    </div>
   );
 }

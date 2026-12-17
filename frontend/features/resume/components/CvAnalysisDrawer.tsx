@@ -3,15 +3,15 @@
 import {
   AlertCircle,
   ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
+  ChevronDown,
   CircleHelp,
   LoaderCircle,
   X,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Cell, Pie, PieChart } from 'recharts';
 
 import {
@@ -48,7 +48,8 @@ interface CvAnalysisDrawerProps {
   targetPosition?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onNavigateToSection: (sectionId: string) => void;
+  activeSection?: string | null;
+  onNavigateToSection: (sectionId: AnalysisEditTarget, sectionName: string) => void;
 }
 
 const SECTION_LABELS: Record<string, string> = {
@@ -64,7 +65,18 @@ const SECTION_LABELS: Record<string, string> = {
 
 const ANALYZE_CV_PRICE = 10;
 
-const SECTION_FORM_IDS: Record<string, string> = {
+export type AnalysisEditTarget =
+  | 'profile'
+  | 'experience'
+  | 'education'
+  | 'certificates'
+  | 'skills'
+  | 'languages'
+  | 'projects'
+  | 'social'
+  | 'target';
+
+const SECTION_FORM_IDS: Record<string, AnalysisEditTarget> = {
   Basics: 'profile',
   Work: 'experience',
   Education: 'education',
@@ -72,7 +84,18 @@ const SECTION_FORM_IDS: Record<string, string> = {
   Skills: 'skills',
   Languages: 'languages',
   Projects: 'projects',
-  Social: 'contact',
+  Social: 'social',
+};
+
+const EDIT_LABELS: Record<string, string> = {
+  Basics: 'Edytuj podsumowanie',
+  Work: 'Edytuj doświadczenie',
+  Education: 'Edytuj wykształcenie',
+  Certificates: 'Edytuj certyfikaty',
+  Skills: 'Edytuj umiejętności',
+  Languages: 'Edytuj języki',
+  Projects: 'Edytuj projekty',
+  Social: 'Edytuj linki i portfolio',
 };
 
 const OVERALL_SCORE_CHART_CONFIG = {
@@ -97,18 +120,20 @@ const scoreBarColor = (score: number) => {
 };
 
 const scoreMeta = (score: number) => {
-  if (score < 40) return { label: 'Wymaga uzupełnienia', color: 'text-rose-600' };
-  if (score < 70) return { label: 'Dobry fundament', color: 'text-amber-600' };
-  if (score < 85) return { label: 'Dobre CV', color: 'text-[#915EFF]' };
-  return { label: 'Bardzo mocne CV', color: 'text-emerald-600' };
+  if (score < 40) return { label: 'Wymaga uzupełnienia', color: 'text-rose-700' };
+  if (score < 70) return { label: 'Dobry fundament', color: 'text-amber-800' };
+  if (score < 85) return { label: 'Dobre CV', color: 'text-action-link' };
+  return { label: 'Bardzo mocne CV', color: 'text-emerald-800' };
 };
 
-const ScoreBar = ({ score }: { score: number }) => {
+const ScoreBar = ({ score, label }: { score: number; label: string }) => {
   const safeScore = clampScore(score);
   return (
     <div
       className="h-2 overflow-hidden rounded-full bg-slate-200"
       role="progressbar"
+      aria-label={label}
+      aria-valuetext={`${safeScore} na 100`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={safeScore}
@@ -123,6 +148,8 @@ const ScoreBar = ({ score }: { score: number }) => {
 
 export function CvAnalysisDrawer({
   cvId,
+  cvName,
+  activeSection,
   targetPosition,
   open,
   onOpenChange,
@@ -135,6 +162,18 @@ export function CvAnalysisDrawer({
   const [error, setError] = useState<string | null>(null);
   const { tokenBalance, hasActiveSubscription } = useTokenBalanceContext();
 
+  const pendingEdit = useRef<{ target: AnalysisEditTarget; name: string } | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const activeDetails = useRef<HTMLDetailsElement>(null);
+  const targetAction = useRef<HTMLButtonElement>(null);
+  const [reload, setReload] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const requestEdit = (target: AnalysisEditTarget, name: string) => {
+    pendingEdit.current = { target, name };
+    onOpenChange(false);
+  };
+
   const hasEnoughTokens =
     hasActiveSubscription || (typeof tokenBalance === 'number' && tokenBalance >= ANALYZE_CV_PRICE);
 
@@ -144,6 +183,7 @@ export function CvAnalysisDrawer({
     let active = true;
     const loadAnalysis = async () => {
       setIsLoading(true);
+      setLoadFailed(false);
       setError(null);
       const [loadError, result] = await getCvAnalysisCommand(cvId);
       if (!active) return;
@@ -151,6 +191,8 @@ export function CvAnalysisDrawer({
       if (loadError?.type === 'NotFound') {
         setAnalysis(null);
       } else if (loadError) {
+        setLoadFailed(true);
+        setAnalysis(null);
         setError('Nie udało się pobrać ostatniej analizy. Spróbuj ponownie.');
       } else {
         setAnalysis(result);
@@ -162,7 +204,20 @@ export function CvAnalysisDrawer({
     return () => {
       active = false;
     };
-  }, [cvId, open]);
+  }, [cvId, open, reload]);
+
+  useEffect(() => {
+    if (!open || !analysis || isLoading || isAnalyzing || !activeSection) return;
+    const frame = requestAnimationFrame(() => {
+      const details = activeDetails.current;
+      if (details) details.open = true;
+      const focus =
+        activeSection === 'target' ? targetAction.current : details?.querySelector('summary');
+      focus?.focus({ preventScroll: true });
+      focus?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, analysis, isLoading, isAnalyzing, activeSection]);
 
   const handleAnalyze = async () => {
     if (!cvId || isAnalyzing) return;
@@ -187,6 +242,14 @@ export function CvAnalysisDrawer({
     void handleAnalyze();
   };
 
+  const currentTarget = targetPosition?.trim();
+  const analyzedTarget = analysis?.analyzedTargetPosition;
+  const hasMatchingScore =
+    currentTarget &&
+    analysis &&
+    (analyzedTarget == null ? analysis.targetPositionScore > 0 : analyzedTarget === currentTarget);
+  const analyzedAt = analysis?.analyzedAt ? new Date(analysis.analyzedAt) : null;
+
   const overallScore = clampScore(analysis?.overallScore ?? 0);
   const meta = scoreMeta(overallScore);
   const sections = [...(analysis?.sectionScores ?? [])].sort(
@@ -197,37 +260,55 @@ export function CvAnalysisDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        showCloseButton={false}
+        onOpenAutoFocus={() => {
+          trigger.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const edit = pendingEdit.current;
+          pendingEdit.current = null;
+          if (edit) onNavigateToSection(edit.target, edit.name);
+          else trigger.current?.focus();
+        }}
         className="font-poppins w-[min(94vw,480px)] gap-0 overflow-hidden border-l border-slate-200 bg-white p-0 text-slate-950 sm:max-w-120"
       >
         <SheetHeader className="border-b border-slate-200 bg-white px-6 py-5 text-left">
           <SheetTitle className="pr-10 text-xl font-medium text-slate-950">
             Analiza jakości CV
           </SheetTitle>
-          <SheetDescription className="text-slate-500">
-            {targetPosition ? `${targetPosition}` : ''}
+          <SheetDescription className="pr-10 break-words text-slate-600">
+            {cvName}
+            {analyzedAt && !Number.isNaN(analyzedAt.getTime()) && !isLoading && (
+              <time className="mt-1 block text-xs" dateTime={analyzedAt.toISOString()}>
+                Ostatnia analiza{' '}
+                {analyzedAt.toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })}
+              </time>
+            )}
           </SheetDescription>
         </SheetHeader>
 
         <SheetClose asChild>
           <button
             type="button"
-            className="absolute top-4 right-4 z-10 flex size-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
+            className="absolute top-4 right-4 z-10 flex size-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
             aria-label="Zamknij analizę CV"
           >
             <X className="size-5" />
           </button>
         </SheetClose>
 
-        <div className="flex-1 overflow-y-auto bg-white px-6 py-6 text-slate-950">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-6 py-6 text-slate-950">
           {isLoading ? (
             <div className="flex min-h-80 flex-col items-center justify-center text-center">
-              <LoaderCircle className="mb-4 size-8 animate-spin text-[#915EFF]" />
+              <LoaderCircle className="text-action-link mb-4 size-8 animate-spin" />
               <p className="font-medium">Pobieramy ostatnią analizę…</p>
             </div>
           ) : isAnalyzing ? (
             <div className="flex min-h-80 flex-col items-center justify-center text-center">
               <div className="mb-5 rounded-full bg-[#915EFF]/10 p-4">
-                <LoaderCircle className="size-8 animate-spin text-[#915EFF]" />
+                <LoaderCircle className="text-action-link size-8 animate-spin" />
               </div>
               <h3 className="text-lg font-semibold">Analizujemy Twoje CV</h3>
               <p className="mt-2 max-w-xs text-sm leading-6 text-slate-600">
@@ -235,19 +316,19 @@ export function CvAnalysisDrawer({
                 Zajmie to do minuty.
               </p>
             </div>
-          ) : analysis ? (
+          ) : loadFailed ? null : analysis ? (
             <div className="space-y-7">
               <section
                 className="rounded-2xl border border-[#915EFF]/20 bg-[#FAF8FF] px-5 py-6 text-center"
                 aria-label={`Wynik ogólny: ${overallScore} na 100. ${meta.label}`}
               >
                 <p className="text-sm font-medium text-slate-600">Wynik ogólny</p>
-                <div className="relative mx-auto mt-2 size-52">
+                <div aria-hidden="true" className="relative mx-auto mt-2 size-52">
                   <ChartContainer
                     config={OVERALL_SCORE_CHART_CONFIG}
                     className="aspect-square size-full"
                   >
-                    <PieChart accessibilityLayer>
+                    <PieChart accessibilityLayer={false}>
                       <Pie
                         data={[
                           { name: 'score', value: overallScore },
@@ -276,9 +357,9 @@ export function CvAnalysisDrawer({
                       <span className="text-5xl font-semibold tracking-tight text-slate-950">
                         {overallScore}
                       </span>
-                      <span className="text-base font-medium text-slate-500">/100</span>
+                      <span className="text-base font-medium text-slate-600">/100</span>
                     </div>
-                    <span className="mt-1 text-xs text-slate-500">punktów</span>
+                    <span className="mt-1 text-xs text-slate-600">punktów</span>
                   </div>
                 </div>
                 <div className="mt-2 flex items-center justify-center gap-1.5">
@@ -287,7 +368,7 @@ export function CvAnalysisDrawer({
                     <HoverCardTrigger asChild>
                       <button
                         type="button"
-                        className="flex size-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white hover:text-[#915EFF] focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
+                        className="hover:text-action-link flex size-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
                         aria-label="Jak działa ocena jakości CV?"
                       >
                         <CircleHelp className="size-4" />
@@ -305,23 +386,23 @@ export function CvAnalysisDrawer({
                       </p>
                       <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="font-medium text-rose-600">Wymaga uzupełnienia</span>
-                          <span className="text-slate-500">0–39</span>
+                          <span className="font-medium text-rose-700">Wymaga uzupełnienia</span>
+                          <span className="text-slate-600">0–39</span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
-                          <span className="font-medium text-amber-600">Dobry fundament</span>
-                          <span className="text-slate-500">40–69</span>
+                          <span className="font-medium text-amber-800">Dobry fundament</span>
+                          <span className="text-slate-600">40–69</span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
-                          <span className="font-medium text-[#915EFF]">Dobre CV</span>
-                          <span className="text-slate-500">70–84</span>
+                          <span className="text-action-link font-medium">Dobre CV</span>
+                          <span className="text-slate-600">70–84</span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
-                          <span className="font-medium text-emerald-600">Bardzo mocne CV</span>
-                          <span className="text-slate-500">85–100</span>
+                          <span className="font-medium text-emerald-800">Bardzo mocne CV</span>
+                          <span className="text-slate-600">85–100</span>
                         </div>
                       </div>
-                      <p className="mt-3 text-[11px] leading-4 text-slate-500">
+                      <p className="mt-3 text-[11px] leading-4 text-slate-600">
                         To ocena jakości treści, a nie gwarancja przejścia przez konkretny system
                         ATS.
                       </p>
@@ -330,7 +411,7 @@ export function CvAnalysisDrawer({
                 </div>
               </section>
 
-              {targetPosition ? (
+              {hasMatchingScore ? (
                 <section className="rounded-xl border border-slate-200 bg-white p-4">
                   <div className="mb-3 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2 text-sm font-medium">
@@ -340,17 +421,36 @@ export function CvAnalysisDrawer({
                       {clampScore(analysis.targetPositionScore)}/100
                     </span>
                   </div>
-                  <ScoreBar score={analysis.targetPositionScore} />
-                  <p className="mt-2 truncate text-xs text-slate-500">{targetPosition}</p>
+                  <ScoreBar
+                    label="Dopasowanie do stanowiska"
+                    score={analysis.targetPositionScore}
+                  />
+                  <p className="mt-2 truncate text-xs text-slate-600">
+                    {analyzedTarget ?? 'Stanowisko z poprzedniej analizy'}
+                  </p>
                 </section>
               ) : (
                 <section className="flex gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
-                  <BriefcaseBusiness className="mt-0.5 size-5 shrink-0 text-[#915EFF]" />
+                  <BriefcaseBusiness className="text-action-link mt-0.5 size-5 shrink-0" />
                   <div>
-                    <p className="text-sm font-medium">Brak stanowiska docelowego</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-600">
-                      Uzupełnij je w danych CV, aby otrzymać ocenę dopasowania.
+                    <p className="text-sm font-medium">
+                      {currentTarget
+                        ? 'Brak aktualnej oceny dopasowania'
+                        : 'Brak stanowiska docelowego'}
                     </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                      {currentTarget
+                        ? 'Po zapisaniu CV możesz ponownie przeanalizować dopasowanie do tego stanowiska.'
+                        : 'Uzupełnij je w danych CV, aby otrzymać ocenę dopasowania.'}
+                    </p>
+                    <button
+                      ref={targetAction}
+                      type="button"
+                      className="text-action-link min-h-11 cursor-pointer text-sm font-medium underline underline-offset-4"
+                      onClick={() => requestEdit('target', 'target')}
+                    >
+                      {currentTarget ? 'Edytuj stanowisko' : 'Ustaw stanowisko'}
+                    </button>
                   </div>
                 </section>
               )}
@@ -364,7 +464,7 @@ export function CvAnalysisDrawer({
                         key={`${improvement}-${index}`}
                         className="flex gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4 text-slate-800"
                       >
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#915EFF] text-xs font-semibold text-white">
+                        <span className="bg-action-primary flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
                           {index + 1}
                         </span>
                         <p className="text-sm leading-6">{improvement}</p>
@@ -380,19 +480,10 @@ export function CvAnalysisDrawer({
                   {sections.map((section, index) => (
                     <details
                       key={`${section.sectionName}-${index}`}
+                      ref={activeSection === section.sectionName ? activeDetails : undefined}
                       className="group rounded-xl border border-slate-200 bg-white p-4 text-slate-900 transition-colors open:bg-slate-50 hover:border-[#915EFF]/40"
                     >
-                      <summary
-                        className="cursor-pointer list-none text-left focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:ring-offset-4 focus-visible:outline-none"
-                        onClick={(event) => {
-                          const details = event.currentTarget.parentElement as HTMLDetailsElement;
-                          const isCurrentlyOpen = details.open;
-                          if (isCurrentlyOpen) return;
-
-                          const formSectionId = SECTION_FORM_IDS[section.sectionName];
-                          if (formSectionId) onNavigateToSection(formSectionId);
-                        }}
-                      >
+                      <summary className="cursor-pointer list-none text-left focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:ring-offset-4 focus-visible:outline-none">
                         <div className="flex items-center justify-between gap-4">
                           <span className="text-sm font-medium">
                             {SECTION_LABELS[section.sectionName] ?? section.sectionName}
@@ -401,11 +492,17 @@ export function CvAnalysisDrawer({
                             <span className="text-sm font-semibold">
                               {clampScore(section.score)}/100
                             </span>
-                            <ArrowUpRight className="size-4 transition-transform duration-300 ease-out group-open:rotate-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <ChevronDown
+                              aria-hidden="true"
+                              className="size-4 transition-transform group-open:rotate-180"
+                            />
                           </div>
                         </div>
                         <div className="mt-3">
-                          <ScoreBar score={section.score} />
+                          <ScoreBar
+                            label={SECTION_LABELS[section.sectionName] ?? section.sectionName}
+                            score={section.score}
+                          />
                         </div>
                       </summary>
                       {section.insights.length > 0 && (
@@ -418,19 +515,31 @@ export function CvAnalysisDrawer({
                           ))}
                         </ul>
                       )}
+                      {SECTION_FORM_IDS[section.sectionName] && (
+                        <button
+                          type="button"
+                          className="text-action-link mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium underline underline-offset-4"
+                          onClick={() =>
+                            requestEdit(SECTION_FORM_IDS[section.sectionName], section.sectionName)
+                          }
+                        >
+                          {EDIT_LABELS[section.sectionName]}
+                          <ArrowRight className="size-4" aria-hidden="true" />
+                        </button>
+                      )}
                     </details>
                   ))}
                 </div>
               </section>
 
-              <p className="text-xs leading-5 text-slate-500">
+              <p className="text-xs leading-5 text-slate-600">
                 Ocena dotyczy treści CV. Nie jest gwarancją przejścia przez konkretny system ATS.
               </p>
               <Button
-                className="w-full bg-[#915EFF] text-white hover:bg-[#713ae8] hover:text-white"
+                className="bg-action-primary w-full text-white hover:bg-[#713ae8] hover:text-white"
                 onClick={() => setIsCostDialogOpen(true)}
               >
-                <Image src={ai_magic} width={20} height={20} alt="ai-analysys" className="invert" />
+                <Image src={ai_magic} width={20} height={20} alt="" className="invert" />
                 Analizuj ponownie
               </Button>
             </div>
@@ -442,18 +551,21 @@ export function CvAnalysisDrawer({
                 trzy najważniejsze poprawki.
               </p>
               <Button
-                className="mt-6 bg-[#915EFF] text-white hover:bg-[#713ae8] hover:text-white"
+                className="bg-action-primary mt-6 text-white hover:bg-[#713ae8] hover:text-white"
                 onClick={() => setIsCostDialogOpen(true)}
                 disabled={!cvId}
               >
-                <Image src={ai_magic} width={20} height={20} alt="ai-analysys" className="invert" />
+                <Image src={ai_magic} width={20} height={20} alt="" className="invert" />
                 Analizuj CV
               </Button>
             </div>
           )}
 
           {error && !isLoading && !isAnalyzing && (
-            <div className="mt-5 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            <div
+              role="alert"
+              className="mt-5 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800"
+            >
               <AlertCircle className="mt-0.5 size-5 shrink-0" />
               <div>
                 <p className="text-sm leading-5">{error}</p>
@@ -461,7 +573,7 @@ export function CvAnalysisDrawer({
                   variant="outline"
                   size="sm"
                   className="mt-3 border-rose-300 bg-white text-rose-800 hover:bg-rose-100 hover:text-rose-900"
-                  onClick={() => setIsCostDialogOpen(true)}
+                  onClick={() => (loadFailed ? setReload((n) => n + 1) : setIsCostDialogOpen(true))}
                 >
                   Spróbuj ponownie
                 </Button>
@@ -480,10 +592,10 @@ export function CvAnalysisDrawer({
             <AlertDialogDescription className="text-center text-slate-700">
               {!hasActiveSubscription ? (
                 <>
-                  Zostanie pobrane <b className="text-[#915EFF]">{ANALYZE_CV_PRICE} tokenów</b> z
+                  Zostanie pobrane <b className="text-action-link">{ANALYZE_CV_PRICE} tokenów</b> z
                   Twojego konta.
                   {!hasEnoughTokens && (
-                    <span className="mt-2 block font-medium text-rose-600">
+                    <span className="mt-2 block font-medium text-rose-700">
                       Niewystarczające saldo ({tokenBalance}/{ANALYZE_CV_PRICE} tokenów)
                     </span>
                   )}
@@ -502,19 +614,20 @@ export function CvAnalysisDrawer({
             </AlertDialogCancel>
 
             {!hasEnoughTokens ? (
-              <Link href="/pricing">
-                <AlertDialogAction
-                  className="group bg-[#915EFF] text-white hover:bg-[#7b4ee0] hover:text-white"
-                  onClick={() => setIsCostDialogOpen(false)}
-                >
+              <AlertDialogAction
+                asChild
+                className="group bg-action-primary text-white hover:bg-[#7b4ee0] hover:text-white"
+                onClick={() => setIsCostDialogOpen(false)}
+              >
+                <Link href="/pricing">
                   Zdobądź tokeny
                   <ArrowRight className="scale-90 transition-transform group-hover:translate-x-1" />
-                </AlertDialogAction>
-              </Link>
+                </Link>
+              </AlertDialogAction>
             ) : (
               <AlertDialogAction
                 onClick={handleConfirmAnalyze}
-                className="bg-[#915EFF] text-white hover:bg-[#7b4ee0] hover:text-white"
+                className="bg-action-primary text-white hover:bg-[#7b4ee0] hover:text-white"
               >
                 Analizuj
                 <Image src={ai_magic} width={16} height={16} alt="" className="invert" />

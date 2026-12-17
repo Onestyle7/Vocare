@@ -26,10 +26,10 @@ export default function PreferencesPage() {
         <header className="mb-10">
           <Link
             href="/"
-            className="bg-background hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50 mb-4 inline-flex items-center justify-center gap-2 rounded-md border p-2 text-sm font-medium shadow-xs transition-all"
+            className="mb-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border bg-neutral-900 p-2 text-sm font-medium text-neutral-100 shadow-xs transition-all hover:bg-neutral-800"
           >
             <ArrowLeft className="h-4 w-4" />
-            Powrót
+            Strona główna
           </Link>
 
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
@@ -53,7 +53,7 @@ export default function PreferencesPage() {
           />
         </main>
 
-        <footer className="mt-16 border-t border-neutral-800 pt-6 text-xs text-neutral-500">
+        <footer className="mt-16 border-t border-neutral-800 pt-6 text-xs text-neutral-400">
           © {new Date().getFullYear()} Vocare. Wszelkie prawa zastrzeżone.
         </footer>
       </div>

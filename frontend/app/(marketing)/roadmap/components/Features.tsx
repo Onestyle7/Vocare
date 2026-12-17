@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 
 import Button from '@/components/ui/assistant-button';
+import { TOOL_DESTINATIONS } from '@/features/auth/tool-destination';
 import { arrow_icon } from '@/features/marketing/constants';
 
 export const roadmap_cylinder = '/roadmap/roadmap_cylinder.svg';
@@ -124,7 +125,7 @@ const Features = () => {
   }, []);
 
   return (
-    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 sm:p-5">
+    <div className="font-poppins flex flex-col bg-[#0F1013] p-3 text-[#F1F4FF] sm:p-5">
       <div className="relative mx-auto flex w-full max-w-none flex-col overflow-hidden rounded-3xl 2xl:max-w-7xl">
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-12 sm:px-8 sm:py-16 md:px-12 lg:px-16 lg:py-20 2xl:py-24">
           <div className="flex flex-col items-center space-y-6 sm:space-y-7 lg:space-y-8">
@@ -137,14 +138,14 @@ const Features = () => {
               <span className="opacity-[0.79]">w Projektowaniu Roadmap</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-75 sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Nie zostawiaj swojej przyszłości przypadkowi. Na podstawie wybranej ścieżki kariery,
               nasz algorytm tworzy spersonalizowaną roadmapę. Dopasuj horyzont czasowy i zyskaj
               przejrzysty przewodnik, który wskaże Ci kolejne kroki.
             </p>
 
             <Button
-              href="/dashboard"
+              href={TOOL_DESTINATIONS['/roadmap']}
               variant="secondary"
               size="sm"
               icon={<Image src={arrow_icon} alt="expand" width={20} height={20} />}
@@ -152,18 +153,18 @@ const Features = () => {
               className="lg:h-13 lg:px-6 lg:text-[15px]"
             >
               <span className="cursor-pointer bg-[linear-gradient(180deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)] bg-clip-text text-transparent">
-                Wygeneruj roadmape
+                Otwórz plan kariery
               </span>
             </Button>
           </div>
 
-          <div className="hidden md:block">
+          <div className="hidden min-w-0 lg:block">
             <div
               ref={diagramRef}
               className="mt-16 w-full overflow-x-auto pb-8 sm:mt-24"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              <div className="relative mx-auto aspect-[2.2/1] max-w-5xl min-w-[800px]">
+              <div className="relative mx-auto aspect-[2.2/1] w-full max-w-5xl">
                 <svg
                   ref={svgRef}
                   viewBox="0 0 1000 500"
@@ -323,7 +324,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 1. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-75 sm:text-[14px]">
                 Wskaż kierunek kariery z wygenerowanych propozycji
               </p>
             </div>
@@ -341,7 +342,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 2. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-75 sm:text-[14px]">
                 kwartał, rok, dwa lata - wybierz perspektywę, która Ci pasuje
               </p>
             </div>
@@ -359,7 +360,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 3. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-75 sm:text-[14px]">
                 Otrzymasz konkretne zadania, zasoby i kamienie milowe
               </p>
             </div>

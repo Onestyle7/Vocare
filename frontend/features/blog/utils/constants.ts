@@ -80,20 +80,14 @@ export const isBlogCategorySlug = (value: string): value is BlogCategorySlug =>
   Object.prototype.hasOwnProperty.call(BLOG_CATEGORIES, value);
 
 export const FUSE_OPTIONS = {
-  // isCaseSensitive: false,
-  // includeScore: false,
-  // ignoreDiacritics: false,
-  // shouldSort: true,
-  // includeMatches: false,
-  // findAllMatches: false,
   minMatchCharLength: 2,
-  // location: 0,
-  threshold: 0.8,
-  limit: 100,
-  // distance: 100,
-  // useExtendedSearch: false,
-  // ignoreLocation: false,
-  // ignoreFieldNorm: false,
-  // fieldNormWeight: 1,
-  keys: ['title', 'description', 'estimatedReadTime', 'date', 'category', 'tags'],
+  threshold: 0.3,
+  ignoreLocation: true,
+  ignoreDiacritics: true,
+  keys: [
+    { name: 'title', weight: 0.53 },
+    { name: 'tags', weight: 0.24 },
+    { name: 'description', weight: 0.17 },
+    { name: 'category', weight: 0.06 },
+  ],
 };

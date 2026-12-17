@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: mocks.replace }),
+  useRouter: () => ({ replace: mocks.replace, refresh: vi.fn() }),
 }));
 
 vi.mock('@/features/auth/dal/commands', () => ({
@@ -163,5 +163,36 @@ describe('LegalConsentModal', () => {
     expect(onLogout).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('token')).toBeNull();
     expect(mocks.replace).toHaveBeenCalledWith('/sign-in');
+  });
+});
+
+describe('mandatory documents and optional cookies', () => {
+  it('only shows the unmodified cookie choice after a successful mandatory decision', async () => {
+    const { AuthProvider } = await import('@/features/auth/components/AuthProvider');
+    const { CookieBannerProvider } = await import('../components/CookieBannerProvider');
+    const { LegalConsentProvider } = await import('../components/LegalConsentProvider');
+    mocks.acceptLegalConsents.mockResolvedValueOnce([{ message: 'Błąd zapisu' }, null]);
+    render(
+      <AuthProvider isAuthenticated>
+        <CookieBannerProvider>
+          <LegalConsentProvider initialPendingDocuments={documents}>
+            <main />
+          </LegalConsentProvider>
+        </CookieBannerProvider>
+      </AuthProvider>
+    );
+
+    expect(screen.queryByText('Cenimy Twoją prywatność')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Wyloguj się' })).toBeTruthy();
+    for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box);
+    const submit = screen.getByRole('button', { name: 'Akceptuję i przechodzę do serwisu' });
+    fireEvent.click(submit);
+    await screen.findByText('Błąd zapisu');
+    expect(screen.queryByText('Cenimy Twoją prywatność')).toBeNull();
+
+    fireEvent.click(submit);
+    expect(await screen.findByRole('button', { name: 'Tylko niezbędne' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.cookie).not.toContain('granted');
   });
 });

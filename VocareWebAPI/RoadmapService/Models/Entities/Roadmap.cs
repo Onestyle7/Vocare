@@ -33,6 +33,8 @@ namespace VocareWebAPI.RoadmapService.Models.Entities
         //Fazy
         public List<RoadmapPhase> Phases { get; set; } = new();
 
+        public List<RoadmapNote> Notes { get; set; } = new();
+
         // METEDATA
         public string? HangfireJobId { get; set; }
         public string? FailureReason { get; set; }

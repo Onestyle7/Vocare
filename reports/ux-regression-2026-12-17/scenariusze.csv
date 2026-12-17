@@ -1,0 +1,217 @@
+obszar,identyfikator_próby,wynik
+Blog,article1440,OK
+Blog,article320,OK
+Blog,article390,OK
+Blog,blog1440,OK
+Blog,blog320,OK
+Blog,blog390,OK
+Blog,category1440,OK
+Blog,category320,OK
+Blog,category390,OK
+Blog,promo1440,OK
+Blog,promo320,OK
+Blog,promo390,OK
+Blog,retry390,OK
+Blog,search390,OK
+Blog,second1440,OK
+Blog,second320,OK
+Blog,second390,OK
+Nawigacja i cennik,blogIn1440,OK
+Nawigacja i cennik,blogIn390,OK
+Nawigacja i cennik,blogOut1440,OK
+Nawigacja i cennik,discount390,OK
+Nawigacja i cennik,emptyPlan390,OK
+Nawigacja i cennik,failPlan390,OK
+Nawigacja i cennik,homeIn1280,OK
+Nawigacja i cennik,homeIn390,OK
+Nawigacja i cennik,homeOut390,OK
+Nawigacja i cennik,priceIn1280,OK
+Nawigacja i cennik,priceIn1440,OK
+Nawigacja i cennik,priceIn390,OK
+Nawigacja i cennik,priceOut1280,OK
+Nawigacja i cennik,priceOut768,OK
+Nawigacja i cennik,pricing320,OK
+Nawigacja i cennik,pricing390,OK
+Nawigacja i cennik,trial390,OK
+Przejścia i fokus,edit 1440,OK
+Przejścia i fokus,edit 390,OK
+Przejścia i fokus,home 1440,OK
+Przejścia i fokus,home 390,OK
+Przejścia i fokus,plans 1440,OK
+Przejścia i fokus,plans 390,OK
+Przejścia i fokus,target 1440,OK
+Przejścia i fokus,target 390,OK
+CV i plany kariery,move 1440,OK
+CV i plany kariery,planEmpty 1440,OK
+CV i plany kariery,planEmpty 390,OK
+CV i plany kariery,planFail 1440,OK
+CV i plany kariery,planFail 390,OK
+CV i plany kariery,planForm 1440,OK
+CV i plany kariery,planForm 390,OK
+CV i plany kariery,print 1440,OK
+CV i plany kariery,print 390,OK
+Plany i rozliczenia,active,OK
+Plany i rozliczenia,discount,OK
+Plany i rozliczenia,fail,OK
+Plany i rozliczenia,guest,OK
+Plany i rozliczenia,trial,OK
+Oczekiwanie na rekomendacje,wait,OK
+Regresja wcześniejszych poprawek,active-user,OK
+Regresja wcześniejszych poprawek,assistant-no-tokens,OK
+Regresja wcześniejszych poprawek,cv-cost-full,OK
+Regresja wcześniejszych poprawek,cv-cost-premium6,OK
+Regresja wcześniejszych poprawek,cv-cost-trial6,OK
+Regresja wcześniejszych poprawek,cv-link,OK
+Regresja wcześniejszych poprawek,dashbadprofile390,OK
+Regresja wcześniejszych poprawek,dashempty1440,OK
+Regresja wcześniejszych poprawek,dashempty360,OK
+Regresja wcześniejszych poprawek,dashfull1440,OK
+Regresja wcześniejszych poprawek,dashpartial390,OK
+Regresja wcześniejszych poprawek,dashpaymentFail390,OK
+Regresja wcześniejszych poprawek,emptyReport,OK
+Regresja wcześniejszych poprawek,expired,OK
+Regresja wcześniejszych poprawek,hero-,OK
+Regresja wcześniejszych poprawek,hero-assistant,OK
+Regresja wcześniejszych poprawek,hero-market-analysis,OK
+Regresja wcześniejszych poprawek,hero-resume-creator,OK
+Regresja wcześniejszych poprawek,hero-roadmap,OK
+Regresja wcześniejszych poprawek,limits,OK
+Regresja wcześniejszych poprawek,manual-profile,OK
+Regresja wcześniejszych poprawek,missing,OK
+Regresja wcześniejszych poprawek,not-found,OK
+Regresja wcześniejszych poprawek,pdf-limit,OK
+Regresja wcześniejszych poprawek,profile-offline-assets,OK
+Regresja wcześniejszych poprawek,recovery1,OK
+Regresja wcześniejszych poprawek,recovery2,OK
+Regresja wcześniejszych poprawek,recovery3,OK
+Regresja wcześniejszych poprawek,recovery4,OK
+Regresja wcześniejszych poprawek,required,OK
+Regresja wcześniejszych poprawek,roadmap-menu767,OK
+Regresja wcześniejszych poprawek,roadmap-menu768,OK
+Regresja wcześniejszych poprawek,roadmap-menu769,OK
+Regresja wcześniejszych poprawek,roadmap-menu820,OK
+Regresja wcześniejszych poprawek,salary1440,OK
+Regresja wcześniejszych poprawek,salary360,OK
+Regresja wcześniejszych poprawek,slow-payment,OK
+Tytuły i główna treść,assistant1440,OK
+Tytuły i główna treść,assistant390,OK
+Tytuły i główna treść,blog1440,OK
+Tytuły i główna treść,blog390,OK
+Tytuły i główna treść,dashboard-assistant1440,OK
+Tytuły i główna treść,dashboard-assistant390,OK
+Tytuły i główna treść,dashboard-market-analysis1440,OK
+Tytuły i główna treść,dashboard-market-analysis390,OK
+Tytuły i główna treść,dashboard-profile-payments1440,OK
+Tytuły i główna treść,dashboard-profile-payments390,OK
+Tytuły i główna treść,dashboard-profile1440,OK
+Tytuły i główna treść,dashboard-profile390,OK
+Tytuły i główna treść,dashboard-resume1440,OK
+Tytuły i główna treść,dashboard-resume390,OK
+Tytuły i główna treść,dashboard-roadmap1440,OK
+Tytuły i główna treść,dashboard-roadmap390,OK
+Tytuły i główna treść,dashboard-salary-calculator1440,OK
+Tytuły i główna treść,dashboard-salary-calculator390,OK
+Tytuły i główna treść,dashboard1440,OK
+Tytuły i główna treść,dashboard390,OK
+Tytuły i główna treść,forgot-password1440,OK
+Tytuły i główna treść,forgot-password390,OK
+Tytuły i główna treść,home1440,OK
+Tytuły i główna treść,home390,OK
+Tytuły i główna treść,market-analysis1440,OK
+Tytuły i główna treść,market-analysis390,OK
+Tytuły i główna treść,preferences1440,OK
+Tytuły i główna treść,preferences390,OK
+Tytuły i główna treść,pricing1440,OK
+Tytuły i główna treść,pricing390,OK
+Tytuły i główna treść,privacy-policy1440,OK
+Tytuły i główna treść,privacy-policy390,OK
+Tytuły i główna treść,reset-password1440,OK
+Tytuły i główna treść,reset-password390,OK
+Tytuły i główna treść,resume-creator1440,OK
+Tytuły i główna treść,resume-creator390,OK
+Tytuły i główna treść,resume-ux11440,OK
+Tytuły i główna treść,resume-ux1390,OK
+Tytuły i główna treść,roadmap-ux21440,OK
+Tytuły i główna treść,roadmap-ux2390,OK
+Tytuły i główna treść,roadmap1440,OK
+Tytuły i główna treść,roadmap390,OK
+Tytuły i główna treść,salary-calculator1440,OK
+Tytuły i główna treść,salary-calculator390,OK
+Tytuły i główna treść,sign-in1440,OK
+Tytuły i główna treść,sign-in390,OK
+Tytuły i główna treść,sign-up1440,OK
+Tytuły i główna treść,sign-up390,OK
+Tytuły i główna treść,start1440,OK
+Tytuły i główna treść,start390,OK
+Tytuły i główna treść,terms-of-service1440,OK
+Tytuły i główna treść,terms-of-service390,OK
+Ruch i pobieranie multimediów,home1440n,OK
+Ruch i pobieranie multimediów,home1440r,OK
+Ruch i pobieranie multimediów,home390n,OK
+Ruch i pobieranie multimediów,home390r,OK
+Ruch i pobieranie multimediów,sign-in1440n,OK
+Ruch i pobieranie multimediów,sign-in1440r,OK
+Ruch i pobieranie multimediów,sign-in390n,OK
+Ruch i pobieranie multimediów,sign-in390r,OK
+Ruch i pobieranie multimediów,start1440n,OK
+Ruch i pobieranie multimediów,start1440r,OK
+Ruch i pobieranie multimediów,start390n,OK
+Ruch i pobieranie multimediów,start390r,OK
+"Dokumenty, motywy i szerokości",archive11440,OK
+"Dokumenty, motywy i szerokości",archive1390,OK
+"Dokumenty, motywy i szerokości",archive21440,OK
+"Dokumenty, motywy i szerokości",archive2390,OK
+"Dokumenty, motywy i szerokości",auth1440,OK
+"Dokumenty, motywy i szerokości",auth390,OK
+"Dokumenty, motywy i szerokości",creator1024,OK
+"Dokumenty, motywy i szerokości",creator1440,OK
+"Dokumenty, motywy i szerokości",creator320,OK
+"Dokumenty, motywy i szerokości",creator360,OK
+"Dokumenty, motywy i szerokości",creator390,OK
+"Dokumenty, motywy i szerokości",creator768,OK
+"Dokumenty, motywy i szerokości",form1440,OK
+"Dokumenty, motywy i szerokości",form390,OK
+"Dokumenty, motywy i szerokości",home1280,OK
+"Dokumenty, motywy i szerokości",home1440,OK
+"Dokumenty, motywy i szerokości",home320,OK
+"Dokumenty, motywy i szerokości",home390,OK
+"Dokumenty, motywy i szerokości",payment1440,OK
+"Dokumenty, motywy i szerokości",payment390,OK
+"Dokumenty, motywy i szerokości",policy1440,OK
+"Dokumenty, motywy i szerokości",policy390,OK
+"Dokumenty, motywy i szerokości",prefs1440,OK
+"Dokumenty, motywy i szerokości",prefs390,OK
+"Dokumenty, motywy i szerokości",price1024,OK
+"Dokumenty, motywy i szerokości",price1440,OK
+"Dokumenty, motywy i szerokości",price320,OK
+"Dokumenty, motywy i szerokości",price360,OK
+"Dokumenty, motywy i szerokości",price390,OK
+"Dokumenty, motywy i szerokości",price768,OK
+"Dokumenty, motywy i szerokości",profile1440,OK
+"Dokumenty, motywy i szerokości",profile390,OK
+"Dokumenty, motywy i szerokości",recommend1280,OK
+"Dokumenty, motywy i szerokości",recommend1440,OK
+"Dokumenty, motywy i szerokości",recommend320,OK
+"Dokumenty, motywy i szerokości",recommend390,OK
+"Dokumenty, motywy i szerokości",terms1440,OK
+"Dokumenty, motywy i szerokości",terms390,OK
+Raport rynku,1440,OK
+Raport rynku,320,OK
+Raport rynku,390,OK
+Raport rynku,768,OK
+Oferta i dopasowanie CV,base,OK
+Oferta i dopasowanie CV,copy,OK
+Oferta i dopasowanie CV,empty,OK
+Oferta i dopasowanie CV,expired,OK
+Oferta i dopasowanie CV,failure,OK
+Oferta i dopasowanie CV,late,OK
+Oferta i dopasowanie CV,login,OK
+Oferta i dopasowanie CV,other,OK
+Oferta i dopasowanie CV,session,OK
+Oferta i dopasowanie CV,zero,OK
+Atrybuty profilu,dashboard1024,OK
+Atrybuty profilu,dashboard1440,OK
+Atrybuty profilu,dashboard1920,OK
+Atrybuty profilu,dashboard320,OK
+Atrybuty profilu,dashboard390,OK
+Atrybuty profilu,dashboard768,OK

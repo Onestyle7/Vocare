@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using VocareWebAPI.RoadmapService.Models.Dtos;
 using VocareWebAPI.RoadmapService.Models.Entities;
 using VocareWebAPI.RoadmapService.Models.Enums;
@@ -74,6 +75,21 @@ namespace VocareWebAPI.RoadmapService.Controllers
             return Ok(dtos);
         }
 
+        [HttpPatch("{roadmapId:guid}/notes")]
+        [EnableRateLimiting("RoadmapNotesPolicy")]
+        public async Task<IActionResult> UpdateNotes(
+            Guid roadmapId,
+            [FromBody] UpdateRoadmapNotesRequestDto changes
+        )
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            await _careerRoadmapService.UpdateNotesAsync(roadmapId, userId, changes);
+            return NoContent();
+        }
+
         [Authorize]
         [HttpPatch("{roadmapId}/status")]
         public async Task<IActionResult> UpdateRoadmapStatus(
@@ -140,6 +156,18 @@ namespace VocareWebAPI.RoadmapService.Controllers
                 Progress = progress,
                 GenerationStatus = roadmap.GenerationStatus.ToString(),
                 FailureReason = roadmap.FailureReason ?? "",
+                Notes = roadmap
+                    .Notes.Select(note => new RoadmapNoteDto
+                    {
+                        Id = note.Id,
+                        Title = note.Title,
+                        Summary = note.Summary,
+                        X = note.X,
+                        Y = note.Y,
+                        Theme = note.Theme,
+                        Rotation = note.Rotation,
+                    })
+                    .ToList(),
                 Phases = roadmap
                     .Phases.Select(p => new RoadmapPhaseResponseDto
                     {

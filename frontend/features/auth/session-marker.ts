@@ -1,3 +1,8 @@
+import { PAYMENTS_PATH } from '@/features/billing/checkoutReturn';
+import { pricingPath, readPricingIntent } from '@/features/billing/pricingIntent';
+
+import { CV_LIST_PATH, protectedDestination } from './tool-destination';
+
 /**
  * The auth cookies (`token`, `userId`) live for one hour, so once they expire a returning user
  * looks exactly like a first-time visitor. This marker outlives them and tells the proxy which
@@ -30,10 +35,31 @@ export const SESSION_MARKER_COOKIE_OPTIONS = {
 
 export const SESSION_EXPIRED_REASON = 'Sesja wygasła. Zaloguj się ponownie';
 
-/** Only same-site paths, so `callbackUrl` cannot be used to send someone to another domain. */
+/** Keep login and OAuth redirects on the application routes we actually return to. */
 export function safeCallbackPath(value: string | null | undefined): string | undefined {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\') ||
+    !URL.canParse(value, 'https://vocare.invalid')
+  )
+    return undefined;
+  const url = new URL(value, 'https://vocare.invalid');
+  if (
+    url.origin !== 'https://vocare.invalid' ||
+    !/^\/(dashboard(?:\/|$)|resume\/|roadmap\/|pricing$)/.test(url.pathname)
+  ) {
     return undefined;
   }
-  return value;
+  if (url.pathname === '/pricing') return pricingPath(readPricingIntent(url.searchParams));
+  if (
+    url.pathname === PAYMENTS_PATH ||
+    (url.pathname === CV_LIST_PATH && url.searchParams.has('create'))
+  ) {
+    return protectedDestination(url.pathname, url.searchParams);
+  }
+  url.searchParams.delete('autoGenerate');
+  url.searchParams.delete('reason');
+  return url.pathname + url.search + url.hash;
 }

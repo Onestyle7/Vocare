@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { ReadState } from '@/components/SupportComponents/ReadState';
 import { forceLoginRedirect } from '@/features/auth/utils/login-redirect';
 import CVCreator from '@/features/resume/components/ResumeComponent';
 import { getCvDetailsQuery, getCvLimitsQuery } from '@/features/resume/dal/queries';
+import { canRetainRead } from '@/lib/types/result';
 
 export const metadata: Metadata = {
+  title: { absolute: 'Kreator CV · Vocare' },
   robots: {
     index: false,
     follow: false,
@@ -28,19 +31,29 @@ export default async function ResumeDetailPage({ params }: ResumeDetailPageProps
     getCvLimitsQuery(),
   ]);
 
-  if (error && error.type === 'Unauthorized') {
+  if (error?.type === 'Unauthorized' || limitsError?.type === 'Unauthorized') {
     await forceLoginRedirect();
   }
 
-  if (!cv) {
+  if (error?.type === 'NotFound') {
     notFound();
   }
 
   return (
-    <div className="font-poppins">
-      <div className="relative z-10">
-        <CVCreator key={cv.id} initialCv={cv} initialLimits={limitsError ? null : limits} />
-      </div>
-    </div>
+    <main>
+      <ReadState
+        key={resumeId}
+        failed={!!error || !cv}
+        retain={!error || canRetainRead(error)}
+        title="Nie udało się wczytać CV"
+        description="Nie możemy teraz otworzyć tego dokumentu. Spróbuj wczytać go ponownie."
+      >
+        {cv && (
+          <div className="font-poppins relative z-10">
+            <CVCreator key={cv.id} initialCv={cv} initialLimits={limitsError ? null : limits} />
+          </div>
+        )}
+      </ReadState>
+    </main>
   );
 }

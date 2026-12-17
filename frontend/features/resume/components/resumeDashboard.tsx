@@ -8,12 +8,15 @@ import {
   Clock,
   FileText,
   Plus,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { ReadError } from '@/components/SupportComponents/ReadState';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,11 +41,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { CV_LIST_PATH, TOOL_DESTINATIONS } from '@/features/auth/tool-destination';
 import { useTokenBalanceContext } from '@/features/billing/components/SubscriptionTokenProvider';
 import { GridBackgroundDemo } from '@/features/market-analysis/components/GridBackgroundDemo';
-import { ai_magic, file_document, file_edit } from '@/features/marketing/constants';
-import { GENERATE_CV_FROM_PROFILE_PRICE } from '@/features/resume/constants';
+import { ai_magic } from '@/features/marketing/constants';
+import { GENERATE_CV_FROM_PROFILE_PRICE, TAILOR_CV_PRICE } from '@/features/resume/constants';
 import { CvLimits, CvListItemDto } from '@/lib/types/cv';
+import type { MatchedCvOffer } from '@/lib/types/jobOffers';
 
 import { useResumeDashboardActions } from '../hooks/useResumeDashboardActions';
 
@@ -50,6 +55,7 @@ interface ResumeDashboardProps {
   initialCvs: CvListItemDto[];
   initialLimits: CvLimits | null;
   autoOpenCreateDialog?: boolean;
+  initialOffer?: MatchedCvOffer | null;
 }
 
 type CreateCvSetup = 'choose-method' | 'job-offer' | 'confirm-cost' | 'limit-reached';
@@ -65,6 +71,7 @@ const ResumeDashboard = ({
   initialCvs,
   initialLimits,
   autoOpenCreateDialog = false,
+  initialOffer = null,
 }: ResumeDashboardProps) => {
   const router = useRouter();
   const [showLimitDialog, setShowLimitDialog] = useState(false);
@@ -83,30 +90,46 @@ const ResumeDashboard = ({
   const fadeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [sourceCvId, setSourceCvId] = useState('');
   const [jobOfferForm, setJobOfferForm] = useState({
     targetPosition: '',
     jobDescription: '',
   });
   const [insufficientTokensDetected, setInsufficientTokensDetected] = useState(false);
+  const [offerCheckError, setOfferCheckError] = useState<
+    'offer-unavailable' | 'offer-check-failed' | 'source-unavailable' | null
+  >(null);
   const [generateSubmitError, setGenerateSubmitError] = useState(false);
   const jobOfferTitleRef = useRef<HTMLHeadingElement>(null);
   const costTitleRef = useRef<HTMLHeadingElement>(null);
   const limitTitleRef = useRef<HTMLHeadingElement>(null);
-  const upgradeButtonRef = useRef<HTMLButtonElement>(null);
+  const upgradeButtonRef = useRef<HTMLAnchorElement>(null);
   const rejectedBillingSnapshotRef = useRef<string | null>(null);
   const generateLockRef = useRef(false);
   const { tokenBalance, subscriptionStatus, hasActiveSubscription } = useTokenBalanceContext();
-  const { handleDeleteResume, handleCreateResume, handleGenerateResume, isCreating, isGenerating } =
-    useResumeDashboardActions();
+  const {
+    handleDeleteResume,
+    handleCreateResume,
+    handleGenerateResume,
+    deletingId,
+    isCreating,
+    isGenerating,
+  } = useResumeDashboardActions();
   const cvs = initialCvs;
   const limits = initialLimits;
+
+  const sourceCv = cvs.find((cv) => cv.id === sourceCvId);
+  const generationPrice = sourceCvId ? TAILOR_CV_PRICE : GENERATE_CV_FROM_PROFILE_PRICE;
+  const sourceUnavailable = !!sourceCvId && !sourceCv;
+  const offerTooLong =
+    jobOfferForm.targetPosition.length > 100 || jobOfferForm.jobDescription.length > 15000;
 
   // BillingService zwalnia z opłaty subskrypcję aktywną i w okresie próbnym (HasPremiumAccess).
   const hasUnlimitedGeneration = hasActiveSubscription;
   const hasConfirmedUnlimitedGeneration = hasUnlimitedGeneration && !insufficientTokensDetected;
   const hasEnoughTokens =
     hasConfirmedUnlimitedGeneration ||
-    (!insufficientTokensDetected && tokenBalance >= GENERATE_CV_FROM_PROFILE_PRICE);
+    (!insufficientTokensDetected && tokenBalance >= generationPrice);
   const billingSnapshot = `${subscriptionStatus}:${tokenBalance}`;
   const hasReachedCvLimit = Boolean(
     limits && (!limits.canCreateNew || limits.currentCount >= limits.maxLimit)
@@ -202,12 +225,22 @@ const ResumeDashboard = ({
     }
   }, [billingSnapshot, insufficientTokensDetected]);
 
+  useEffect(() => {
+    if (!showCreateCvDialog || hasEnoughTokens) return;
+    // The pricing link opens a separate tab so the offer stays in this form.
+    const refreshBalance = () => router.refresh();
+    window.addEventListener('focus', refreshBalance);
+    return () => window.removeEventListener('focus', refreshBalance);
+  }, [hasEnoughTokens, router, showCreateCvDialog]);
+
   const resetCreateCvState = () => {
     if (fadeTimeout.current) clearTimeout(fadeTimeout.current);
     setCreateCvSetup('choose-method');
     setRenderedSetup('choose-method');
     setIsContentVisible(true);
     setContentHeight(undefined);
+    setOfferCheckError(null);
+    setSourceCvId('');
     setJobOfferForm({
       targetPosition: '',
       jobDescription: '',
@@ -236,7 +269,7 @@ const ResumeDashboard = ({
 
   const formatDateTime = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleString('pl-GB', {
+    return date.toLocaleString('pl-PL', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -255,7 +288,7 @@ const ResumeDashboard = ({
 
     // Nowe: utworzone max 3 dni temu I nie było znacząco modyfikowane
     if (daysSinceCreated <= 3 && timeBetweenCreatedAndModified < 30) {
-      return { label: 'New', variant: 'new' };
+      return { label: 'Nowe', variant: 'new' };
     }
 
     // Zaktualizowane: modyfikowane w ciągu ostatnich 2 dni
@@ -275,7 +308,15 @@ const ResumeDashboard = ({
   };
 
   const handleRequestGenerate = () => {
-    if (isGenerating || !jobOfferForm.targetPosition.trim() || !jobOfferForm.jobDescription.trim())
+    if (
+      offerCheckError === 'offer-unavailable' ||
+      !hasEnoughTokens ||
+      sourceUnavailable ||
+      offerTooLong ||
+      isGenerating ||
+      !jobOfferForm.targetPosition.trim() ||
+      !jobOfferForm.jobDescription.trim()
+    )
       return;
 
     setGenerateSubmitError(false);
@@ -283,8 +324,16 @@ const ResumeDashboard = ({
   };
 
   const handleConfirmGenerate = async () => {
-    if (generateLockRef.current || isGenerating || !hasEnoughTokens) return;
+    if (
+      generateLockRef.current ||
+      isGenerating ||
+      !hasEnoughTokens ||
+      sourceUnavailable ||
+      offerTooLong
+    )
+      return;
     generateLockRef.current = true;
+    setOfferCheckError(null);
     setGenerateSubmitError(false);
     let completed = false;
 
@@ -292,11 +341,23 @@ const ResumeDashboard = ({
       const result = await handleGenerateResume({
         targetPosition: jobOfferForm.targetPosition,
         jobDescription: jobOfferForm.jobDescription,
+        ...(sourceCvId ? { sourceCvId } : {}),
+        ...(initialOffer ? { offerId: initialOffer.id } : {}),
       });
 
       if (result === 'success') {
         completed = true;
         handleCreateCvDialogChange(false);
+        return;
+      }
+
+      if (
+        result === 'offer-unavailable' ||
+        result === 'offer-check-failed' ||
+        result === 'source-unavailable'
+      ) {
+        setOfferCheckError(result);
+        goToSetup('job-offer');
         return;
       }
 
@@ -319,6 +380,9 @@ const ResumeDashboard = ({
     }
   };
 
+  const methodClass =
+    'flex w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-white transition-colors enabled:cursor-pointer enabled:hover:border-violet-300 enabled:hover:bg-violet-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 disabled:opacity-60 sm:gap-4 sm:p-5';
+
   const handleUpgradeTokens = () => {
     handleCreateCvDialogChange(false);
     router.push('/pricing');
@@ -328,11 +392,11 @@ const ResumeDashboard = ({
 
   // Wejście z karty oferty (?create=1) — otwieramy ten sam modal co „Stwórz nowe".
   useEffect(() => {
-    if (!autoOpenCreateDialog || hasHandledAutoOpen.current) return;
+    if (!autoOpenCreateDialog || !limits || hasHandledAutoOpen.current) return;
     hasHandledAutoOpen.current = true;
 
-    // Czyścimy query, żeby odświeżenie strony nie otwierało modala ponownie.
-    router.replace('/dashboard/resume', { scroll: false });
+    // Keep an offer deep link until dismissal so a refresh can revalidate it.
+    if (!initialOffer) router.replace(CV_LIST_PATH, { scroll: false });
 
     if (hasReachedCvLimit) {
       setShowLimitDialog(true);
@@ -340,8 +404,17 @@ const ResumeDashboard = ({
     }
 
     handleCreateCvDialogChange(true);
+    if (initialOffer) {
+      setSourceCvId((cvs.find((cv) => cv.isDefault) ?? cvs[0])?.id ?? '');
+      setJobOfferForm({
+        targetPosition: initialOffer.title,
+        jobDescription: initialOffer.description,
+      });
+      setCreateCvSetup('job-offer');
+      setRenderedSetup('job-offer');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoOpenCreateDialog, hasReachedCvLimit, router]);
+  }, [autoOpenCreateDialog, hasReachedCvLimit, limits, router, initialOffer]);
 
   const EmptyState = () => (
     <div className="col-span-full flex h-100 flex-col items-center justify-center rounded-xl border border-dashed">
@@ -350,7 +423,7 @@ const ResumeDashboard = ({
       <p className="text-muted-foreground mb-4 max-w-sm px-4 text-center text-sm">
         Rozpocznij tworzenie swojego pierwszego CV, klikając przycisk poniżej.
       </p>
-      <Button className="gap-2" onClick={handleNewResumeClick} disabled={isCreating}>
+      <Button className="gap-2" onClick={handleNewResumeClick} disabled={isCreating || !limits}>
         <Plus className="h-4 w-4" />
         {isCreating ? 'Tworzenie...' : 'Stwórz CV'}
       </Button>
@@ -367,15 +440,17 @@ const ResumeDashboard = ({
               {/* Header Section */}
               <div className="flex flex-col items-start gap-4">
                 <div className="flex items-center gap-4">
-                  <Badge variant="secondary">
-                    {limits ? `${limits.currentCount}/${limits.maxLimit}` : 'Basic'}
-                  </Badge>
+                  {limits && (
+                    <Badge variant="secondary">
+                      {limits.currentCount}/{limits.maxLimit}
+                    </Badge>
+                  )}
                   {cvs.length > 0 && (
                     <Button
                       variant="outline"
                       className="gap-2"
                       onClick={handleNewResumeClick}
-                      disabled={isCreating}
+                      disabled={isCreating || !limits}
                     >
                       <Plus className="h-4 w-4" />
                       {isCreating ? 'Tworzenie...' : 'Stwórz nowe'}
@@ -383,9 +458,9 @@ const ResumeDashboard = ({
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <h2 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
-                    Twoje cv
-                  </h2>
+                  <h1 className="font-regular max-w-xl text-left text-3xl tracking-tighter md:text-5xl">
+                    Twoje CV
+                  </h1>
                   <p className="text-muted-foreground max-w-xl text-left text-lg leading-relaxed tracking-tight lg:max-w-lg">
                     {limits
                       ? `Możesz zapisać do ${limits.maxLimit} CV w swoim aktualnym planie.`
@@ -394,112 +469,121 @@ const ResumeDashboard = ({
                 </div>
               </div>
 
+              {!limits && (
+                <ReadError
+                  title="Nie udało się sprawdzić limitu CV"
+                  description="Możesz otwierać istniejące dokumenty. Przed utworzeniem nowego CV ponów sprawdzanie limitu."
+                />
+              )}
               {/* Content Section */}
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {cvs.length === 0 ? (
-                  <EmptyState />
+                  limits ? (
+                    <EmptyState />
+                  ) : null
                 ) : (
                   <>
                     {cvs.map((cv) => (
-                      <div
+                      <article
                         key={cv.id}
-                        onClick={() => router.push(`/resume/${cv.id}`)}
-                        className="block cursor-pointer"
+                        className="group bg-background relative flex h-100 min-w-0 flex-col gap-2 rounded-xl border p-4 transition-shadow hover:shadow-lg"
                       >
-                        <div className="group bg-background flex h-100 flex-col gap-2 rounded-xl border p-4 transition-shadow hover:shadow-lg">
-                          <div className="flex h-full flex-col rounded-md border">
-                            <div className="bg-muted group relative mb-2 h-1/2 rounded-tl-md rounded-tr-md">
-                              {/* Badge - conditionally rendered based on CV status */}
-                              {(() => {
-                                const badgeInfo = getCvBadgeInfo(cv.createdAt, cv.lastModifiedAt);
-                                return badgeInfo ? (
-                                  <div className="absolute top-0 right-0 p-2">
-                                    <Badge
-                                      className={
-                                        badgeInfo.variant === 'new'
-                                          ? 'bg-white text-black hover:bg-white'
-                                          : 'bg-white text-black hover:bg-white'
-                                      }
-                                    >
-                                      {badgeInfo.label}
-                                    </Badge>
-                                  </div>
-                                ) : null;
-                              })()}
+                        <div className="flex h-full flex-col rounded-md border">
+                          <div className="bg-muted relative mb-2 h-1/2 rounded-tl-md rounded-tr-md">
+                            {/* Badge - conditionally rendered based on CV status */}
+                            {(() => {
+                              const badgeInfo = getCvBadgeInfo(cv.createdAt, cv.lastModifiedAt);
+                              return badgeInfo ? (
+                                <div className="absolute top-0 right-0 p-2">
+                                  <Badge
+                                    className={
+                                      badgeInfo.variant === 'new'
+                                        ? 'bg-white text-black hover:bg-white'
+                                        : 'bg-white text-black hover:bg-white'
+                                    }
+                                  >
+                                    {badgeInfo.label}
+                                  </Badge>
+                                </div>
+                              ) : null;
+                            })()}
 
-                              {/* Delete Button */}
-                              <div className="absolute top-0 left-0 p-2">
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <button
-                                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border border-white/20 bg-white/30 p-2 text-white opacity-0 shadow-md backdrop-blur-md transition-all group-hover:opacity-100 hover:bg-red-500/80 [@media(hover:none)]:opacity-100"
+                            {/* Delete Button */}
+                            <div className="absolute top-0 left-0 z-10 p-2">
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <button
+                                    type="button"
+                                    aria-label={`Usuń CV „${cv.name}”`}
+                                    className="bg-background text-foreground flex size-11 cursor-pointer items-center justify-center rounded-lg border opacity-0 shadow-sm transition-colors group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-red-700 hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:focus-visible:outline-violet-300 [@media(hover:none)]:opacity-100"
+                                  >
+                                    <Trash2 size={16} className="transition-all hover:scale-110" />
+                                  </button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent className="font-grotesk wrap-anywhere">
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Usunąć CV „{cv.name}”?</AlertDialogTitle>
+                                    <AlertDialogDescription className="text-foreground/80">
+                                      Dokument zostanie trwale usunięty. Tej operacji nie można
+                                      cofnąć.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Zachowaj CV</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      className="bg-red-700 text-white hover:bg-red-800"
+                                      disabled={!!deletingId}
                                       onClick={(e) => {
-                                        e.stopPropagation();
+                                        e.preventDefault();
+                                        handleDeleteResume(cv.id);
                                       }}
                                     >
-                                      <Trash2
-                                        size={16}
-                                        className="transition-all hover:scale-110"
-                                      />
-                                    </button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent className="font-grotesk">
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Usunąć CV?</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Ta akcja nie może być cofnięta.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel onClick={(e) => e.stopPropagation()}>
-                                        Zachowaj CV
-                                      </AlertDialogCancel>
-                                      <AlertDialogAction
-                                        className="bg-red-500 text-white hover:bg-red-400"
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          e.stopPropagation();
-                                          handleDeleteResume(cv.id);
-                                        }}
-                                      >
-                                        Tak, chcę usunąć
-                                      </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                              </div>
-
-                              {/* Preview Area */}
-                              <div className="flex h-full items-center justify-center overflow-hidden">
-                                <FileText className="text-muted-foreground/50 h-52 w-52 translate-y-1/2 transition-all group-hover:translate-y-1/3" />
-                              </div>
+                                      {deletingId === cv.id ? 'Usuwanie…' : 'Usuń CV'}
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                             </div>
 
-                            {/* Card Content */}
-                            <div className="flex-1 p-4">
-                              <h3 className="line-clamp-1 text-xl tracking-tight">{cv.name}</h3>
-                              <p className="text-muted-foreground line-clamp-2 text-base">
-                                {cv.targetPosition || 'Nie określono stanowiska docelowego'}
+                            {/* Preview Area */}
+                            <div className="flex h-full items-center justify-center overflow-hidden">
+                              <FileText className="text-muted-foreground/50 h-52 w-52 translate-y-1/2 transition-all group-hover:translate-y-1/3" />
+                            </div>
+                          </div>
+
+                          {/* Card Content */}
+                          <div className="flex-1 p-4">
+                            <h3 className="line-clamp-1 text-xl tracking-tight">{cv.name}</h3>
+                            <p className="text-foreground/75 line-clamp-2 text-base">
+                              {cv.targetPosition || 'Nie określono stanowiska docelowego'}
+                            </p>
+                          </div>
+
+                          <Separator className="w-full" />
+
+                          {/* Card Actions */}
+                          <div className="flex min-h-18 flex-row items-center justify-between p-4">
+                            <Button asChild size="sm">
+                              <Link
+                                href={`/resume/${cv.id}`}
+                                prefetch={false}
+                                aria-label={`Edytuj CV „${cv.name}”`}
+                                className="after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-violet-700 dark:focus-visible:after:outline-violet-300"
+                              >
+                                Edytuj
+                              </Link>
+                            </Button>
+                            <div className="flex flex-row items-center justify-center gap-2">
+                              <Clock className="text-muted-foreground h-4 w-4" />
+                              <p className="text-foreground/75 text-sm font-semibold">
+                                {cv.lastModifiedAt
+                                  ? `Edytowano ${formatDateTime(cv.lastModifiedAt)}`
+                                  : 'Utworzono niedawno'}
                               </p>
-                            </div>
-
-                            <Separator className="w-full" />
-
-                            {/* Card Actions */}
-                            <div className="flex min-h-18 flex-row items-center justify-between p-4">
-                              <Button size="sm">Edytuj</Button>
-                              <div className="flex flex-row items-center justify-center gap-2">
-                                <Clock className="text-muted-foreground h-4 w-4" />
-                                <p className="text-muted-foreground text-sm font-semibold">
-                                  {cv.lastModifiedAt
-                                    ? `Edytowano ${formatDateTime(cv.lastModifiedAt)}`
-                                    : 'Utworzono niedawno'}
-                                </p>
-                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </article>
                     ))}
                   </>
                 )}
@@ -510,7 +594,13 @@ const ResumeDashboard = ({
       </div>
 
       {/* Limit Reached Alert Dialog */}
-      <AlertDialog open={showLimitDialog} onOpenChange={setShowLimitDialog}>
+      <AlertDialog
+        open={showLimitDialog}
+        onOpenChange={(open) => {
+          setShowLimitDialog(open);
+          if (!open && initialOffer) router.replace(CV_LIST_PATH, { scroll: false });
+        }}
+      >
         <AlertDialogContent className="font-grotesk">
           <AlertDialogHeader>
             <AlertDialogTitle>Osiągnąłeś limit CV dla swojego planu</AlertDialogTitle>
@@ -531,7 +621,14 @@ const ResumeDashboard = ({
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={showCreateCvDialog} onOpenChange={handleCreateCvDialogChange}>
+      <Dialog
+        open={showCreateCvDialog}
+        onOpenChange={(open) => {
+          if (!open && initialOffer && !isGenerating)
+            router.replace(CV_LIST_PATH, { scroll: false });
+          handleCreateCvDialogChange(open);
+        }}
+      >
         <DialogContent
           style={{ transitionTimingFunction: EASE }}
           aria-busy={isGenerating}
@@ -541,10 +638,10 @@ const ResumeDashboard = ({
           onInteractOutside={(event) => {
             if (isGenerating) event.preventDefault();
           }}
-          className={`font-poppins max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] content-start gap-0 overflow-y-auto rounded-3xl border-0 bg-[#17181d] px-8 pt-12 pb-12 text-white transition-[max-width,padding] duration-500 motion-reduce:transition-none [&>button]:top-5 [&>button]:right-5 [&>button]:text-white/60 [&>button]:opacity-100 [&>button:hover]:text-white [&>button>svg]:size-6 ${
+          className={`font-poppins max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] content-start gap-0 overflow-y-auto rounded-3xl border-0 bg-[#17181d] pt-12 text-white transition-[max-width,padding] duration-500 motion-reduce:transition-none [&>button]:top-5 [&>button]:right-5 [&>button]:text-white/60 [&>button]:opacity-100 [&>button:hover]:text-white [&>button>svg]:size-6 ${
             createCvSetup === 'choose-method'
-              ? 'max-w-170 sm:max-w-170 sm:px-16'
-              : 'max-w-[860px] sm:max-w-[860px] sm:px-20'
+              ? 'max-w-150 px-5 pb-6 sm:max-w-150 sm:px-9 sm:pb-9'
+              : 'max-w-[860px] px-8 pb-12 sm:max-w-[860px] sm:px-20'
           } ${isGenerating ? '[&>button]:pointer-events-none [&>button]:opacity-30' : ''}`}
         >
           {/* Warstwa 1: animowana wysokość kontenera */}
@@ -569,57 +666,69 @@ const ResumeDashboard = ({
                       Jak chcesz utworzyć CV?
                     </DialogTitle>
                     <DialogDescription className="text-[14px] leading-relaxed font-light text-white/75">
-                      Wybierz sposób, w jaki chcesz rozpocząć tworzenie swojego CV.
+                      Wybierz sposób tworzenia. Każde CV możesz później edytować i pobrać jako PDF.
                     </DialogDescription>
                   </DialogHeader>
 
-                  <div className="mt-9 grid w-full grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="mt-6 grid w-full gap-3">
                     <button
                       type="button"
                       onClick={handleCreateResume}
                       disabled={isCreating}
-                      className="group flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl text-white focus-visible:ring-2 focus-visible:ring-[#7178ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17181d] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
+                      className={methodClass}
                     >
-                      <span className="flex min-h-0 flex-1 items-center justify-center self-stretch overflow-hidden bg-[#292a30]">
-                        <Image
-                          src={file_document}
-                          width={57.17}
-                          height={73.5}
-                          alt="file-edit"
-                          className="translate-y-8 transition-transform duration-300 ease-out group-hover:translate-y-1"
-                        />
-                      </span>
-                      <span className="relative z-10 flex h-18 w-full shrink-0 items-center justify-center bg-[#686fde] px-4 text-[16px] font-normal">
-                        {isCreating ? (
-                          'Tworzenie...'
-                        ) : (
-                          <span>
-                            Stwórz <strong className="font-medium">puste CV</strong>
-                          </span>
-                        )}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="group flex h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl text-white focus-visible:ring-2 focus-visible:ring-[#7178ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17181d] focus-visible:outline-none"
-                      onClick={() => goToSetup('job-offer')}
-                    >
-                      <span className="flex min-h-0 flex-1 items-center justify-center self-stretch overflow-hidden bg-[#292a30]">
-                        <Image
-                          src={file_edit}
-                          width={57.17}
-                          height={73.5}
-                          alt="file-edit"
-                          className="translate-y-8 transition-transform duration-300 ease-out group-hover:translate-y-1"
-                        />
-                      </span>
-                      <span className="relative z-10 flex h-18 w-full shrink-0 items-center justify-center bg-[#686fde] px-8 text-center text-[16px] leading-snug font-normal">
-                        <span>
-                          Wygeneruj CV pod <strong className="font-medium">konkretną ofertę</strong>
+                      <FileText aria-hidden className="size-6 shrink-0 text-violet-300" />
+                      <span className="flex-1">
+                        <span className="block font-medium">
+                          {isCreating ? 'Tworzenie…' : 'Stwórz puste CV'}
+                        </span>
+                        <span className="mt-1 block text-sm text-violet-200">
+                          Bez opłat i bez profilu
                         </span>
                       </span>
+                      <ChevronRight className="size-5 shrink-0" aria-hidden />
                     </button>
+
+                    {hasEnoughTokens ? (
+                      <button
+                        type="button"
+                        className={methodClass}
+                        disabled={isCreating}
+                        onClick={() => goToSetup('job-offer')}
+                      >
+                        <Sparkles aria-hidden className="size-6 shrink-0 text-violet-300" />
+                        <span className="flex-1">
+                          <span className="block font-medium">
+                            Wygeneruj CV pod konkretną ofertę
+                          </span>
+                          <span className="mt-1 block text-sm text-violet-200">
+                            {hasConfirmedUnlimitedGeneration
+                              ? 'W ramach subskrypcji, bez zużycia tokenów'
+                              : `Koszt AI: ${generationPrice} tokenów. Masz ${tokenBalance}.`}
+                          </span>
+                        </span>
+                        <ChevronRight className="size-5 shrink-0" aria-hidden />
+                      </button>
+                    ) : (
+                      <div className={methodClass}>
+                        <Sparkles
+                          aria-hidden
+                          className="size-6 shrink-0 self-start text-violet-300"
+                        />
+                        <div>
+                          <p className="font-medium">CV z profilu pod ofertę pracy</p>
+                          <p className="mt-1 text-sm text-white/80">
+                            Potrzebujesz {generationPrice} tokenów. Masz {tokenBalance}.
+                          </p>
+                          <Link
+                            href="/pricing"
+                            className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-violet-200 underline underline-offset-4"
+                          >
+                            Zobacz opcje <ArrowRight aria-hidden className="size-4" />
+                          </Link>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </>
               ) : renderedSetup === 'job-offer' ? (
@@ -633,20 +742,103 @@ const ResumeDashboard = ({
                       Wygeneruj CV pod ofertę
                     </DialogTitle>
                     <DialogDescription className="max-w-xl text-[15px] leading-relaxed font-light text-white/75">
-                      Uzupełnij informacje o stanowisku i wklej opis oferty.
-                      <br />
-                      Na tej podstawie dopasujemy treść Twojego CV.
+                      {initialOffer ? (
+                        <span className="block wrap-anywhere">
+                          {[initialOffer.companyName, initialOffer.sourceLabel ?? 'Oferty doradcy']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      ) : (
+                        'Uzupełnij stanowisko i opis oferty.'
+                      )}
+                      <span className="mt-1 block font-medium text-violet-200">
+                        {hasConfirmedUnlimitedGeneration
+                          ? 'W ramach subskrypcji, bez zużycia tokenów'
+                          : `Potrzebujesz ${generationPrice} tokenów. Masz ${tokenBalance}.`}
+                      </span>
                     </DialogDescription>
                   </DialogHeader>
 
-                  <div className="mt-9 grid gap-6">
+                  <div className="mt-6 grid gap-5">
+                    {offerCheckError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border border-amber-300/30 p-3 text-sm text-amber-100"
+                      >
+                        {offerCheckError === 'offer-unavailable' ? (
+                          <>
+                            Oferta nie jest już dostępna.{' '}
+                            <Link href={TOOL_DESTINATIONS['/assistant']} className="underline">
+                              Wróć do ofert pracy
+                            </Link>
+                          </>
+                        ) : offerCheckError === 'source-unavailable' ? (
+                          'Nie udało się odczytać wybranego CV. Sprawdź dokument lub wybierz inne źródło.'
+                        ) : (
+                          'Nie udało się potwierdzić dostępności oferty. Spróbuj ponownie za chwilę.'
+                        )}{' '}
+                        Generowanie nie zostało uruchomione.
+                      </div>
+                    )}
+                    {initialOffer && (cvs.length > 0 || sourceUnavailable) && (
+                      <div className="grid min-w-0 gap-2">
+                        <Label htmlFor="source-cv" className="text-white/80">
+                          Na podstawie czego utworzyć CV?
+                        </Label>
+                        <select
+                          id="source-cv"
+                          value={sourceCvId}
+                          onChange={(event) => {
+                            setSourceCvId(event.target.value);
+                            if (offerCheckError === 'source-unavailable') setOfferCheckError(null);
+                          }}
+                          className="h-12 w-full min-w-0 rounded-xl bg-[#292a30] px-4 text-white focus-visible:ring-2 focus-visible:ring-violet-300"
+                        >
+                          {sourceUnavailable && (
+                            <option value={sourceCvId} disabled>
+                              Dokument niedostępny
+                            </option>
+                          )}
+                          {cvs.map((cv) => (
+                            <option key={cv.id} value={cv.id}>
+                              {cv.name}
+                              {cv.isDefault ? ' (domyślne)' : ''}
+                            </option>
+                          ))}
+                          <option value="">Mój profil w Vocare</option>
+                        </select>
+                        <p role="status" className="text-sm text-white/75">
+                          {sourceUnavailable
+                            ? 'Wybierz inne CV lub profil.'
+                            : sourceCv
+                              ? 'Dopasujemy kopię. Oryginalne CV pozostanie bez zmian.'
+                              : 'Utworzymy nowy dokument z danych w profilu.'}
+                        </p>
+                      </div>
+                    )}
+                    {initialOffer && !cvs.length && !sourceUnavailable && (
+                      <p className="text-sm text-white/75">
+                        Utworzymy nowe CV z danych w Twoim profilu.
+                      </p>
+                    )}
+                    {initialOffer?.previewOnly && (
+                      <p role="status" className="text-sm text-amber-200">
+                        Brakuje pełnej treści ogłoszenia. Sprawdź i uzupełnij opis przed
+                        zatwierdzeniem.
+                      </p>
+                    )}
+                    {offerTooLong && (
+                      <p role="alert" className="text-sm text-amber-200">
+                        Skróć tytuł do 100 znaków i opis do 15 000 znaków.
+                      </p>
+                    )}
                     <div
                       className={`grid gap-2 transition-[opacity,transform] duration-400 ease-out motion-reduce:transition-none ${
                         isContentVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
                       }`}
                       style={{ transitionDelay: isContentVisible ? '120ms' : '0ms' }}
                     >
-                      <Label htmlFor="target-position" className="text-white/60">
+                      <Label htmlFor="target-position" className="text-white/80">
                         Tytuł stanowiska
                       </Label>
                       <Input
@@ -660,7 +852,7 @@ const ResumeDashboard = ({
                         }
                         placeholder="Frontend Developer"
                         maxLength={100}
-                        className="h-14 rounded-2xl border-0 bg-[#292a30] px-5 text-white placeholder:text-white/25 dark:bg-[#292a30]"
+                        className="h-14 rounded-2xl border-0 bg-[#292a30] px-5 text-white placeholder:text-white/60 dark:bg-[#292a30]"
                       />
                     </div>
 
@@ -670,7 +862,7 @@ const ResumeDashboard = ({
                       }`}
                       style={{ transitionDelay: isContentVisible ? '200ms' : '0ms' }}
                     >
-                      <Label htmlFor="job-description" className="text-white/60">
+                      <Label htmlFor="job-description" className="text-white/80">
                         Opis oferty
                       </Label>
                       <Textarea
@@ -684,7 +876,7 @@ const ResumeDashboard = ({
                         }
                         placeholder="Wklej tutaj treść oferty pracy..."
                         maxLength={15000}
-                        className="field-sizing-fixed h-36 max-h-36 min-h-36 resize-none overflow-y-auto rounded-2xl border-0 bg-[#292a30] px-5 py-4 text-white placeholder:text-white/25 focus-visible:border-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none dark:bg-[#292a30]"
+                        className="field-sizing-fixed h-36 min-h-36 resize-y overflow-y-auto rounded-2xl border-0 bg-[#292a30] px-5 py-4 text-white placeholder:text-white/60 focus-visible:ring-2 focus-visible:ring-violet-300 dark:bg-[#292a30]"
                       />
                     </div>
 
@@ -703,19 +895,34 @@ const ResumeDashboard = ({
                       >
                         Anuluj
                       </Button>
-                      <Button
-                        type="button"
-                        onClick={handleRequestGenerate}
-                        disabled={
-                          isGenerating ||
-                          !jobOfferForm.targetPosition.trim() ||
-                          !jobOfferForm.jobDescription.trim()
-                        }
-                        className="h-12 w-full min-w-36 bg-[#686fde] text-white hover:bg-[#7379e5] sm:w-auto"
-                      >
-                        {isGenerating ? 'Generowanie...' : 'Stwórz CV'}
-                        {!isGenerating && <ChevronRight />}
-                      </Button>
+                      {!hasEnoughTokens ? (
+                        <Button
+                          asChild
+                          className="h-12 w-full bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
+                        >
+                          <a href="/pricing" target="_blank" rel="noopener noreferrer">
+                            Zobacz opcje <span className="sr-only">(otwiera nową kartę)</span>
+                            <ArrowRight aria-hidden />
+                          </a>
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          onClick={handleRequestGenerate}
+                          disabled={
+                            isGenerating ||
+                            sourceUnavailable ||
+                            offerTooLong ||
+                            offerCheckError === 'offer-unavailable' ||
+                            !jobOfferForm.targetPosition.trim() ||
+                            !jobOfferForm.jobDescription.trim()
+                          }
+                          className="h-12 w-full min-w-36 bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
+                        >
+                          {isGenerating ? 'Generowanie...' : 'Stwórz CV'}
+                          {!isGenerating && <ChevronRight />}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </>
@@ -733,13 +940,23 @@ const ResumeDashboard = ({
                       Wygenerować CV pod ofertę?
                     </DialogTitle>
                     <DialogDescription className="max-w-xl text-[15px] leading-relaxed font-light text-white/70">
-                      {hasConfirmedUnlimitedGeneration ? (
+                      {initialOffer && (
+                        <span className="mb-2 block wrap-anywhere">
+                          {jobOfferForm.targetPosition} ·{' '}
+                          {sourceCv ? `Kopia CV „${sourceCv.name}”` : 'Nowe CV z profilu'}
+                        </span>
+                      )}
+                      {sourceUnavailable ? (
+                        'Wybrany dokument jest niedostępny. Wróć i wybierz inny.'
+                      ) : !hasEnoughTokens ? (
+                        'Sprawdź dostępne pakiety. Wpisana oferta pozostanie w tej karcie.'
+                      ) : hasConfirmedUnlimitedGeneration ? (
                         <>Masz aktywną subskrypcję, więc ta akcja nie wykorzysta żadnych tokenów.</>
                       ) : (
                         <>
                           Zostanie pobrane{' '}
                           <strong className="font-medium text-[#9da3ff]">
-                            {GENERATE_CV_FROM_PROFILE_PRICE} tokenów
+                            {generationPrice} tokenów
                           </strong>{' '}
                           z Twojego konta.
                         </>
@@ -753,8 +970,8 @@ const ResumeDashboard = ({
                       className="mt-6 rounded-2xl border border-red-400/20 bg-red-400/10 px-5 py-4 text-center text-sm font-light text-red-50"
                     >
                       {insufficientTokensDetected
-                        ? `Saldo tokenów zmieniło się. Potrzebujesz ${GENERATE_CV_FROM_PROFILE_PRICE} tokenów, aby wygenerować CV.`
-                        : `Niewystarczające saldo (${tokenBalance}/${GENERATE_CV_FROM_PROFILE_PRICE} tokenów)`}
+                        ? `Saldo tokenów zmieniło się. Potrzebujesz ${generationPrice} tokenów, aby wygenerować CV.`
+                        : `Niewystarczające saldo (${tokenBalance}/${generationPrice} tokenów)`}
                     </div>
                   )}
 
@@ -792,20 +1009,25 @@ const ResumeDashboard = ({
 
                     {generateSubmitError ? null : !hasEnoughTokens ? (
                       <Button
-                        ref={upgradeButtonRef}
-                        type="button"
-                        onClick={handleUpgradeTokens}
-                        className="h-12 w-full min-w-44 bg-[#686fde] text-white hover:bg-[#7379e5] sm:w-auto"
+                        asChild
+                        className="h-12 w-full min-w-44 bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
                       >
-                        Zdobądź tokeny
-                        <ArrowRight aria-hidden="true" />
+                        <a
+                          ref={upgradeButtonRef}
+                          href="/pricing"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Zobacz opcje <span className="sr-only">(otwiera nową kartę)</span>
+                          <ArrowRight aria-hidden="true" />
+                        </a>
                       </Button>
                     ) : (
                       <Button
                         type="button"
                         onClick={() => void handleConfirmGenerate()}
-                        disabled={isGenerating}
-                        className="h-12 w-full min-w-44 bg-[#686fde] text-white hover:bg-[#7379e5] sm:w-auto"
+                        disabled={isGenerating || sourceUnavailable}
+                        className="h-12 w-full min-w-44 bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
                       >
                         {isGenerating ? 'Generowanie CV...' : 'Generuj'}
                         {!isGenerating && (
@@ -853,7 +1075,7 @@ const ResumeDashboard = ({
                     <Button
                       type="button"
                       onClick={handleUpgradeTokens}
-                      className="h-12 w-full min-w-44 bg-[#686fde] text-white hover:bg-[#7379e5] sm:w-auto"
+                      className="h-12 w-full min-w-44 bg-[#6741ca] text-white hover:bg-[#5733b9] sm:w-auto"
                     >
                       Zwiększ limit CV
                       <ArrowRight aria-hidden="true" />

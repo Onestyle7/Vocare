@@ -1,3 +1,6 @@
+import { getHeaderNavLinks } from '../navigation';
+export { getHeaderNavLinks, type NavLink } from '../navigation';
+
 // Countries
 
 export const countries = [
@@ -195,68 +198,8 @@ export const countries = [
   { value: 'Zimbabwe', label: 'Zimbabwe' },
 ];
 
-// NavLinks
-
-export type NavLink = {
-  label: string;
-  url: string;
-  highlighted?: boolean;
-  badge?: string;
-};
-
-export const NavLinks: NavLink[] = [
-  { label: 'Profil', url: '/dashboard/profile' },
-  { label: 'Doradca', url: '/dashboard/assistant' },
-  { label: 'Analiza', url: '/dashboard/market-analysis' },
-  // { label: 'Roadmap', url: '/dashboard/roadmap', highlighted: true, badge: 'nowość' },
-  // { label: 'Kreator', url: '/dashboard/resume', highlighted: true, badge: 'stwórz cv' },
-  { label: 'Roadmap', url: '/dashboard/roadmap' },
-  { label: 'Kreator', url: '/dashboard/resume' },
-  { label: 'Kalkulator', url: '/salary-calculator' },
-
-  { label: 'Pricing', url: '/pricing' },
-  { label: 'Blog', url: '/blog' },
-];
-
-type HeaderNavLinkConfig = Omit<NavLink, 'url'> &
-  (
-    | { publicUrl: string; authenticatedUrl?: string }
-    | { publicUrl?: string; authenticatedUrl: string }
-  );
-
-const HeaderNavLinks: HeaderNavLinkConfig[] = [
-  { label: 'Profil', authenticatedUrl: '/dashboard/profile' },
-  { label: 'Doradca', publicUrl: '/assistant', authenticatedUrl: '/dashboard/assistant' },
-  {
-    label: 'Analiza',
-    publicUrl: '/market-analysis',
-    authenticatedUrl: '/dashboard/market-analysis',
-  },
-  { label: 'Roadmap', publicUrl: '/roadmap', authenticatedUrl: '/dashboard/roadmap' },
-  { label: 'Kreator', publicUrl: '/resume-creator', authenticatedUrl: '/dashboard/resume' },
-  { label: 'Cennik', publicUrl: '/pricing', authenticatedUrl: '/pricing' },
-  {
-    label: 'Kalkulator',
-    publicUrl: '/salary-calculator',
-    authenticatedUrl: '/dashboard/salary-calculator',
-  },
-  { label: 'Blog', publicUrl: '/blog' },
-];
-
-export const getHeaderNavLinks = (isAuthenticated: boolean): NavLink[] =>
-  HeaderNavLinks.flatMap(({ publicUrl, authenticatedUrl, ...link }) => {
-    const url = isAuthenticated ? authenticatedUrl : publicUrl;
-    return url ? [{ ...link, url }] : [];
-  });
-
-/**
- * Footer navigation always points at the public landing pages.
- *
- * The footer used to reuse `NavLinks`, whose `/dashboard/*` targets answer a
- * logged-out visitor (and every crawler) with a 307 to `/sign-in`, so the
- * site-wide footer passed no internal links to the pages that should rank.
- */
-export const FooterNavLinks: NavLink[] = getHeaderNavLinks(false);
+// Keep footer links public even when the visitor is signed in.
+export const FooterNavLinks = getHeaderNavLinks(false);
 
 // export const companies = [
 //   { name: 'Google', url: 'https://cdn.magicui.design/companies/Google.svg' },
@@ -270,26 +213,9 @@ export const FooterNavLinks: NavLink[] = getHeaderNavLinks(false);
 // ];
 
 export const companies = [
-  {
-    name: 'użytkowników',
-    specialText: '1200+ ',
-    url: 'https://cdn.magicui.design/companies/Google.svg',
-  },
-  {
-    name: 'wygenerowanych analiz',
-    specialText: '2000+ ',
-    url: 'https://cdn.magicui.design/companies/Microsoft.svg',
-  },
-  {
-    name: 'rozmów kwalifikacyjnych',
-    specialText: '46% więcej ',
-    url: 'https://cdn.magicui.design/companies/Amazon.svg',
-  },
-  // { name: 'Netflix', url: 'https://cdn.magicui.design/companies/Netflix.svg' },
-  // { name: 'YouTube', url: 'https://cdn.magicui.design/companies/YouTube.svg' },
-  // { name: 'Instagram', url: 'https://cdn.magicui.design/companies/Instagram.svg' },
-  // { name: 'Uber', url: 'https://cdn.magicui.design/companies/Uber.svg' },
-  // { name: 'Spotify', url: 'https://cdn.magicui.design/companies/Spotify.svg' },
+  { specialText: 'Porównaj ', name: 'ścieżki kariery' },
+  { specialText: 'Zaplanuj ', name: 'kolejne kroki' },
+  { specialText: 'Dopasuj ', name: 'CV do oferty' },
 ];
 
 // Form
@@ -389,14 +315,8 @@ export const links_social = [
 // Public landing pages only: '/profile' and '/resume' never existed as routes
 // and returned 404 from the footer of every blog page.
 export const links_pages = [
-  { name: 'HOME', url: '/' },
-  { name: 'DORADCA', url: '/assistant' },
-  { name: 'ANALIZA', url: '/market-analysis' },
-  { name: 'ROADMAPA', url: '/roadmap' },
-  { name: 'KREATOR CV', url: '/resume-creator' },
-  { name: 'KALKULATOR', url: '/salary-calculator' },
-  { name: 'CENNIK', url: '/pricing' },
-  { name: 'BLOG', url: '/blog' },
+  { name: 'Strona główna', url: '/' },
+  ...FooterNavLinks.map(({ label, url }) => ({ name: label, url })),
 ];
 
 export const contact_pages = [{ name: 'EMAIL', url: 'mailto:kontakt@vocare.pl' }];
@@ -590,7 +510,7 @@ export const featuresList = [
     number: 1,
     title: 'Layout stworzony pod ATS',
     description:
-      'Twoje CV wygląda profesjonalnie i jednocześnie przechodzi każdy system rekrutacyjny. Format zoptymalizowany pod ATS oznacza, że Twoja aplikacja dotrze do rekrutera - nie do kosza.',
+      'Uporządkuj sekcje dokumentu, aby ułatwić odczyt danych. Sposób przetwarzania CV zależy od systemu rekrutacyjnego pracodawcy.',
     href: '#',
   },
   {

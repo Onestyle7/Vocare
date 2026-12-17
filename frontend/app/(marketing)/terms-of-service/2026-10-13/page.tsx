@@ -27,9 +27,10 @@ const TermsOfServiceArchive = () => {
         </p>
       }
       sections={termsOfService20261013}
+      annex={{ id: 'formularz-odstapienia', title: withdrawalFormAnnex20261013.title }}
       pdfHref="/terms-of-service/2026-10-13/pdf"
     >
-      <section id="formularz-odstapienia">
+      <section id="formularz-odstapienia" tabIndex={-1} className="scroll-mt-6">
         <h2 className="mb-4 text-xl font-semibold text-neutral-100">
           {withdrawalFormAnnex20261013.title}
         </h2>
@@ -40,6 +41,12 @@ const TermsOfServiceArchive = () => {
           ))}
           <p className="text-neutral-400">{withdrawalFormAnnex20261013.footnote}</p>
         </div>
+        <a
+          className="mt-3 inline-flex min-h-11 items-center text-sm text-violet-200 underline underline-offset-4"
+          href="#spis-tresci"
+        >
+          Wróć do spisu treści
+        </a>
       </section>
     </LegalDocument>
   );

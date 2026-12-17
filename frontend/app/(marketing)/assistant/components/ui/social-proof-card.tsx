@@ -34,7 +34,7 @@ const SocialProofCard = ({
         />
         <div className="flex flex-col items-start justify-center space-y-2">
           <p className="text-[14px] font-light">{name}</p>
-          <p className="text-[14px] font-light opacity-43">{occupation}</p>
+          <p className="text-[14px] font-light opacity-75">{occupation}</p>
         </div>
       </div>
     </div>

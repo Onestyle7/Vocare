@@ -2,6 +2,7 @@ using VocareWebAPI.JobOffers.Exceptions;
 using VocareWebAPI.JobOffers.Models.Dtos;
 using VocareWebAPI.JobOffers.Repositories.Interfaces;
 using VocareWebAPI.JobOffers.Services.Interfaces;
+using VocareWebAPI.Shared.Extensions;
 
 namespace VocareWebAPI.JobOffers.Services.Implementations
 {
@@ -28,6 +29,7 @@ namespace VocareWebAPI.JobOffers.Services.Implementations
                 CompanyName = jobOffer.CompanyName,
                 Country = jobOffer.Country ?? string.Empty,
                 Description = jobOffer.Description,
+                PlainTextDescription = jobOffer.Description.ToPlainText(),
                 Category = jobOffer.Category,
                 Skills = [.. jobOffer.Skills.Select(s => s.Name)],
                 IsActive = jobOffer.IsActive,

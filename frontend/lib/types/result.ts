@@ -24,3 +24,8 @@ export function actionErr<const R extends string, E extends BaseAppError<R>>(
 ): Result<never, E> {
   return [error, null];
 }
+
+/** Only a temporary server outage permits showing the preceding result in the current view. */
+export function canRetainRead(error: BaseAppError<string>) {
+  return error.type === 'GenericApiError' && (error.details?.status ?? 0) >= 500;
+}

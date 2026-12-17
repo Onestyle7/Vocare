@@ -1,18 +1,19 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import StepProgress from '@/components/SupportComponents/steps/ProgressBar';
 import StepFive from '@/components/SupportComponents/steps/StepFive';
 import StepFour from '@/components/SupportComponents/steps/StepFour';
 import StepOne from '@/components/SupportComponents/steps/StepOne';
-import StepThree from '@/components/SupportComponents/steps/StepThree';
-import StepTwo from '@/components/SupportComponents/steps/StepTwo';
+import ExperienceStep from '@/components/SupportComponents/steps/StepThree';
+import ContactStep from '@/components/SupportComponents/steps/StepTwo';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { PersonalityType } from '@/lib/types/personalityTypes';
 import { UserProfile } from '@/lib/types/profile';
 
 import { useProfileForm } from '../hooks/useProfileForm';
@@ -30,6 +31,7 @@ export default function ProfileForm({
 }) {
   const form = useForm<CreateProfileFormType>({
     resolver: zodResolver(createProfileSchema),
+    mode: 'onTouched',
     defaultValues: {
       firstName: '',
       lastName: '',
@@ -45,7 +47,7 @@ export default function ProfileForm({
       additionalInformation: '',
       aboutMe: '',
       willingToRebrand: false,
-      personalityType: undefined,
+      personalityType: PersonalityType.Unknown,
       financialSurvey: {
         currentSalary: undefined,
         desiredSalary: undefined,
@@ -64,6 +66,7 @@ export default function ProfileForm({
     isEditMode,
     currentStep,
     totalSteps,
+    clearDraft,
     nextStep,
     prevStep,
     onSubmit,
@@ -77,116 +80,109 @@ export default function ProfileForm({
     router.push('/dashboard/assistant?autoGenerate=1');
   };
 
-  const CancelButton = () => {
-    const [open, setOpen] = useState(false);
-    if (!onCancel) return null;
-    return (
-      <>
-        {form.formState.isDirty ? (
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <Button type="button" variant="outline" className="font-poppins rounded-sm">
-                Anuluj
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="font-poppins w-80 space-y-6 p-6 text-center">
-              <p className="text-base">Czy napewno chcesz porzucić zmiany?</p>
-              <div className="flex justify-center gap-4">
-                <Button variant="destructive" onClick={onCancel} className="px-6">
-                  Tak, porzuć
-                </Button>
-                <Button variant="secondary" onClick={() => setOpen(false)} className="px-6">
-                  Nie
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            className="font-poppins rounded-sm"
-            onClick={onCancel}
-          >
-            Anuluj
-          </Button>
-        )}
-      </>
-    );
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { isDirty } = form.formState;
+  const cancel = () => {
+    clearDraft();
+    onCancel?.();
   };
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    container.scrollTop = 0;
+    const heading = container.querySelector('h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, [currentStep]);
 
   const renderStep = () => {
     const sharedProps = { form, onNext: nextStep, onBack: prevStep };
     switch (currentStep) {
-      case 1:
-        return (
-          <>
-            <StepOne {...sharedProps} />
-            <div className="mt-6 flex justify-center">
-              <CancelButton />
-            </div>
-          </>
-        );
       case 2:
-        return (
-          <>
-            <StepTwo {...sharedProps} />
-            <div className="mt-6 flex justify-end">
-              <CancelButton />
-            </div>
-          </>
-        );
+        return <ExperienceStep {...sharedProps} />;
       case 3:
-        return (
-          <>
-            <StepThree {...sharedProps} />
-            <div className="mt-6 flex justify-end">
-              <CancelButton />
-            </div>
-          </>
-        );
+        return <ContactStep {...sharedProps} />;
       case 4:
-        return (
-          <>
-            <StepFour form={form} onBack={prevStep} onNext={nextStep} />
-            <div className="mt-6 flex justify-end">
-              <CancelButton />
-            </div>
-          </>
-        );
+        return <StepFour {...sharedProps} />;
       case 5:
         return (
-          <>
-            <StepFive
-              form={form}
-              onBack={prevStep}
-              onSubmit={onSubmit}
-              isLoading={isPending}
-              isEditMode={isEditMode}
-              handleDelete={handleDelete}
-            />
-            <div className="mt-6 flex justify-end">
-              <CancelButton />
-            </div>
-          </>
+          <StepFive
+            form={form}
+            onBack={prevStep}
+            onSubmit={onSubmit}
+            isLoading={isPending}
+            isEditMode={isEditMode}
+            handleDelete={handleDelete}
+          />
         );
       default:
-        return <StepOne form={form} onNext={nextStep} />;
+        return <StepOne {...sharedProps} />;
     }
   };
 
   return (
     <>
-      <div className="relative mx-2 h-[620px] max-w-2xl overflow-y-auto rounded-xl border bg-[#f3f3f3] p-0 max-sm:mt-2 sm:mx-auto lg:mt-10 dark:bg-[#0e100f]">
+      <div
+        ref={containerRef}
+        className="bg-card relative mx-2 mt-2 max-h-[calc(100dvh-6rem)] max-w-2xl scroll-pt-24 overflow-y-auto rounded-xl border sm:mx-auto lg:mt-6 lg:max-h-[calc(100dvh-8rem)]"
+      >
         <div className="relative z-30">
           <div className="sticky top-0 z-40">
-            <div className="bg-[#f3f3f3] px-6 pt-6 pb-2 dark:bg-[#0e100f]">
+            <div className="bg-card px-4 pt-4 pb-2 sm:px-6">
               <StepProgress currentStep={currentStep} totalSteps={totalSteps} />
             </div>
           </div>
 
-          <div className="px-6 pb-6">
+          <div className="px-4 pb-6 sm:px-6">
             <Form {...form}>{renderStep()}</Form>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <p className="text-muted-foreground min-w-40 flex-1 text-sm">
+                Szkic jest dostępny do odświeżenia strony lub wyjścia z panelu.
+              </p>
+              {onCancel &&
+                (isDirty ? (
+                  <Popover open={cancelOpen} onOpenChange={setCancelOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        disabled={isPending}
+                        type="button"
+                        variant="outline"
+                        className="min-h-11"
+                      >
+                        Anuluj
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="font-poppins w-[min(22rem,calc(100vw-2rem))] space-y-4 p-5">
+                      <p>Porzucić niezapisane zmiany w profilu?</p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() => setCancelOpen(false)}
+                        >
+                          Wróć do edycji
+                        </Button>
+                        <Button type="button" variant="destructive" onClick={cancel}>
+                          Porzuć zmiany
+                        </Button>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  <Button
+                    disabled={isPending}
+                    type="button"
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={cancel}
+                  >
+                    Anuluj
+                  </Button>
+                ))}
+            </div>
           </div>
         </div>
       </div>

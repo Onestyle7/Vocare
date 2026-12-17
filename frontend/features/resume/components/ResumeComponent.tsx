@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  ArrowDown,
+  ArrowUp,
   Award,
   Bold,
   Briefcase,
@@ -15,10 +17,10 @@ import {
   Languages,
   Mail,
   MapPin,
-  MessageCircleQuestion,
   Move,
   PencilLine,
   Phone,
+  Printer,
   Save,
   StarsIcon,
   Tag,
@@ -33,6 +35,14 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import {
   Select,
@@ -65,8 +75,9 @@ import {
   type SectionChunk,
 } from '../utils/cvPagination';
 import { claimLegacyHobbiesForCv } from '../utils/legacyHobbies';
+import { printCv } from '../utils/printCv';
 import { reorderResumeItemByOffset, reorderResumeItems } from '../utils/reorderResumeItems';
-import { CvAnalysisDrawer } from './CvAnalysisDrawer';
+import { type AnalysisEditTarget, CvAnalysisDrawer } from './CvAnalysisDrawer';
 import { DatePickerWithCurrent } from './DatePickerWithCurrent';
 import { MobileCvEditor, type MobileEditorMode } from './mobile/MobileCvEditor';
 import { ResumeAnalysisPromoButton } from './ResumeAnalysisPromoButton';
@@ -214,7 +225,7 @@ const RichTextToolbar = ({
 }) => {
   const baseButtonClass =
     'flex h-8 w-8 items-center justify-center rounded border text-sm transition';
-  const activeClass = 'border-[#915EFF] bg-[#915EFF]/10 text-[#915EFF]';
+  const activeClass = 'border-[#915EFF] bg-[#915EFF]/10 text-action-link';
   const inactiveClass = 'border-gray-200 bg-white text-gray-600 hover:bg-gray-100';
 
   return (
@@ -222,7 +233,7 @@ const RichTextToolbar = ({
       <button
         type="button"
         className={`${baseButtonClass} ${formattingState.bold ? activeClass : inactiveClass}`}
-        aria-label="Bold"
+        aria-label="Pogrubienie"
         aria-pressed={formattingState.bold}
         onClick={() => onFormat('bold')}
       >
@@ -231,7 +242,7 @@ const RichTextToolbar = ({
       <button
         type="button"
         className={`${baseButtonClass} ${formattingState.italic ? activeClass : inactiveClass}`}
-        aria-label="Italic"
+        aria-label="Kursywa"
         aria-pressed={formattingState.italic}
         onClick={() => onFormat('italic')}
       >
@@ -240,7 +251,7 @@ const RichTextToolbar = ({
       <button
         type="button"
         className={`${baseButtonClass} ${formattingState.underline ? activeClass : inactiveClass}`}
-        aria-label="Underline"
+        aria-label="Podkreślenie"
         aria-pressed={formattingState.underline}
         onClick={() => onFormat('underline')}
       >
@@ -286,6 +297,30 @@ const ensureCertificateDefaults = (cert: Partial<Certificate>): Certificate => (
   hasDate: cert.hasDate ?? Boolean(cert.date),
 });
 
+const getEditorStorage = () => {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+const readLocalField = (key: string) => {
+  try {
+    return getEditorStorage()?.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeLocalField = (key: string, value: unknown) => {
+  try {
+    getEditorStorage()?.setItem(key, JSON.stringify(value));
+  } catch {
+    // A blocked or full browser store must not interrupt the server save.
+  }
+};
+
 const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }) => {
   const router = useRouter();
   const {
@@ -295,8 +330,10 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     handleCreateTailoredCopy,
     handleReplaceWithTailoredCv,
   } = useResumeDetailsActions();
+  // Server-backed CVs are hydrated from their own DTO. Only the standalone
+  // editor uses the old, shared local draft fields.
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>(() => {
-    const saved = localStorage.getItem('personalInfo');
+    const saved = initialCv ? null : readLocalField('personalInfo');
     if (!saved) {
       return DEFAULT_PERSONAL_INFO;
     }
@@ -322,13 +359,22 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     }
   });
 
-  const [isPremium] = useState(false);
   const [cvId, setCvId] = useState<string | null>(initialCv?.id ?? null);
+  const [printState, setPrintState] = useState<'closed' | 'ready' | 'preparing' | 'failed'>(
+    'closed'
+  );
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
+  const [analysisSection, setAnalysisSection] = useState<string | null>(null);
+  const [mobileEdit, setMobileEdit] = useState<AnalysisEditTarget | null>(null);
+  const openAnalysis = (section?: string) => {
+    if (section) setAnalysisSection(section);
+    setIsAnalysisOpen(true);
+  };
   const [isTailorDialogOpen, setIsTailorDialogOpen] = useState(false);
   const [isTailoring, setIsTailoring] = useState(false);
   const [isCheckingCvLimits, setIsCheckingCvLimits] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const [failedExit, setFailedExit] = useState<string | null>(null);
   const [isManualSaving, setIsManualSaving] = useState(false);
   const [cvLimits, setCvLimits] = useState<CvLimits | null>(initialLimits);
   const [highlightedFormSection, setHighlightedFormSection] = useState<string | null>(null);
@@ -361,7 +407,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
   const zoomWrapperRef = useRef<HTMLDivElement | null>(null);
 
   const [experiences, setExperiences] = useState<Experience[]>(() => {
-    const saved = localStorage.getItem('experiences');
+    const saved = initialCv ? null : readLocalField('experiences');
     if (!saved) return [];
     try {
       const parsed = JSON.parse(saved);
@@ -373,7 +419,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     }
   });
   const [education, setEducation] = useState<Education[]>(() => {
-    const saved = localStorage.getItem('education');
+    const saved = initialCv ? null : readLocalField('education');
     if (!saved) return [];
     try {
       const parsed = JSON.parse(saved);
@@ -386,7 +432,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
   });
 
   const [projects, setProjects] = useState<Project[]>(() => {
-    const saved = localStorage.getItem('projects');
+    const saved = initialCv ? null : readLocalField('projects');
     if (!saved) return [];
     try {
       const parsed = JSON.parse(saved);
@@ -399,23 +445,23 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
   });
 
   const [skills, setSkills] = useState<Skill[]>(() => {
-    const saved = localStorage.getItem('skills');
+    const saved = initialCv ? null : readLocalField('skills');
     return saved ? JSON.parse(saved) : [];
   });
   const [hobbies, setHobbies] = useState<Hobby[]>(() => {
-    const saved = localStorage.getItem('hobbies');
+    const saved = initialCv ? null : readLocalField('hobbies');
     return saved ? JSON.parse(saved) : [];
   });
   const [showFullDates, setShowFullDates] = useState(true);
   const [resumePreviewLanguage, setResumePreviewLanguage] = useState<ResumePreviewLanguage>('pl');
   const previewLabels = RESUME_PREVIEW_LABELS[resumePreviewLanguage];
   const [languages, setLanguages] = useState<Language[]>(() => {
-    const saved = localStorage.getItem('languages');
+    const saved = initialCv ? null : readLocalField('languages');
     return saved ? JSON.parse(saved) : [];
   });
 
   const [certificates, setCertificates] = useState<Certificate[]>(() => {
-    const saved = localStorage.getItem('certificates');
+    const saved = initialCv ? null : readLocalField('certificates');
     if (!saved) return [];
     try {
       const parsed = JSON.parse(saved);
@@ -427,9 +473,9 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     }
   });
 
-  const [privacyStatement, setPrivacyStatement] = useState<PrivacyStatement>(() => {
-    const saved = localStorage.getItem('privacyStatement');
-    return saved ? JSON.parse(saved) : { id: 'privacy', content: '' };
+  const [privacyStatement, setPrivacyStatement] = useState<PrivacyStatement>({
+    id: 'privacy',
+    content: '',
   });
 
   const [summaryFormatting, setSummaryFormatting] = useState<FormattingState>(
@@ -456,24 +502,14 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     }
     return 0.8;
   };
-  const [cvScale, setCvScale] = useState(getDefaultScale);
+  const [cvScale, setCvScale] = useState(0.8);
   const [cvPosition, setCvPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
-    const saved = localStorage.getItem('sectionOrder');
-    if (!saved) {
-      return [...DEFAULT_SECTION_ORDER];
-    }
-
-    try {
-      return mergeSectionOrder(JSON.parse(saved));
-    } catch (err) {
-      console.warn('Failed to parse stored section order', err);
-      return [...DEFAULT_SECTION_ORDER];
-    }
-  });
+  const [sectionOrder, setSectionOrder] = useState<string[]>([...DEFAULT_SECTION_ORDER]);
+  const [movingSection, setMovingSection] = useState<string | null>(null);
+  const [sectionAnnouncement, setSectionAnnouncement] = useState('');
   const [draggedSection, setDraggedSection] = useState<string | null>(null);
   const [dragOverSection, setDragOverSection] = useState<string | null>(null);
   const [draggedItem, setDraggedItem] = useState<DraggedResumeItem | null>(null);
@@ -495,55 +531,64 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
 
   const [isHovered, setIsHovered] = useState(false);
 
-  // Save personalInfo to localStorage
   useEffect(() => {
-    localStorage.setItem('personalInfo', JSON.stringify(personalInfo));
-  }, [personalInfo]);
+    if (initialCv) return;
+    const draft = {
+      personalInfo,
+      experiences,
+      education,
+      projects,
+      skills,
+      languages,
+      certificates,
+      hobbies,
+    };
+    for (const [key, value] of Object.entries(draft)) writeLocalField(key, value);
+  }, [
+    initialCv,
+    personalInfo,
+    experiences,
+    education,
+    projects,
+    skills,
+    languages,
+    certificates,
+    hobbies,
+  ]);
 
-  // Save experiences to localStorage
+  // These layout preferences are not part of the CV API. Load them after
+  // hydration so a different document cannot supply the initial form values.
+  const preferencePrefix = initialCv ? `resume:${initialCv.id}:` : '';
+  const [loadedPreferences, setLoadedPreferences] = useState<string | null>(null);
   useEffect(() => {
-    localStorage.setItem('experiences', JSON.stringify(experiences));
-  }, [experiences]);
+    const readPreference = (key: string, prefix = preferencePrefix) => {
+      try {
+        return JSON.parse(readLocalField(prefix + key) ?? 'null');
+      } catch {
+        return null;
+      }
+    };
+    const order = readPreference('sectionOrder');
+    setSectionOrder(mergeSectionOrder(order ?? readPreference('sectionOrder', '')));
+    // The global legacy clause has no document identifier. Only carry it over
+    // when the previous editor contact matches this CV.
+    const email = initialCv?.cvData.basics?.email?.trim().toLowerCase();
+    const previousEmail = readPreference('personalInfo', '')?.email;
+    const sameContact =
+      email && typeof previousEmail === 'string' && email === previousEmail.trim().toLowerCase();
+    const privacy =
+      readPreference('privacyStatement') ??
+      (sameContact ? readPreference('privacyStatement', '') : null);
+    if (typeof privacy?.content === 'string')
+      setPrivacyStatement({ id: 'privacy', content: privacy.content });
+    setLoadedPreferences(preferencePrefix);
+  }, [initialCv?.cvData.basics?.email, preferencePrefix]);
 
-  // Save education to localStorage
   useEffect(() => {
-    localStorage.setItem('education', JSON.stringify(education));
-  }, [education]);
-
-  // Save projects to localStorage
-  useEffect(() => {
-    localStorage.setItem('projects', JSON.stringify(projects));
-  }, [projects]);
-
-  // Save skills to localStorage
-  useEffect(() => {
-    localStorage.setItem('skills', JSON.stringify(skills));
-  }, [skills]);
-
-  // Save languages to localStorage
-  useEffect(() => {
-    localStorage.setItem('languages', JSON.stringify(languages));
-  }, [languages]);
-
-  // Save certificates to localStorage
-  useEffect(() => {
-    localStorage.setItem('certificates', JSON.stringify(certificates));
-  }, [certificates]);
-
-  // Save hobbies to localStorage
-  useEffect(() => {
-    localStorage.setItem('hobbies', JSON.stringify(hobbies));
-  }, [hobbies]);
-
-  // Save privacyStatement to localStorage
-  useEffect(() => {
-    localStorage.setItem('privacyStatement', JSON.stringify(privacyStatement));
-  }, [privacyStatement]);
-
-  // Save sectionOrder to localStorage
-  useEffect(() => {
-    localStorage.setItem('sectionOrder', JSON.stringify(sectionOrder));
-  }, [sectionOrder]);
+    if (loadedPreferences !== preferencePrefix) return;
+    writeLocalField(preferencePrefix + 'sectionOrder', sectionOrder);
+    writeLocalField(preferencePrefix + 'privacyStatement', privacyStatement);
+  }, [loadedPreferences, preferencePrefix, sectionOrder, privacyStatement]);
 
   const updateSummaryFormattingFromSelection = React.useCallback(() => {
     const textarea = summaryTextareaRef.current;
@@ -687,6 +732,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     }
 
     dragIntentSectionRef.current = null;
+    setMovingSection(null);
     setDraggedSection(sectionId);
     e.dataTransfer.effectAllowed = 'move';
   };
@@ -1055,7 +1101,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     return (
       <button
         type="button"
-        className={`${className} inline-flex shrink-0 cursor-grab touch-none items-center justify-center border-0 bg-transparent p-0 text-gray-400 transition-colors select-none hover:text-[#915EFF] active:cursor-grabbing`}
+        className={`${className} hover:text-action-link inline-flex shrink-0 cursor-grab touch-none items-center justify-center border-0 bg-transparent p-0 text-gray-400 transition-colors select-none active:cursor-grabbing`}
         data-item-drag-handle="true"
         draggable
         aria-label={`${isKeyboardGrabbed ? 'Upuść' : 'Zmień kolejność'}: ${label}`}
@@ -1992,8 +2038,6 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     languages,
     certificates,
     hobbies,
-    privacyStatement,
-    sectionOrder,
     resumeName,
   ]);
 
@@ -2144,6 +2188,78 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     });
   };
 
+  const hasUnsavedChanges = ['dirty', 'saving', 'error'].includes(autosaveStatus);
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && !editorOperationRef.current) {
+        void flushAutosave().catch(() => undefined);
+      }
+    };
+
+    // During same-document Back/Forward, the address has already changed.
+    // Letting the router unmount now would discard a queued Server Action.
+    const editorUrl = window.location.href;
+    const editorEntry = window.history.state;
+    const onHistoryNavigation = (event: Event) => {
+      const destination = window.location.href;
+      if (destination === editorUrl) return;
+      event.preventDefault();
+      if (editorOperationRef.current) {
+        window.history.pushState(editorEntry, '', editorUrl);
+        return;
+      }
+      editorOperationRef.current = 'save';
+      setIsManualSaving(true);
+      void flushAutosave()
+        .then(() => router.replace(destination))
+        .catch(() => {
+          window.history.pushState(editorEntry, '', editorUrl);
+          setFailedExit(destination);
+        })
+        .finally(() => {
+          editorOperationRef.current = null;
+          setIsManualSaving(false);
+        });
+    };
+
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    window.addEventListener('vocare:before-history-change', onHistoryNavigation);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('beforeunload', warnBeforeUnload);
+      window.removeEventListener('vocare:before-history-change', onHistoryNavigation);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [flushAutosave, hasUnsavedChanges, router]);
+
+  const saveBeforeNavigation = async (href: string) => {
+    if (editorOperationRef.current) return;
+    if (!cvId) {
+      router.push(href);
+      return;
+    }
+    editorOperationRef.current = 'save';
+    setIsManualSaving(true);
+    try {
+      await flushAutosave(autosaveFn);
+      setFailedExit(null);
+      router.push(href);
+    } catch {
+      setIsTailorDialogOpen(false);
+      setFailedExit(href);
+    } finally {
+      editorOperationRef.current = null;
+      setIsManualSaving(false);
+    }
+  };
+
+  const returnToList = () => void saveBeforeNavigation('/dashboard/resume');
+
   const handleSave = async () => {
     if (!cvId || editorOperationRef.current) return;
 
@@ -2159,64 +2275,6 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       editorOperationRef.current = null;
       setIsManualSaving(false);
     }
-  };
-
-  const handleNavigateToFormSection = (sectionId: string) => {
-    const sectionElement = document.querySelector<HTMLElement>(
-      `[data-cv-form-section="${sectionId}"]`
-    );
-    if (!sectionElement) return;
-
-    const findScrollParent = (element: HTMLElement): HTMLElement | null => {
-      let parent = element.parentElement;
-      while (parent) {
-        const overflowY = window.getComputedStyle(parent).overflowY;
-        if (
-          (overflowY === 'auto' || overflowY === 'scroll') &&
-          parent.scrollHeight > parent.clientHeight
-        ) {
-          return parent;
-        }
-        parent = parent.parentElement;
-      }
-      return null;
-    };
-
-    const scrollParent = findScrollParent(sectionElement);
-    let scrollSettleTimeout: ReturnType<typeof setTimeout> | null = null;
-    let scrollFallbackTimeout: ReturnType<typeof setTimeout> | null = null;
-    let hasHighlighted = false;
-
-    const highlightSection = () => {
-      if (hasHighlighted) return;
-      hasHighlighted = true;
-
-      if (scrollSettleTimeout) clearTimeout(scrollSettleTimeout);
-      if (scrollFallbackTimeout) clearTimeout(scrollFallbackTimeout);
-      scrollParent?.removeEventListener('scroll', handleScroll);
-
-      setHighlightedFormSection(sectionId);
-
-      if (sectionHighlightTimeoutRef.current) {
-        clearTimeout(sectionHighlightTimeoutRef.current);
-      }
-      sectionHighlightTimeoutRef.current = setTimeout(() => {
-        setHighlightedFormSection((current) => (current === sectionId ? null : current));
-      }, 1100);
-    };
-
-    const handleScroll = () => {
-      if (scrollSettleTimeout) clearTimeout(scrollSettleTimeout);
-      scrollSettleTimeout = setTimeout(highlightSection, 140);
-    };
-
-    scrollParent?.addEventListener('scroll', handleScroll, { passive: true });
-    sectionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-    // Obsługuje także sekcję, która już znajduje się w docelowym miejscu.
-    scrollSettleTimeout = setTimeout(highlightSection, 180);
-    // Zabezpieczenie dla przeglądarek emitujących scroll bez wyraźnego końca.
-    scrollFallbackTimeout = setTimeout(highlightSection, 1600);
   };
 
   const loadFromProfile = async () => {
@@ -2252,9 +2310,9 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
 
     hydratedCvIdRef.current = initialCv.id;
     const shouldMigrateLegacyHobbies = initialCv.hasPersistedHobbies === false;
-    const legacyHobbies = shouldMigrateLegacyHobbies
-      ? claimLegacyHobbiesForCv(localStorage, initialCv.id)
-      : [];
+    const storage = getEditorStorage();
+    const legacyHobbies =
+      shouldMigrateLegacyHobbies && storage ? claimLegacyHobbiesForCv(storage, initialCv.id) : [];
 
     pendingAutosaveHydrationRef.current = shouldMigrateLegacyHobbies ? 'needs-save' : 'saved';
     populateFromCv(
@@ -2265,129 +2323,18 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     setCvId(initialCv.id);
   }, [initialCv, populateFromCv]);
 
-  const downloadPDF = async () => {
-    const container = pagesViewportRef.current;
-    if (!container) return;
-
-    const pagesNodes = Array.from(container.querySelectorAll<HTMLElement>('.cv-page'));
-    if (pagesNodes.length === 0) return;
-
+  const handlePrint = async () => {
+    if (printState === 'preparing') return;
+    setPrintState('preparing');
+    trackEvent('CvPrintRequested');
     const fileName =
       personalInfo.firstName && personalInfo.lastName
         ? `${personalInfo.firstName}_${personalInfo.lastName}_CV`
-        : 'My_CV';
+        : 'CV';
 
-    // 1. Zbieramy wszystkie style (linki i tagi style)
-    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-      .map((node) => node.outerHTML)
-      .join('\n');
-
-    const baseHref = document.querySelector('base')?.href ?? window.location.origin;
-
-    // 2. CSS naprawczy tylko dla wydruku
-    const printStyles = `
-    html, body, .cv-page, .cv-page * {
-      font-family: 'Poppins', sans-serif !important;
-    }
-
-    @media print {
-      @page { size: A4; margin: 0; }
-      body {
-        margin: 0 !important;
-        background: #fff !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      /* Usuwamy transformacje skali z podglądu, by kartka była 1:1 */
-      .cv-page {
-        margin: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-        transform: none !important;
-        width: 210mm !important;
-        height: 297mm !important;
-        page-break-after: always !important;
-        break-after: page !important;
-        display: block !important;
-      }
-    }
-  `;
-
-    const printFrame = document.createElement('iframe');
-    Object.assign(printFrame.style, {
-      position: 'fixed',
-      right: '0',
-      bottom: '0',
-      width: '0',
-      height: '0',
-      border: '0',
-    });
-    document.body.appendChild(printFrame);
-
-    const printDoc = printFrame.contentDocument;
-    if (!printDoc) return;
-
-    const pagesMarkup = pagesNodes.map((page) => page.outerHTML).join('');
-
-    let hasPrinted = false;
-    printFrame.onload = async () => {
-      if (hasPrinted) return;
-      hasPrinted = true;
-
-      const win = printFrame.contentWindow;
-      if (!win) return;
-
-      try {
-        const fontWeights = [300, 400, 500, 600, 700, 800];
-        await Promise.all(
-          fontWeights.map((weight) =>
-            win.document.fonts.load(`${weight} 16px Poppins`, 'Vocare CV')
-          )
-        );
-        await win.document.fonts.ready;
-
-        // Dwie klatki pozwalają przeglądarce przeliczyć layout już z Poppins.
-        await new Promise<void>((resolve) => {
-          win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()));
-        });
-      } catch (error) {
-        console.warn('Nie udało się załadować czcionki Poppins do eksportu PDF.', error);
-      } finally {
-        // Przed print(), bo okno drukowania blokuje stronę, dopóki użytkownik go nie zamknie
-        trackEvent('Download');
-        win.focus();
-        win.print();
-
-        setTimeout(() => {
-          if (document.body.contains(printFrame)) {
-            document.body.removeChild(printFrame);
-          }
-        }, 1000);
-      }
-    };
-
-    printDoc.open();
-    printDoc.write(`
-    <!doctype html>
-    <html class="light">
-      <head>
-        <title>${fileName}</title>
-        <base href="${baseHref}" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-        />
-        ${styles}
-        <style>${printStyles}</style>
-      </head>
-      <body class="bg-white">
-        ${pagesMarkup}
-      </body>
-    </html>
-  `);
-    printDoc.close();
+    const requested = await printCv(pagesViewportRef.current, fileName);
+    if (!requested) trackEvent('CvPrintFailed');
+    setPrintState(requested ? 'closed' : 'failed');
   };
 
   // Section visibility helper (must match preview rendering conditions)
@@ -2616,6 +2563,73 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     return () => observer.disconnect();
   }, [pages.length]);
 
+  const renderSectionHandle = (id: string, label: string) => {
+    const currentIndex = sectionOrder.indexOf(id);
+    const lastIndex = sectionOrder.length - 2; // The privacy statement stays last.
+    const move = (offset: -1 | 1) => {
+      const nextIndex = currentIndex + offset;
+      if (nextIndex < 0 || nextIndex > lastIndex) return;
+      const next = [...sectionOrder];
+      next.splice(currentIndex, 1);
+      next.splice(nextIndex, 0, id);
+      setSectionOrder(next);
+      setSectionAnnouncement(`${label}, pozycja ${nextIndex + 1} z ${lastIndex + 1}`);
+      requestAnimationFrame(() => {
+        const handle = document.querySelector<HTMLElement>(
+          `[data-cv-form-section="${id}"] [data-drag-handle]`
+        );
+        handle?.focus({ preventScroll: true });
+        handle?.scrollIntoView?.({ block: 'nearest' });
+      });
+    };
+    return (
+      <span
+        className="mr-2 inline-flex flex-wrap items-center rounded-md text-gray-600"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMovingSection(null);
+        }}
+      >
+        <button
+          type="button"
+          className="focus-visible:outline-action-primary inline-flex size-9 cursor-grab items-center justify-center rounded-md hover:bg-gray-200 focus-visible:outline-2"
+          data-drag-handle="true"
+          aria-label={`Zmień kolejność sekcji: ${label}`}
+          aria-expanded={movingSection === id}
+          aria-keyshortcuts="ArrowUp ArrowDown"
+          title="Przeciągnij lub użyj strzałek w górę i w dół"
+          onMouseDown={() => {
+            dragIntentSectionRef.current = id;
+          }}
+          onMouseUp={() => {
+            dragIntentSectionRef.current = null;
+          }}
+          onClick={() => setMovingSection(movingSection === id ? null : id)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setMovingSection(null);
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            move(event.key === 'ArrowUp' ? -1 : 1);
+          }}
+        >
+          <GripVertical size={20} aria-hidden="true" />
+        </button>
+        {movingSection === id &&
+          ([-1, 1] as const).map((offset) => (
+            <button
+              type="button"
+              key={offset}
+              className="text-action-link inline-flex size-9 cursor-pointer items-center justify-center rounded-md hover:bg-gray-200 disabled:opacity-40"
+              aria-label={`Przesuń sekcję ${label} w ${offset === -1 ? 'górę' : 'dół'}`}
+              disabled={currentIndex + offset < 0 || currentIndex + offset > lastIndex}
+              onClick={() => move(offset)}
+            >
+              {offset === -1 ? <ArrowUp size={18} /> : <ArrowDown size={18} />}
+            </button>
+          ))}
+      </span>
+    );
+  };
+
   const renderSectionInForm = (sectionId: string) => {
     switch (sectionId) {
       case 'profile':
@@ -2634,29 +2648,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'profile';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'profile';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('profile', 'Profil osobisty')}
                 <User className="mr-2" size={20} />
                 Profil osobisty
               </h2>
@@ -2691,30 +2683,14 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
               className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
             <div className="flex w-full items-center justify-end space-x-2">
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <button className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm bg-gray-100">
-                    <MessageCircleQuestion className="text-gray-400" size={20} />
-                  </button>
-                </HoverCardTrigger>
-                <HoverCardContent className="font-poppins w-80">
-                  <div className="flex justify-between gap-4">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-semibold">Czy to rzeczywiście mi pomoże?</h4>
-                      <p className="text-sm">
-                        Zdecydowanie tak. Nasze modele AI są trenowane specjalnie po to, aby
-                        dopasowywać CV do wymagań algorytmów używanych przez rekruterów.
-                      </p>
-                      <div className="text-muted-foreground text-xs">Confirmed by 1000+ users.</div>
-                    </div>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
               <button
-                className={`flex flex-row items-center justify-center rounded-sm border bg-[#915EFF] px-3 py-2 text-sm text-white transition-all hover:bg-[#713ae8] focus:outline-none ${isPremium ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}
+                type="button"
+                onClick={() => openAnalysis('Basics')}
+                disabled={!cvId}
+                className="text-action-link inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span className="text-sm text-white">Popraw z AI</span>
-                <StarsIcon className="ml-2 scale-70" />
+                <StarsIcon aria-hidden="true" size={16} />
+                Wskazówki do podsumowania
               </button>
             </div>
           </div>
@@ -2736,29 +2712,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'experience';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'experience';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('experience', 'Doświadczenie')}
                 <Briefcase className="mr-2" size={20} />
                 Doświadczenie zawodowe
               </h2>
@@ -2883,36 +2837,14 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                       />
 
                       <div className="flex w-full items-center justify-end space-x-2">
-                        <HoverCard>
-                          <HoverCardTrigger asChild>
-                            <button className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm bg-gray-100">
-                              <MessageCircleQuestion className="text-gray-400" size={20} />
-                            </button>
-                          </HoverCardTrigger>
-                          <HoverCardContent className="font-poppins w-80">
-                            <div className="flex justify-between gap-4">
-                              <div className="space-y-1">
-                                <h4 className="text-sm font-semibold">
-                                  Czy to rzeczywiście mi pomoże?
-                                </h4>
-                                <p className="text-sm">
-                                  Zdecydowanie tak. Nasze modele AI są trenowane specjalnie po to,
-                                  aby dopasowywać CV do wymagań algorytmów używanych przez
-                                  rekruterów.
-                                </p>
-                                {/* do odkomentowania jak bedzie AI w CV */}
-                                {/* <div className="text-muted-foreground text-xs">
-                                  Potwierdzone przz 1000+ osób.
-                                </div> */}
-                              </div>
-                            </div>
-                          </HoverCardContent>
-                        </HoverCard>
                         <button
-                          className={`flex flex-row items-center justify-center rounded-sm border bg-[#915EFF] px-3 py-2 text-sm text-white transition-all hover:bg-[#713ae8] focus:outline-none ${isPremium ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}
+                          type="button"
+                          onClick={() => openAnalysis('Work')}
+                          disabled={!cvId}
+                          className="text-action-link inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          <span className="text-sm text-white">Popraw z AI</span>
-                          <StarsIcon className="ml-2 scale-70" />
+                          <StarsIcon aria-hidden="true" size={16} />
+                          Wskazówki do doświadczenia
                         </button>
                       </div>
                     </div>
@@ -2922,7 +2854,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             })}
             <button
               onClick={addExperience}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Doświadczenie zawodowe
@@ -2946,29 +2878,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'projects';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'projects';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('projects', 'Projekty')}
                 <FolderOpen className="mr-2" size={20} />
                 Projekty
               </h2>
@@ -3021,7 +2931,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             ))}
             <button
               onClick={addProject}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Dodaj projekt
@@ -3045,29 +2955,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'education';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'education';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('education', 'Wykształcenie')}
                 <GraduationCap className="mr-2" size={20} />
                 Edukacja
               </h2>
@@ -3203,7 +3091,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             })}
             <button
               onClick={addEducation}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Edukacja
@@ -3227,29 +3115,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'certificates';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'certificates';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('certificates', 'Certyfikaty')}
                 <Award className="mr-2" size={20} />
                 Certyfikaty
               </h2>
@@ -3313,7 +3179,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             ))}
             <button
               onClick={addCertificate}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Dodaj certyfikat
@@ -3337,29 +3203,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'skills';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'skills';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('skills', 'Umiejętności')}
                 <Award className="mr-2" size={20} />
                 Umiejętności
               </h2>
@@ -3402,7 +3246,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             ))}
             <button
               onClick={addSkill}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Dodaj umiejętność
@@ -3426,29 +3270,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'languages';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'languages';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('languages', 'Języki')}
                 <Languages className="mr-2" size={20} />
                 Języki
               </h2>
@@ -3485,7 +3307,10 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                       value={normalizeFluency(language.level)}
                       onValueChange={(value) => updateLanguage(language.id, 'level', value)}
                     >
-                      <SelectTrigger className="font-poppins h-10 w-full rounded-sm border border-gray-300 px-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none sm:w-40">
+                      <SelectTrigger
+                        aria-label={`Poziom języka: ${language.name || 'wybierz poziom'}`}
+                        className="font-poppins h-10 w-full rounded-sm border border-gray-300 px-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none sm:w-40"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -3512,7 +3337,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             ))}
             <button
               onClick={addLanguage}
-              className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+              className="text-action-link flex cursor-pointer items-center font-medium"
             >
               <span className="mr-2 text-xl">+</span>
               Dodaj język
@@ -3536,29 +3361,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center text-lg font-semibold text-gray-700">
-                <span
-                  className="mr-2 cursor-grab text-gray-400"
-                  data-drag-handle="true"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drag section"
-                  onMouseDown={() => {
-                    dragIntentSectionRef.current = 'hobbies';
-                  }}
-                  onMouseUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      dragIntentSectionRef.current = 'hobbies';
-                    }
-                  }}
-                  onKeyUp={() => {
-                    dragIntentSectionRef.current = null;
-                  }}
-                >
-                  <GripVertical size={20} />
-                </span>
+                {renderSectionHandle('hobbies', 'Zainteresowania')}
                 <Tag className="mr-2" size={20} />
                 Zainteresowania
               </h2>
@@ -3599,7 +3402,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                 </div>
               </div>
             ))}
-            <button onClick={addHobby} className="flex items-center font-medium text-[#915EFF]">
+            <button onClick={addHobby} className="text-action-link flex items-center font-medium">
               <span className="mr-2 text-xl">+</span>
               Dodaj zainteresowania
             </button>
@@ -3638,7 +3441,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
               type="button"
               onClick={applyPrivacyConsentTemplate}
               disabled={hasPrivacyConsentTemplate}
-              className="mt-2 flex cursor-pointer items-center font-medium text-[#915EFF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="text-action-link mt-2 flex cursor-pointer items-center font-medium disabled:cursor-not-allowed disabled:opacity-50"
               title="Wklej standardową zgodę RODO"
             >
               <span className="mr-2 text-xl">+</span>
@@ -3943,11 +3746,11 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
 
   const renderHeader = () => (
     <div className="cv-section mb-6" data-block-id="header">
-      <h1 className="mb-2 text-3xl leading-tight font-bold text-gray-900">
-        {personalInfo.firstName || personalInfo.lastName
-          ? `${personalInfo.firstName} ${personalInfo.lastName}`.trim()
-          : ''}
-      </h1>
+      {(personalInfo.firstName || personalInfo.lastName) && (
+        <h2 className="mb-2 text-3xl leading-tight font-bold text-gray-900">
+          {`${personalInfo.firstName} ${personalInfo.lastName}`.trim()}
+        </h2>
+      )}
       {personalInfo.profession && (
         <h2 className="mb-4 text-xl text-gray-600">{personalInfo.profession}</h2>
       )}
@@ -4305,23 +4108,120 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
     return () => window.removeEventListener('resize', fit);
   }, [isMobile, mobileMode]);
 
-  // On phones the analysis "Przejdź do sekcji" may be used from the preview:
-  // switch back to the edit cards first, then scroll to the section.
-  const handleNavigateFromAnalysis = (sectionId: string) => {
-    if (isMobile && mobileMode !== 'edit') {
+  // The drawer yields focus only once its focus trap has been removed.
+  const handleNavigateFromAnalysis = (target: AnalysisEditTarget, name: string) => {
+    setAnalysisSection(name);
+    const sectionId = target === 'target' || target === 'social' ? 'contact' : target;
+    if (isMobile) {
       setMobileMode('edit');
-      setTimeout(() => handleNavigateToFormSection(sectionId), 60);
+      setMobileEdit(target);
       return;
     }
-    handleNavigateToFormSection(sectionId);
+    const section = document.querySelector<HTMLElement>(`[data-cv-form-section="${sectionId}"]`);
+    if (!section) return;
+    if (target === 'social') {
+      const details = section.querySelector('details');
+      if (details) details.open = true;
+    }
+    const selector =
+      target === 'target'
+        ? '#cv-target-position'
+        : target === 'social'
+          ? '[data-social-edit]'
+          : 'input:not([type="hidden"]):enabled, textarea:enabled, [contenteditable="true"]';
+    const control =
+      section.querySelector<HTMLElement>(selector) ??
+      section.querySelector<HTMLElement>('button:enabled:not([data-drag-handle])');
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    setHighlightedFormSection(sectionId);
+    if (sectionHighlightTimeoutRef.current) clearTimeout(sectionHighlightTimeoutRef.current);
+    sectionHighlightTimeoutRef.current = setTimeout(() => setHighlightedFormSection(null), 1500);
   };
 
   const editorDialogs = (
     <>
+      <Dialog
+        open={printState !== 'closed'}
+        onOpenChange={(open) => {
+          if (!open && printState !== 'preparing') setPrintState('closed');
+        }}
+      >
+        <DialogContent className="font-poppins max-w-md">
+          <DialogHeader>
+            <DialogTitle className="pr-6 leading-snug">Drukuj lub zapisz PDF</DialogTitle>
+            <DialogDescription className="leading-relaxed">
+              W oknie drukowania wybierz „Zapisz jako PDF” lub drukarkę. Na telefonie opcja zapisu
+              pliku może być dostępna w menu udostępniania podglądu.
+            </DialogDescription>
+          </DialogHeader>
+          {printState === 'failed' && (
+            <p role="alert" className="text-sm text-rose-800 dark:text-rose-300">
+              Nie udało się przygotować wydruku. Sprawdź podgląd CV i spróbuj ponownie.
+            </p>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={printState === 'preparing'}
+              onClick={() => setPrintState('closed')}
+            >
+              Anuluj
+            </Button>
+            <Button
+              type="button"
+              className="bg-action-primary hover:bg-action-primary-hover text-white"
+              disabled={printState === 'preparing'}
+              onClick={handlePrint}
+            >
+              <Printer aria-hidden="true" />
+              {printState === 'preparing' ? 'Przygotowuję wydruk…' : 'Otwórz okno drukowania'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={failedExit !== null}
+        onOpenChange={(open) => {
+          if (!open && !isManualSaving) setFailedExit(null);
+        }}
+      >
+        <DialogContent hideCloseButton={isManualSaving} className="font-poppins sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nie udało się zapisać CV</DialogTitle>
+            <DialogDescription>
+              Zmiany są nadal w edytorze. Jeśli wyjdziesz bez zapisu, stracisz ostatnie poprawki.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Button
+              disabled={isManualSaving}
+              onClick={() => failedExit && void saveBeforeNavigation(failedExit)}
+            >
+              {isManualSaving ? 'Zapisuję…' : 'Ponów zapis i wyjdź'}
+            </Button>
+            <Button variant="outline" disabled={isManualSaving} onClick={() => setFailedExit(null)}>
+              Wróć do edycji
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={isManualSaving}
+              className="text-destructive"
+              onClick={() => {
+                if (failedExit) router.push(failedExit);
+              }}
+            >
+              Wyjdź bez zapisu
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <CvAnalysisDrawer
         cvId={cvId}
         cvName={resumeName}
         targetPosition={personalInfo.profession || undefined}
+        activeSection={analysisSection}
         open={isAnalysisOpen}
         onOpenChange={setIsAnalysisOpen}
         onNavigateToSection={handleNavigateFromAnalysis}
@@ -4336,7 +4236,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
         isSubmitting={isTailoring}
         onOpenChange={setIsTailorDialogOpen}
         onSubmit={handleTailorCvFromEditor}
-        onUpgrade={() => router.push('/pricing')}
+        onUpgrade={() => void saveBeforeNavigation('/pricing')}
       />
     </>
   );
@@ -4356,6 +4256,8 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       {/* Hidden measurement container to compute heights */}
       <div
         ref={measureContainerRef}
+        inert
+        aria-hidden="true"
         className="cv-text"
         style={{
           position: 'absolute',
@@ -4374,7 +4276,13 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       </div>
 
       {/* Pages viewport */}
-      <div ref={pagesViewportRef} className="absolute inset-0 overflow-auto">
+      <div
+        ref={pagesViewportRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Podgląd CV"
+        className="focus-visible:outline-action-primary absolute inset-0 overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
         <div
           ref={zoomWrapperRef}
           className={`${isDragging ? 'cursor-grabbing' : 'cursor-grab'} flex flex-col items-center`}
@@ -4428,8 +4336,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                   education.length === 0 && (
                     <div className="mt-20 text-center text-gray-500">
                       <p className="text-lg">
-                        Zacznij od uzupełnienia pól po lewej stronie. <br /> Efeket będziesz widział
-                        tutaj na bieżąco.
+                        Uzupełnij dane w edytorze. <br /> Tutaj zobaczysz podgląd swojego CV.
                       </p>
                     </div>
                   )}
@@ -4440,13 +4347,15 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       </div>
 
       {/* Pagination Controls */}
-      {true && (
+      {pages.length > 1 && (
         <div
-          className={`absolute bottom-5 left-1/2 -translate-x-1/2 transform transition-all duration-500 ${
+          className={`absolute bottom-5 left-1/2 -translate-x-1/2 transform transition-all duration-500 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 ${
             isHovered ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-16 opacity-0'
           } flex items-center space-x-2 rounded-lg bg-white px-4 py-2 shadow-lg`}
         >
           <button
+            type="button"
+            aria-label="Poprzednia strona CV"
             onClick={goToPrevPage}
             disabled={currentPage === 1}
             className={`rounded p-2 ${
@@ -4462,10 +4371,13 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             {Array.from({ length: pages.length || 1 }, (_, i) => i + 1).map((page) => (
               <button
                 key={page}
+                type="button"
+                aria-current={currentPage === page ? 'page' : undefined}
+                aria-label={`Strona ${page}`}
                 onClick={() => goToPage(page)}
                 className={`h-8 w-8 cursor-pointer rounded text-sm font-medium ${
                   currentPage === page
-                    ? 'bg-[#915EFF] text-white'
+                    ? 'bg-action-primary text-white'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
@@ -4475,6 +4387,8 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           </div>
 
           <button
+            type="button"
+            aria-label="Następna strona CV"
             onClick={goToNextPage}
             disabled={currentPage === (pages.length || 1)}
             className={`rounded p-2 ${
@@ -4505,6 +4419,8 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           isBusy={isManualSaving || isLoadingProfile || isTailoring}
           isLoadingProfile={isLoadingProfile}
           highlightedSection={highlightedFormSection}
+          analysisEdit={mobileEdit}
+          onAnalysisEditClose={() => setMobileEdit(null)}
           data={{
             personalInfo,
             experiences,
@@ -4533,18 +4449,12 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
           onShowFullDatesChange={setShowFullDates}
           previewLanguage={resumePreviewLanguage}
           onPreviewLanguageChange={setResumePreviewLanguage}
-          onBack={() => {
-            if (typeof window !== 'undefined' && window.history.length > 1) {
-              router.back();
-            } else {
-              router.push('/dashboard/resume');
-            }
-          }}
+          onBack={returnToList}
           onSaveNow={handleSave}
           onLoadFromProfile={loadFromProfile}
           onTailor={handleOpenTailorDialog}
-          onAnalysis={() => setIsAnalysisOpen(true)}
-          onDownload={downloadPDF}
+          onAnalysis={() => openAnalysis()}
+          onPrint={() => setPrintState('ready')}
           preview={previewContainer}
         />
         {editorDialogs}
@@ -4557,13 +4467,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       {/* Top Navigation for Mobile */}
       <div className="mb-4 flex items-center justify-start bg-white px-2 py-3 shadow-lg lg:hidden">
         <button
-          onClick={() => {
-            if (typeof window !== 'undefined' && window.history.length > 1) {
-              router.back();
-            } else {
-              router.push('/dashboard/resume');
-            }
-          }}
+          onClick={returnToList}
           className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-gray-100"
           title="Powrót"
         >
@@ -4576,9 +4480,10 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
       <div className="relative z-30 mx-3 hidden w-16 shrink-0 flex-col items-center justify-between overflow-visible rounded-lg bg-white py-6 shadow-lg lg:flex">
         <div className="flex flex-col items-center gap-1">
           <button
-            onClick={() => router.push('/dashboard/resume')}
+            onClick={returnToList}
+            disabled={isManualSaving || isLoadingProfile || isTailoring}
             className="cursor-pointer rounded-lg p-3 transition-colors hover:bg-gray-100"
-            title="Dashboard"
+            title="Wróć do listy CV"
           >
             <Home size={24} className="text-gray-600" />
           </button>
@@ -4587,16 +4492,21 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
             onClick={handleSave}
             disabled={isManualSaving || isLoadingProfile || isTailoring}
             className="flex cursor-pointer flex-col items-center justify-center rounded-lg p-3 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Save resume"
+            title="Zapisz CV"
           >
             <Save size={16} className="h-6 w-6 text-gray-600" />
-            <div className="flex flex-row items-center justify-center text-[9px]">
-              {autosaveStatus === 'saving' && <span className="text-gray-500">Saving…</span>}
-              {autosaveStatus === 'saved' && <span className="text-green-600">Saved ✓</span>}
-              {autosaveStatus === 'error' && <span className="text-red-500">Save failed</span>}
+            <div role="status" className="max-w-14 text-center text-[11px] leading-tight">
+              {autosaveStatus === 'dirty' && (
+                <span className="text-amber-800">Niezapisane zmiany</span>
+              )}
+              {autosaveStatus === 'saving' && <span className="text-gray-700">Zapisuję…</span>}
+              {autosaveStatus === 'saved' && <span className="text-green-700">Zapisano</span>}
+              {autosaveStatus === 'error' && (
+                <span className="text-red-700">Błąd zapisu · Ponów</span>
+              )}
             </div>
           </button>
-          <ResumeAnalysisPromoButton cvId={cvId} onAnalyze={() => setIsAnalysisOpen(true)} />
+          <ResumeAnalysisPromoButton cvId={cvId} onAnalyze={() => openAnalysis()} />
           <Select
             value={showFullDates ? 'full' : 'year'}
             onValueChange={(value) => setShowFullDates(value === 'full')}
@@ -4688,17 +4598,17 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border-[1.5px] border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap text-gray-900 [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(135deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)_border-box] hover:[background:linear-gradient(#F7F3FF,#F7F3FF)_padding-box,linear-gradient(135deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)_border-box] focus-visible:ring-2 focus-visible:ring-[#915EFF]/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isLoadingProfile ? 'Importowanie...' : 'Zaimportuj z profilu'}
-                    <Image src={download_propfile_cv} width={14} height={14} alt="offer-icon" />
+                    <Image src={download_propfile_cv} width={14} height={14} alt="" />
                   </button>
                   <button
                     type="button"
                     onClick={handleOpenTailorDialog}
                     disabled={isTailoring || isLoadingProfile || isManualSaving}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border-2 border-[#915EFF] bg-[#915EFF] px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:border-[#713AE8] hover:bg-[#713AE8] focus-visible:ring-2 focus-visible:ring-[#915EFF]/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                    className="bg-action-primary flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border-2 border-[#915EFF] px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:border-[#713AE8] hover:bg-[#713AE8] focus-visible:ring-2 focus-visible:ring-[#915EFF]/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     title="Stwórz CV na podstawie oferty pracy"
                   >
                     Stwórz CV pod ofertę
-                    <Image src={offer_type} width={16} height={16} alt="offer-icon" />
+                    <Image src={offer_type} width={16} height={16} alt="" />
                   </button>
                 </div>
               </div>
@@ -4756,8 +4666,14 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600">Stanowisko</label>
+                    <label
+                      htmlFor="cv-target-position"
+                      className="mb-1 block text-sm text-gray-600"
+                    >
+                      Stanowisko docelowe
+                    </label>
                     <input
+                      id="cv-target-position"
                       type="text"
                       placeholder="np. Project Manager"
                       value={personalInfo.profession}
@@ -4770,7 +4686,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
 
                   {/* Collapsible Additional Fields */}
                   <details className="group">
-                    <summary className="cursor-pointer font-medium text-[#915EFF]">
+                    <summary className="text-action-link cursor-pointer font-medium">
                       Pokaż dodatkowe pola
                     </summary>
                     <div className="mt-4 space-y-4">
@@ -4808,6 +4724,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                               <>
                                 <input
                                   type="text"
+                                  data-social-edit
                                   list={`social-suggestions-${link.id}`}
                                   placeholder="e.g. GitHub"
                                   value={link.label}
@@ -4850,13 +4767,14 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                                   }))
                                 }
                                 className="rounded p-2 text-red-500 hover:bg-red-50 hover:text-red-700"
-                                title="Remove link"
+                                aria-label={`Usuń link: ${link.label || link.url || 'portfolio'}`}
                               >
                                 <Trash2 size={16} />
                               </button>
                             </div>
                           ))}
                           <button
+                            data-social-edit
                             type="button"
                             onClick={() =>
                               setPersonalInfo((prev) => ({
@@ -4867,7 +4785,7 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                                 ],
                               }))
                             }
-                            className="flex cursor-pointer items-center font-medium text-[#915EFF]"
+                            className="text-action-link flex cursor-pointer items-center font-medium"
                           >
                             <span className="mr-2 text-xl">+</span>
                             Dodaj linki
@@ -4879,6 +4797,9 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
                 </div>
               </div>
 
+              <span role="status" className="sr-only">
+                {sectionAnnouncement}
+              </span>
               {sectionOrder.map((sectionId) => (
                 <div
                   key={sectionId}
@@ -4898,124 +4819,50 @@ const CVCreator: React.FC<CVCreatorProps> = ({ initialCv, initialLimits = null }
 
         {/* Right Panel - CV Preview */}
         <div className="flex w-full flex-1 flex-col overflow-hidden rounded-lg bg-gray-100 lg:w-[52%]">
-          {isMobile ? (
-            <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-              <span>Podgląd CV</span>
+          <div className="flex flex-wrap items-center gap-3 border-b border-gray-200 bg-white p-4">
+            <h2 className="text-lg font-semibold text-gray-700">Podgląd CV</h2>
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
               <button
-                onClick={downloadPDF}
-                className="flex cursor-pointer items-center gap-2 rounded border border-[#915EFF] bg-[#915EFF] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#713ae8]"
-                title="Pobierz CV jako PDF"
+                type="button"
+                onClick={() => setPrintState('ready')}
+                className="bg-action-primary hover:bg-action-primary-hover flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-white"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <polyline
-                    points="7,10 12,15 17,10"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <line
-                    x1="12"
-                    y1="15"
-                    x2="12"
-                    y2="3"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span>Pobierz</span>
+                <Printer size={16} aria-hidden="true" />
+                Drukuj lub zapisz PDF
               </button>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3 border-b border-gray-200 bg-white p-4">
-              <h2 className="text-lg font-semibold text-gray-700">Podgląd CV</h2>
-              <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                <button
-                  onClick={downloadPDF}
-                  className="flex cursor-pointer items-center gap-2 rounded border border-[#915EFF] bg-[#915EFF] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#713ae8]"
-                  title="Pobierz CV jako PDF"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <polyline
-                      points="7,10 12,15 17,10"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <line
-                      x1="12"
-                      y1="15"
-                      x2="12"
-                      y2="3"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <span>Pobierz</span>
-                </button>
 
-                <div className="flex flex-wrap items-center gap-2 rounded bg-gray-50 px-2 py-1 sm:bg-transparent sm:px-0">
-                  <button
-                    onClick={handleZoomOut}
-                    className="cursor-pointer rounded p-2 transition-colors hover:bg-gray-100"
-                    title="Pomniejsz"
-                  >
-                    <ZoomOut size={18} />
-                  </button>
-                  <span className="min-w-12 text-center text-xs text-gray-600 sm:text-sm">
-                    {Math.round(cvScale * 100)}%
-                  </span>
-                  <button
-                    onClick={handleZoomIn}
-                    className="cursor-pointer rounded p-2 transition-colors hover:bg-gray-100"
-                    title="Powiększ"
-                  >
-                    <ZoomIn size={18} />
-                  </button>
-                  <button
-                    onClick={resetView}
-                    className="cursor-pointer rounded p-2 text-xs transition-colors hover:bg-gray-100 sm:text-sm"
-                    title="Resetuj widok"
-                  >
-                    Zreestuj
-                  </button>
-                  <div className="flex items-center text-xs text-gray-500 sm:text-sm">
-                    <Move size={16} className="mr-1" />
-                    Złap i przesuń
-                  </div>
+              <div className="flex flex-wrap items-center gap-2 rounded bg-gray-50 px-2 py-1 sm:bg-transparent sm:px-0">
+                <button
+                  onClick={handleZoomOut}
+                  className="cursor-pointer rounded p-2 transition-colors hover:bg-gray-100"
+                  title="Pomniejsz"
+                >
+                  <ZoomOut size={18} />
+                </button>
+                <span className="min-w-12 text-center text-xs text-gray-600 sm:text-sm">
+                  {Math.round(cvScale * 100)}%
+                </span>
+                <button
+                  onClick={handleZoomIn}
+                  className="cursor-pointer rounded p-2 transition-colors hover:bg-gray-100"
+                  title="Powiększ"
+                >
+                  <ZoomIn size={18} />
+                </button>
+                <button
+                  onClick={resetView}
+                  className="cursor-pointer rounded p-2 text-xs transition-colors hover:bg-gray-100 sm:text-sm"
+                  title="Resetuj widok"
+                >
+                  Resetuj
+                </button>
+                <div className="flex items-center text-xs text-gray-500 sm:text-sm">
+                  <Move size={16} className="mr-1" />
+                  Złap i przesuń
                 </div>
               </div>
             </div>
-          )}
+          </div>
 
           {previewContainer}
         </div>

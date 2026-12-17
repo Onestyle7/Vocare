@@ -1,4 +1,4 @@
-import { Result } from 'neverthrow';
+import { err, ok, Result } from 'neverthrow';
 import { RequestInit } from 'next/dist/server/web/spec-extension/request';
 
 import { ApiError } from '@/lib/api/api-client';
@@ -9,6 +9,7 @@ import {
   MarketAnalysisDetailsDto,
   MarketAnalysisResponseDto,
 } from './api';
+import { latestMarketAnalysisSchema } from './schemas';
 
 export type MarketAnalysisDomainError = BaseAppError<
   'Unauthorized' | 'NoAnalysis' | 'MissingCareerPaths' | 'InsufficientTokens' | 'GenericApiError'
@@ -68,7 +69,28 @@ export async function getLatestMarketAnalysisService(
     requestOptions
   );
 
-  return result.map((response) => response.data.marketAnalysis).mapErr(mapMarketAnalysisError);
+  if (result.isErr()) {
+    if (
+      result.error.type === 'NotFoundError' &&
+      result.error.details?.errorCode !== 'MARKET_ANALYSIS_NOT_FOUND'
+    ) {
+      return err({
+        type: 'GenericApiError',
+        message: 'Nie udało się odczytać analizy rynku.',
+        details: result.error.details,
+      });
+    }
+    return err(mapMarketAnalysisError(result.error));
+  }
+  const data = result.value.data?.marketAnalysis;
+  if (data === null) return err({ type: 'NoAnalysis', message: 'Nie ma jeszcze analizy rynku.' });
+  if (!latestMarketAnalysisSchema.safeParse(data).success) {
+    return err({ type: 'GenericApiError', message: 'Nie udało się odczytać analizy rynku.' });
+  }
+  if (!data.industryStatistics.length && !data.marketTrends.length && !data.skillDemand.length) {
+    return err({ type: 'NoAnalysis', message: 'Nie ma jeszcze analizy rynku.' });
+  }
+  return ok(data);
 }
 
 export async function generateMarketAnalysisService(

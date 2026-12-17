@@ -96,11 +96,11 @@ function ProductShowcasePreview({ feature }: { feature: ProductFeature }) {
     >
       <video
         data-tour-video
-        src={video.src}
+        data-src={video.src}
         poster={video.poster}
         muted
         playsInline
-        preload="metadata"
+        preload="none"
         disablePictureInPicture
         aria-hidden="true"
         className="absolute inset-0 size-full object-cover"

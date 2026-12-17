@@ -7,15 +7,8 @@ import { UseFormReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { CreateProfileFormType, UpdateProfileFormType } from '@/features/profile/profileSchema';
-import { personalityTypeLabels } from '@/lib/types/personalityTypes';
 
 interface StepOneProps {
   form: UseFormReturn<CreateProfileFormType | UpdateProfileFormType>;
@@ -24,13 +17,36 @@ interface StepOneProps {
 
 export default function StepOne({ form, onNext }: StepOneProps) {
   const validateStep = async () => {
-    const result = await form.trigger(['firstName', 'lastName', 'personalityType']);
+    const result = await form.trigger(['firstName', 'lastName', 'aboutMe'], { shouldFocus: true });
     if (result) onNext();
   };
 
   return (
     <div className="font-poppins space-y-6">
-      <h2 className="mb-6 text-2xl font-bold">Podstawowe informacje</h2>
+      <h2 className="text-2xl font-bold">Co chcesz osiągnąć?</h2>
+      <p className="text-muted-foreground text-sm">
+        Twój cel pomoże doradcy zaproponować ścieżki kariery. Imię i nazwisko są wymagane w profilu
+        i mogą trafić do CV.
+      </p>
+
+      {/* About Me */}
+      <FormField
+        control={form.control}
+        name="aboutMe"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>O mnie i moim celu (opcjonalnie)</FormLabel>
+            <FormControl>
+              <Textarea
+                placeholder="Np. Pracuję w sprzedaży i chcę przejść do analizy danych."
+                className="min-h-24"
+                {...field}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
 
       {/* First Name */}
       <FormField
@@ -40,7 +56,12 @@ export default function StepOne({ form, onNext }: StepOneProps) {
           <FormItem>
             <FormLabel>Imię</FormLabel>
             <FormControl>
-              <Input placeholder="Joe" {...field} className="input-profile" />
+              <Input
+                autoComplete="given-name"
+                placeholder="Jan"
+                {...field}
+                className="input-profile"
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -55,37 +76,13 @@ export default function StepOne({ form, onNext }: StepOneProps) {
           <FormItem>
             <FormLabel>Nazwisko</FormLabel>
             <FormControl>
-              <Input placeholder="Doe" {...field} className="input-profile font-poppins" />
+              <Input
+                autoComplete="family-name"
+                placeholder="Kowalski"
+                {...field}
+                className="input-profile font-poppins"
+              />
             </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      {/* Personality Type */}
-      <FormField
-        control={form.control}
-        name="personalityType"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Typ osobowości</FormLabel>
-            <Select
-              onValueChange={(value) => field.onChange(Number(value))}
-              value={field.value != null ? field.value.toString() : ''}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="Wybierz swój typ osobowości" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {Object.entries(personalityTypeLabels).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
             <FormMessage />
           </FormItem>
         )}
@@ -96,7 +93,7 @@ export default function StepOne({ form, onNext }: StepOneProps) {
         <Button
           type="button"
           onClick={validateStep}
-          className="font-poppins group h-[46px] w-full rounded-lg bg-[#915EFF] text-lg text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-[#713ae8]"
+          className="font-poppins group h-[46px] w-full rounded-lg bg-violet-700 text-base text-white shadow-[0_2px_4px_rgba(145,94,255,0.5)] hover:bg-violet-800"
         >
           <span className="flex flex-row items-center justify-center">
             Dalej
