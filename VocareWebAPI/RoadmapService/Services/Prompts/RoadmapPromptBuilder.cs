@@ -30,6 +30,10 @@ namespace VocareWebAPI.RoadmapService.Services.Prompts
                 12. Tytuł fazy NIE MOŻE zawierać zakresu czasowego (np. ""M1–M4"", ""miesiąc 1-3"") — informacja o czasie jest przekazywana wyłącznie przez pola startMonth i endMonth.
                 13. Tytuł kroku (title) MUSI być krótki (1-3 słowa), technologiczny i konkretny, np. ""JavaScript"", ""Google Ads"", ""Audyt konta"". Dodatkowy kontekst trafia do subtitle (1 krótkie zdanie). Szczegóły co user ma zrobić trafiają do description.
                 14. Twórz rozgałęzienia gdy istnieją równoważne alternatywy technologiczne (np. React vs Vue vs Angular) lub równoległe ścieżki specjalizacji. Maksymalnie 5 rozgałęzień z jednego kroku. NIE twórz rozgałęzień na siłę — liniowa ścieżka jest poprawna gdy kolejność jest jednoznaczna.
+                15. parentRef może wskazywać wyłącznie krok z TEJ SAMEJ fazy.
+                16. Buduj na tym, co użytkownik już ma (doświadczenie, certyfikaty, języki). Nie dodawaj nauki języka ani umiejętności, które użytkownik zna już na poziomie wymaganym w tej roli — co najwyżej jako krok opcjonalny.
+                17. Celem roadmapy jest zdobycie pracy na docelowym stanowisku. Ostatnia faza MUSI zawierać konkretne kroki wejścia na rynek: projekt lub portfolio pokazujące umiejętności z tej roli, dopasowanie CV i profilu LinkedIn pod rolę oraz aplikowanie i przygotowanie do rozmów. Jeśli celem jest awans w obecnej dziedzinie, zastąp to krokami budowania dowodów kompetencji (np. własny projekt, ownership, mentoring).
+                18. Wszystkie teksty po polsku, zwracaj się do użytkownika w 2. osobie (np. ""Poznaj"", ""Zbuduj"").
                 
                 WYMAGANY FORMAT JSON:
                 {
@@ -85,19 +89,29 @@ namespace VocareWebAPI.RoadmapService.Services.Prompts
                 request.TimeHorizonMonths
             );
 
-            var userSkills = request.UserSkills.Any()
-                ? string.Join(", ", request.UserSkills)
-                : "Brak zadeklarowanych umiejętności";
+            var userSkills =
+                request.UserSkills?.Any() == true
+                    ? string.Join(", ", request.UserSkills)
+                    : "Brak zadeklarowanych umiejętności";
 
-            var requiredSkills = request.RequiredSkills.Any()
-                ? string.Join(", ", request.RequiredSkills)
-                : "Brak określonych wymagań";
+            var requiredSkills =
+                request.RequiredSkills?.Any() == true
+                    ? string.Join(", ", request.RequiredSkills)
+                    : "Brak określonych wymagań";
+
+            var careerDescription = string.IsNullOrWhiteSpace(request.CareerPathDescription)
+                ? string.Empty
+                : $"\nOPIS STANOWISKA: {request.CareerPathDescription}";
+
+            var background = string.IsNullOrWhiteSpace(request.UserBackground)
+                ? string.Empty
+                : $"\n\nPROFIL UŻYTKOWNIKA (doświadczenie, wykształcenie, certyfikaty, języki):\n{request.UserBackground}";
 
             return $@"Wygeneruj roadmapę rozwoju zawodowego na podstawie poniższych danych:
 
-            CEL ZAWODOWY: {request.CareerPathName}
+            CEL ZAWODOWY: {request.CareerPathName}{careerDescription}
             DOCELOWY POZIOM: {request.SuggestedSeniority}
-            HORYZONT CZASOWY: {request.TimeHorizonMonths} miesięcy
+            HORYZONT CZASOWY: {request.TimeHorizonMonths} miesięcy{background}
 
             OBECNE UMIEJĘTNOŚCI UŻYTKOWNIKA:
             {userSkills}
@@ -112,7 +126,7 @@ namespace VocareWebAPI.RoadmapService.Services.Prompts
             - Horyzont czasowy do rozłożenia na fazy: {request.TimeHorizonMonths} miesięcy (startMonth zaczyna się od 1, ostatnia faza musi mieć endMonth = {request.TimeHorizonMonths})
 
             INSTRUKCJE:
-            1. Skup się na LUCE KOMPETENCYJNEJ — różnicy między tym co user umie a tym czego wymaga ścieżka.
+            1. Skup się na LUCE KOMPETENCYJNEJ — wymaganych umiejętnościach ścieżki, których użytkownik jeszcze nie ma (uwzględnij też jego doświadczenie i języki z profilu). Każda brakująca wymagana umiejętność powinna pojawić się w roadmapie.
             2. Nie powtarzaj umiejętności które user już posiada jako osobne kroki — możesz je uwzględnić jako punkty wyjścia.
             3. Zacznij od fundamentów i buduj progresywnie w kierunku celu.
             4. Kroki opcjonalne (stepType: ""optional"") to zagadnienia poszerzające wiedzę ale niekonieczne.

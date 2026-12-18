@@ -1,7 +1,10 @@
 using Hangfire;
 using Hangfire.Server;
+using VocareWebAPI.CareerAdvisor.Repositories.Interfaces;
+using VocareWebAPI.JobOffers.Exceptions;
 using VocareWebAPI.Notifications.Models.Enums;
 using VocareWebAPI.Notifications.Services.Interfaces;
+using VocareWebAPI.Repositories;
 using VocareWebAPI.RoadmapService.Exceptions;
 using VocareWebAPI.RoadmapService.Jobs.Interfaces;
 using VocareWebAPI.RoadmapService.Models.Dtos;
@@ -10,6 +13,7 @@ using VocareWebAPI.RoadmapService.Models.Enums;
 using VocareWebAPI.RoadmapService.Repositories.Interfaces;
 using VocareWebAPI.RoadmapService.Services.Interfaces;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.UserManagement.Exceptions;
 
 namespace VocareWebAPI.RoadmapService.Jobs.Implementations
 {
@@ -18,24 +22,33 @@ namespace VocareWebAPI.RoadmapService.Jobs.Implementations
         private readonly IRoadmapRepository _roadmapRepository;
         private readonly IRoadmapGeneratorService _roadmapGeneratorService;
         private readonly INotificationService _notificationService;
+        private readonly ICareerPathRepository _careerPathRepository;
+        private readonly IUserProfileRepository _userProfileRepository;
 
         public RoadmapGenerationJob(
             IRoadmapRepository roadmapRepository,
             IRoadmapGeneratorService roadmapGeneratorService,
-            INotificationService notificationService
+            INotificationService notificationService,
+            ICareerPathRepository careerPathRepository,
+            IUserProfileRepository userProfileRepository
         )
         {
             _roadmapRepository = roadmapRepository;
             _roadmapGeneratorService = roadmapGeneratorService;
             _notificationService = notificationService;
+            _careerPathRepository = careerPathRepository;
+            _userProfileRepository = userProfileRepository;
         }
 
         [AutomaticRetry(Attempts = 1)]
-        public async Task GenerateAsync(
+        public Task GenerateAsync(
             Guid roadmapId,
             RoadmapGenerationRequest request,
             PerformContext context
-        )
+        ) => GenerateAsync(roadmapId, context);
+
+        [AutomaticRetry(Attempts = 1)]
+        public async Task GenerateAsync(Guid roadmapId, PerformContext context)
         {
             var roadmap = await _roadmapRepository.GetByIdAsync(roadmapId);
             if (roadmap == null)
@@ -50,6 +63,7 @@ namespace VocareWebAPI.RoadmapService.Jobs.Implementations
 
             try
             {
+                var request = await BuildRequestAsync(roadmap);
                 var generateRoadmap = await _roadmapGeneratorService.GenerateAsync(request);
 
                 roadmap.Title = generateRoadmap.Title;
@@ -153,6 +167,23 @@ namespace VocareWebAPI.RoadmapService.Jobs.Implementations
             }
 
             return;
+        }
+
+        private async Task<RoadmapGenerationRequest> BuildRequestAsync(Roadmap roadmap)
+        {
+            var careerPath =
+                await _careerPathRepository.GetByIdAsync(roadmap.CareerPathId)
+                ?? throw new CareerPathNotFoundException(roadmap.CareerPathId);
+            var userProfile =
+                await _userProfileRepository.GetUserProfileByIdAsync(roadmap.UserId)
+                ?? throw new UserProfileNotFoundException(roadmap.UserId);
+
+            return RoadmapGenerationRequest.Create(
+                careerPath,
+                userProfile,
+                roadmap.TimeHorizonMonths,
+                DateTime.UtcNow
+            );
         }
     }
 }

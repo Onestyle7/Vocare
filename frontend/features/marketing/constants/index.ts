@@ -401,14 +401,17 @@ export const links_pages = [
 
 export const contact_pages = [{ name: 'EMAIL', url: 'mailto:kontakt@vocare.pl' }];
 
-export const down_links = [
-  { name: '2026©', url: '/' },
+// Legal documents and cookie preferences: the site footers and the ad landing pages
+// (CampaignFooter) all link to these.
+export const legal_links = [
   // Root-relative on purpose: without the leading slash these resolved against
   // the current path, e.g. /blog/cv/privacy-policy, and returned 404.
   { name: 'ZGODY I WARUNKI', url: '/terms-of-service' },
   { name: 'POLITYKA PRYWATNOŚCI', url: '/privacy-policy' },
   { name: 'PREFERENCJE', url: '/preferences' },
 ];
+
+export const down_links = [{ name: '2026©', url: '/' }, ...legal_links];
 
 export const letterImg = '/images/as1.png';
 

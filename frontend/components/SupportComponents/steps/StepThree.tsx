@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -143,6 +144,7 @@ const LanguagePopover = ({ value = [], onChange }: LanguagePopoverProps) => {
         <DialogContent className="font-poppins max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Dodaj język</DialogTitle>
+            <DialogDescription>Podaj język i poziom znajomości.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -194,25 +196,35 @@ const WorkExperiencePopover = ({ value = [], onChange }: WorkExperiencePopoverPr
     current: false,
   });
 
+  const [workExpError, setWorkExpError] = useState<string | null>(null);
+
   const handleAddWorkExperience = () => {
-    if (workExp.company && workExp.position && workExp.startDate) {
-      onChange([
-        ...value,
-        {
-          ...workExp,
-          responsibilities: normalizeResponsibilitiesForPayload(workExp.responsibilities),
-        },
-      ]);
-      setWorkExp({
-        company: '',
-        position: '',
-        startDate: '',
-        endDate: '',
-        responsibilities: [],
-        current: false,
-      });
-      setIsDialogOpen(false);
+    const missing = [
+      !workExp.company.trim() && 'firmę',
+      !workExp.position.trim() && 'stanowisko',
+      !workExp.startDate && 'datę rozpoczęcia',
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      setWorkExpError(`Uzupełnij ${missing.join(', ')}.`);
+      return;
     }
+    setWorkExpError(null);
+    onChange([
+      ...value,
+      {
+        ...workExp,
+        responsibilities: normalizeResponsibilitiesForPayload(workExp.responsibilities),
+      },
+    ]);
+    setWorkExp({
+      company: '',
+      position: '',
+      startDate: '',
+      endDate: '',
+      responsibilities: [],
+      current: false,
+    });
+    setIsDialogOpen(false);
   };
 
   const handleRemove = (index: number) => {
@@ -253,6 +265,7 @@ const WorkExperiencePopover = ({ value = [], onChange }: WorkExperiencePopoverPr
         <DialogContent className="font-poppins max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Dodaj doświadczenie zawodowe</DialogTitle>
+            <DialogDescription>Wymagane: firma, stanowisko i data rozpoczęcia.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -323,6 +336,12 @@ const WorkExperiencePopover = ({ value = [], onChange }: WorkExperiencePopoverPr
                 placeholder="Każdy obowiązek wpisz w osobnej linii"
               />
             </div>
+
+            {workExpError && (
+              <p role="alert" className="text-sm text-red-500">
+                {workExpError}
+              </p>
+            )}
 
             <Button type="button" onClick={handleAddWorkExperience} className="profile-button">
               Dodaj
@@ -401,6 +420,7 @@ const EducationPopover = ({ value = [], onChange }: EducationPopoverProps) => {
         <DialogContent className="font-poppins max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Dodaj edukację</DialogTitle>
+            <DialogDescription>Wymagane: uczelnia, stopień i kierunek.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -555,6 +575,7 @@ const CertificatePopover = ({ value = [], onChange }: CertificatePopoverProps) =
         <DialogContent className="font-poppins max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Dodaj certyfikat</DialogTitle>
+            <DialogDescription>Wymagane: nazwa certyfikatu i wystawca.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">

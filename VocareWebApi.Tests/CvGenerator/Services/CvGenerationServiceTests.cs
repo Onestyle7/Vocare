@@ -98,5 +98,19 @@ namespace VocareWebApi.Tests.CvGenerator.Services
             cv.Education[0].EndDate.Should().Be("2021-06-01");
             cv.Languages.Should().ContainSingle().Which.Fluency.Should().Be("C1");
         }
+
+        [Fact]
+        public async Task GenerateCvAsync_PutsOnlyCityFromFullAddressIntoCv()
+        {
+            _profiles
+                .Setup(p => p.GetUserProfileByIdAsync(UserId))
+                .ReturnsAsync(
+                    new UserProfile { UserId = UserId, Address = "ul. Długa 5, 31-147 Kraków" }
+                );
+
+            var cv = await _sut.GenerateCvAsync(UserId, null);
+
+            cv.Basics.Location.City.Should().Be("Kraków");
+        }
     }
 }

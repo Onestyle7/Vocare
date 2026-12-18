@@ -11,6 +11,7 @@ using VocareWebAPI.Models.OpenAIConfig;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.Services;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.Shared.Prompts;
 using VocareWebAPI.Shared.Results;
 using VocareWebAPI.UserManagement.Exceptions;
 using static VocareWebAPI.Services.PerplexityAiService;
@@ -60,13 +61,19 @@ namespace VocareWebAPI.CvGenerator.Implementations
             if (!belongsToUser)
                 throw new CvAccessDeniedException(dto.CvId);
 
-            var sourceCv = JsonSerializer.Deserialize<CvDto>(
-                cv.CvJson,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-            ) ?? new CvDto();
-            var prompt = BuildPrompt(cv.CvJson, dto.JobDescription);
+            var sourceCv =
+                JsonSerializer.Deserialize<CvDto>(cv.CvJson, PromptFormatting.AiJsonOptions)
+                ?? new CvDto();
+            var prompt = BuildPrompt(
+                JsonSerializer.Serialize(
+                    WithoutContactData(sourceCv),
+                    PromptFormatting.PromptJsonOptions
+                ),
+                dto.JobDescription
+            );
             var tailoredCv = await CallOpenAiAsync(prompt);
             RestoreEducationDescriptions(sourceCv, tailoredCv);
+            RestoreFacts(sourceCv, tailoredCv);
             cv.CvJson = JsonSerializer.Serialize(
                 tailoredCv,
                 new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
@@ -96,8 +103,7 @@ namespace VocareWebAPI.CvGenerator.Implementations
                 sourceCv.Education?.ToList() ?? new List<CvEducationEntryDto>();
 
             foreach (
-                var tailoredEducation in tailoredCv.Education
-                    ?? new List<CvEducationEntryDto>()
+                var tailoredEducation in tailoredCv.Education ?? new List<CvEducationEntryDto>()
             )
             {
                 var sourceEducationIndex = sourceEducationEntries.FindIndex(source =>
@@ -128,6 +134,99 @@ namespace VocareWebAPI.CvGenerator.Implementations
             }
         }
 
+        private static readonly JsonSerializerOptions CamelCaseOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        };
+
+        /// <summary>Kopia CV bez imienia, nazwiska, e-maila, telefonu i linków social — model ich nie potrzebuje.</summary>
+        internal static CvDto WithoutContactData(CvDto source)
+        {
+            var clone =
+                JsonSerializer.Deserialize<CvDto>(
+                    JsonSerializer.Serialize(source, CamelCaseOptions),
+                    PromptFormatting.AiJsonOptions
+                ) ?? new CvDto();
+            clone.Basics ??= new CvBasicsDto();
+            clone.Basics.FirstName = string.Empty;
+            clone.Basics.LastName = string.Empty;
+            clone.Basics.Email = string.Empty;
+            clone.Basics.PhoneNumber = string.Empty;
+            clone.Social = new List<CvSocialDto>();
+            return clone;
+        }
+
+        /// <summary>
+        /// Przywraca fakty, których model nie może zmieniać: dane kontaktowe, linki social,
+        /// nazwy firm i daty zatrudnienia, a także pozycje i sekcje, które model pominął
+        /// (usunięta pozycja to luka w CV, której użytkownik może nie zauważyć).
+        /// </summary>
+        internal static void RestoreFacts(CvDto source, CvDto tailored)
+        {
+            source.Basics ??= new CvBasicsDto();
+            tailored.Basics ??= new CvBasicsDto();
+            tailored.Basics.FirstName = source.Basics.FirstName ?? string.Empty;
+            tailored.Basics.LastName = source.Basics.LastName ?? string.Empty;
+            tailored.Basics.Email = source.Basics.Email ?? string.Empty;
+            tailored.Basics.PhoneNumber = source.Basics.PhoneNumber ?? string.Empty;
+            tailored.Basics.Location ??= new CvLocationDto();
+            if (string.IsNullOrWhiteSpace(tailored.Basics.Location.City))
+                tailored.Basics.Location = source.Basics.Location ?? new CvLocationDto();
+
+            tailored.Social = source.Social?.ToList() ?? new List<CvSocialDto>();
+
+            tailored.Work ??= new List<CvWorkEntryDto>();
+            var unmatched = (source.Work ?? new List<CvWorkEntryDto>()).ToList();
+            foreach (var work in tailored.Work)
+            {
+                var match =
+                    unmatched.FirstOrDefault(s =>
+                        EducationTextEquals(s.Company, work.Company)
+                        && s.StartDate == work.StartDate
+                    )
+                    ?? unmatched.FirstOrDefault(s => EducationTextEquals(s.Company, work.Company))
+                    // model przetłumaczył lub zmienił nazwę firmy — dopasuj po datach i przywróć oryginał
+                    ?? unmatched.FirstOrDefault(s =>
+                        s.StartDate == work.StartDate && s.EndDate == work.EndDate
+                    );
+                if (match == null)
+                    continue;
+                work.Company = match.Company;
+                work.StartDate = match.StartDate;
+                work.EndDate = match.EndDate;
+                unmatched.Remove(match);
+            }
+            if (unmatched.Count > 0)
+            {
+                tailored.Work.AddRange(unmatched);
+                tailored.Work = tailored
+                    .Work.OrderByDescending(w =>
+                        string.Equals(w.EndDate, "Present", StringComparison.OrdinalIgnoreCase)
+                    )
+                    .ThenByDescending(w => w.StartDate ?? string.Empty)
+                    .ToList();
+            }
+
+            tailored.Education ??= new List<CvEducationEntryDto>();
+            foreach (var edu in source.Education ?? new List<CvEducationEntryDto>())
+                if (
+                    !tailored.Education.Any(t =>
+                        EducationTextEquals(t.Institution, edu.Institution)
+                    )
+                )
+                    tailored.Education.Add(edu);
+
+            tailored.Certificates = KeepLonger(tailored.Certificates, source.Certificates);
+            tailored.Projects = KeepLonger(tailored.Projects, source.Projects);
+            tailored.Languages = KeepLonger(tailored.Languages, source.Languages);
+            tailored.Hobbies = KeepLonger(tailored.Hobbies, source.Hobbies);
+        }
+
+        private static List<T> KeepLonger<T>(List<T>? tailored, List<T>? source) =>
+            (tailored?.Count ?? 0) >= (source?.Count ?? 0)
+                ? tailored ?? new List<T>()
+                : source!.ToList();
+
         public async Task<Result<CvDetailsDto>> GenerateCvFromProfileAsync(
             GenerateCvFromProfileDto dto,
             string userId
@@ -149,13 +248,43 @@ namespace VocareWebAPI.CvGenerator.Implementations
             }
 
             var userProfileDto = await _userProfileService.GetUserProfileAsync(userId);
+            // Do modelu trafia tylko to, co jest potrzebne do CV — bez danych kontaktowych,
+            // ankiety finansowej i typu osobowości (minimalizacja danych osobowych).
             var sourceData = JsonSerializer.Serialize(
-                userProfileDto,
-                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
+                new
+                {
+                    location = new
+                    {
+                        city = UserProfilePromptFormatter.CityFromAddress(userProfileDto.Address),
+                        country = userProfileDto.Country,
+                    },
+                    aboutMe = userProfileDto.AboutMe,
+                    additionalInformation = userProfileDto.AdditionalInformation,
+                    workExperience = userProfileDto.WorkExperience,
+                    education = userProfileDto.Education,
+                    certificates = userProfileDto.Certificates,
+                    skills = userProfileDto.Skills,
+                    softSkills = userProfileDto.SoftSkills,
+                    languages = userProfileDto.Languages,
+                },
+                PromptFormatting.PromptJsonOptions
             );
 
             var prompt = BuildPrompt(sourceData, dto.JobDescription);
             var generatedCv = await CallOpenAiAsync(prompt);
+            generatedCv.Basics ??= new CvBasicsDto();
+            generatedCv.Basics.FirstName = userProfileDto.FirstName ?? string.Empty;
+            generatedCv.Basics.LastName = userProfileDto.LastName ?? string.Empty;
+            generatedCv.Basics.Email = userProfileDto.Email ?? string.Empty;
+            generatedCv.Basics.PhoneNumber = userProfileDto.PhoneNumber ?? string.Empty;
+            generatedCv.Basics.Location ??= new CvLocationDto();
+            if (string.IsNullOrWhiteSpace(generatedCv.Basics.Location.City))
+                generatedCv.Basics.Location.City = UserProfilePromptFormatter.CityFromAddress(
+                    userProfileDto.Address
+                );
+            if (string.IsNullOrWhiteSpace(generatedCv.Basics.Location.Country))
+                generatedCv.Basics.Location.Country = userProfileDto.Country ?? string.Empty;
+            generatedCv.Social ??= new List<CvSocialDto>();
 
             var newCv = new GeneratedCv
             {
@@ -240,13 +369,11 @@ namespace VocareWebAPI.CvGenerator.Implementations
 
                 var result = JsonSerializer.Deserialize<CvDto>(
                     content,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    PromptFormatting.AiJsonOptions
                 );
                 if (result == null)
                 {
-                    throw new AiServiceException(
-                        "Failed to parse career recommendations from JSON"
-                    );
+                    throw new AiServiceException("Failed to parse tailored CV from JSON");
                 }
                 return result;
             }
@@ -262,23 +389,26 @@ namespace VocareWebAPI.CvGenerator.Implementations
             return $$"""
                 Na podstawie poniższych danych źródłowych wygeneruj CV zoptymalizowane pod podaną ofertę pracy.
                 Odpowiedz WYŁĄCZNIE poprawnym JSONem — bez komentarzy, bez markdown, bez tekstu przed/po JSON.
+                {{PromptFormatting.TodayLine(DateTime.UtcNow)}}
 
                 ZASADY KRYTYCZNE (naruszenie którejkolwiek dyskwalifikuje odpowiedź):
                 1. ZAKAZ FABRYKACJI: Używaj wyłącznie faktów obecnych w danych źródłowych. Nie dodawaj doświadczenia, firm, projektów, certyfikatów ani umiejętności, których tam nie ma. Jeśli oferta wymaga umiejętności, której kandydat nie posiada — NIE dodawaj jej. Lepsze jest CV bez danej umiejętności niż CV z kłamstwem.
-                2. FAKTY SĄ NIEZMIENNE: Daty, nazwy firm, uczelni, stanowisk i certyfikatów przepisz dokładnie tak, jak występują w źródle. Wolno Ci je pominąć, jeśli są nieistotne — nie wolno ich modyfikować.
-                3. DANE KONTAKTOWE: Przepisz firstName, lastName, phoneNumber, email i location dokładnie ze źródła, bez żadnych zmian. Jeśli któregoś pola brakuje w źródle, zwróć pusty string "".
+                2. ZAKAZ ZMYŚLONYCH LICZB: nie dodawaj liczb, procentów, kwot, wielkości zespołów ani wyników, których nie ma w źródle. Nie podawaj w podsumowaniu liczby lat doświadczenia większej niż wynika z dat.
+                3. FAKTY SĄ NIEZMIENNE: Daty i nazwy firm, uczelni i certyfikatów przepisz dokładnie tak, jak występują w źródle.
+                4. KOMPLETNOŚĆ: Zachowaj WSZYSTKIE pozycje doświadczenia i wykształcenia — usunięcie pozycji tworzy lukę w CV. Mniej istotne dla oferty pozycje skróć do 1-2 punktów. Projekty, certyfikaty, języki i hobby przepisz wszystkie (możesz zmienić kolejność według istotności).
+                5. DANE KONTAKTOWE: w basics zwróć firstName, lastName, phoneNumber i email jako puste stringi "" — uzupełnimy je automatycznie. Sekcję social zwróć jako pustą listę [] — również uzupełnimy ją automatycznie.
 
                 ZASADY OPTYMALIZACJI (w ramach powyższych ograniczeń):
-                4. PRZEFORMUŁUJ opisy doświadczenia tak, aby podkreślały aspekty najbardziej istotne dla oferty. Przeformułowanie = zmiana sformułowań i akcentów, NIE zmiana treści merytorycznej.
-                5. ROZBIJ obowiązki na punkty: pole "responsibilities" to tablica stringów, gdzie każdy element to JEDEN konkretny obowiązek lub osiągnięcie. Jeśli źródło opisuje doświadczenie ciągłym tekstem, podziel go na logiczne, samodzielne punkty. Zwięźle: 1 zdanie na punkt, bez kropki na końcu.
-                6. PRIORYTETYZUJ: umiejętności najważniejsze dla oferty umieść na początku listy "skills"; analogicznie uporządkuj "responsibilities" w każdej pozycji — od najbardziej istotnych dla oferty.
-                7. DOSTOSUJ "summary": 2-4 zdania jasno komunikujące dopasowanie kandydata do roli z oferty, oparte wyłącznie na faktach ze źródła.
+                6. PRZEFORMUŁUJ opisy doświadczenia tak, aby podkreślały aspekty najbardziej istotne dla oferty, używając słownictwa z ogłoszenia tam, gdzie zgadza się ze źródłem. Przeformułowanie = zmiana sformułowań i akcentów, NIE zmiana treści merytorycznej.
+                7. ROZBIJ obowiązki na punkty: pole "responsibilities" to tablica stringów, gdzie każdy element to JEDEN konkretny obowiązek lub osiągnięcie. Jeśli źródło opisuje doświadczenie ciągłym tekstem, podziel go na logiczne, samodzielne punkty. Zwięźle: 1 zdanie na punkt, bez kropki na końcu, zaczynając od czasownika lub rzeczownika odczasownikowego.
+                8. PRIORYTETYZUJ: umiejętności najważniejsze dla oferty umieść na początku listy "skills"; analogicznie uporządkuj "responsibilities" w każdej pozycji — od najbardziej istotnych dla oferty.
+                9. PODSUMOWANIE ("summary"): 2-4 zdania w stylu CV — bez zaimków, bez imienia i bez pisania o sobie w 3. osobie (nie "Kandydat/Kandydatka posiada…"). Zacznij od tożsamości zawodowej, potem najmocniejsze dowody dopasowania do oferty ze źródła (doświadczenie, certyfikaty, wykształcenie, projekty).
 
                 ZASADY STRUKTURY:
-                8. Zwróć WSZYSTKIE sekcje ze schematu. Sekcje bez danych w źródle (np. projects, social, certificates) zwróć jako puste listy [].
-                9. Język CV: taki sam jak język OPISU OFERTY PRACY. Jeśli dane źródłowe są w innym języku niż oferta — przetłumacz treści na język oferty, zachowując merytoryczną dokładność. Nie tłumacz nazw własnych (nazwy firm, uczelni, certyfikatów).
-                10. Odpowiedź musi być poprawnym JSONem zgodnym ze schematem poniżej — bez dodatkowych pól, bez zmian nazw kluczy.
-                11. HOBBIES: Zwróć wyłącznie hobby obecne w danych źródłowych. Nie dodawaj nowych hobby. Jeśli w źródle ich nie ma, zwróć pustą listę [].
+                10. Zwróć WSZYSTKIE sekcje ze schematu. Sekcje bez danych w źródle zwróć jako puste listy [].
+                11. Język CV: taki sam jak język OPISU OFERTY PRACY. Jeśli dane źródłowe są w innym języku niż oferta — przetłumacz treści na język oferty, zachowując merytoryczną dokładność. Nie tłumacz nazw własnych (nazwy firm, uczelni, certyfikatów).
+                12. Odpowiedź musi być poprawnym JSONem zgodnym ze schematem poniżej — bez dodatkowych pól, bez zmian nazw kluczy.
+                13. HOBBIES: Zwróć wyłącznie hobby obecne w danych źródłowych. Nie dodawaj nowych hobby. Jeśli w źródle ich nie ma, zwróć pustą listę [].
 
                 OPIS OFERTY PRACY:
                 {{jobDescription}}
@@ -289,10 +419,10 @@ namespace VocareWebAPI.CvGenerator.Implementations
                 WYMAGANY FORMAT JSON:
                 {
                     "basics": {
-                        "firstName": "string — dokładnie ze źródła",
-                        "lastName": "string — dokładnie ze źródła",
-                        "phoneNumber": "string — dokładnie ze źródła",
-                        "email": "string — dokładnie ze źródła",
+                        "firstName": "",
+                        "lastName": "",
+                        "phoneNumber": "",
+                        "email": "",
                         "summary": "string — 2-4 zdania dostosowane do oferty",
                         "location": {
                             "city": "string",
@@ -341,12 +471,7 @@ namespace VocareWebAPI.CvGenerator.Implementations
                             "link": "string"
                         }
                     ],
-                    "social": [
-                        {
-                            "social": "string",
-                            "link": "string"
-                        }
-                    ],
+                    "social": [],
                     "hobbies": [
                         "string - hobby wyłącznie z danych źródłowych"
                     ]
