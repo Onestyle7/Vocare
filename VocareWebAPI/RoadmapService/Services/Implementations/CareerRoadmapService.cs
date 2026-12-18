@@ -9,7 +9,6 @@ using VocareWebAPI.JobOffers.Exceptions;
 using VocareWebAPI.Repositories;
 using VocareWebAPI.RoadmapService.Exceptions;
 using VocareWebAPI.RoadmapService.Jobs.Interfaces;
-using VocareWebAPI.RoadmapService.Models.Dtos;
 using VocareWebAPI.RoadmapService.Models.Entities;
 using VocareWebAPI.RoadmapService.Models.Enums;
 using VocareWebAPI.RoadmapService.Repositories.Interfaces;
@@ -98,17 +97,8 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
 
             await _roadmapRepository.AddAsync(roadmap);
 
-            var roadmapRequest = new RoadmapGenerationRequest
-            {
-                CareerPathName = careerPath.CareerName,
-                RequiredSkills = userProfile.Skills,
-                UserSkills = userProfile.Skills.Concat(userProfile.SoftSkills).ToList(),
-                SuggestedSeniority = careerPath.SuggestedSeniority,
-                TimeHorizonMonths = timeHorizonMonths,
-            };
-
             var jobId = _backgroundJobClient.Enqueue<IRoadmapGenerationJob>(job =>
-                job.GenerateAsync(roadmap.Id, roadmapRequest, null!) // Ustawiam null bo Hangfire go napisze kolejkując joba
+                job.GenerateAsync(roadmap.Id, null!) // Ustawiam null bo Hangfire go napisze kolejkując joba
             );
 
             roadmap.HangfireJobId = jobId;
@@ -221,21 +211,8 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
             roadmap.FailureReason = null;
             roadmap.UpdatedAt = DateTime.UtcNow;
 
-            // Przenieść do repository
-            var careerPath = await _careerPathRepository.GetByIdAsync(roadmap.CareerPathId);
-            var userProfile = await _userProfileRepository.GetUserProfileByIdAsync(userId);
-
-            var roadmapRequest = new RoadmapGenerationRequest
-            {
-                CareerPathName = careerPath.CareerName,
-                RequiredSkills = userProfile.Skills,
-                UserSkills = userProfile.Skills.Concat(userProfile.SoftSkills).ToList(),
-                SuggestedSeniority = careerPath.SuggestedSeniority,
-                TimeHorizonMonths = roadmap.TimeHorizonMonths,
-            };
-
             var jobId = _backgroundJobClient.Enqueue<IRoadmapGenerationJob>(job =>
-                job.GenerateAsync(roadmap.Id, roadmapRequest, null!)
+                job.GenerateAsync(roadmap.Id, null!)
             );
 
             roadmap.HangfireJobId = jobId;

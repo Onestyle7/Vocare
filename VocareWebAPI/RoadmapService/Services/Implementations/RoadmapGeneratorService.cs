@@ -5,6 +5,7 @@ using VocareWebAPI.RoadmapService.Models.Dtos;
 using VocareWebAPI.RoadmapService.Services.Interfaces;
 using VocareWebAPI.RoadmapService.Services.Prompts;
 using VocareWebAPI.Shared.Exceptions;
+using VocareWebAPI.Shared.Prompts;
 
 namespace VocareWebAPI.RoadmapService.Services.Implementations
 {
@@ -42,7 +43,7 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
                     new { role = "system", content = systemPrompt },
                     new { role = "user", content = userPrompt },
                 },
-                response_format = new { type = "json_object" }
+                response_format = new { type = "json_object" },
             };
             try
             {
@@ -74,7 +75,7 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
 
                 var roadmapDto = JsonSerializer.Deserialize<GeneratedRoadmapDto>(
                     roadmapJson!,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    PromptFormatting.AiJsonOptions
                 );
 
                 if (
@@ -91,6 +92,14 @@ namespace VocareWebAPI.RoadmapService.Services.Implementations
                         "Received invalid roadmap format. Please try again."
                     );
                 }
+
+                if (!roadmapDto.IsAchievable)
+                    _logger.LogInformation(
+                        "Roadmap '{Title}' marked as not achievable in {Months} months: {Note}",
+                        roadmapDto.Title,
+                        request.TimeHorizonMonths,
+                        roadmapDto.FeasibilityNotes
+                    );
 
                 return roadmapDto;
             }

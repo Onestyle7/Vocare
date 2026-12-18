@@ -60,11 +60,6 @@ const formatCurrency = (value?: number | null) => {
   return `${numberFormatter.format(value as number)} PLN`;
 };
 
-const formatPercent = (value?: number | null) => {
-  if (!isValidNumber(value)) return '—';
-  return `${Math.round(value as number)}%`;
-};
-
 const hasAnalysisPayload = (details?: MarketAnalysisDetailsDto | null) =>
   Boolean(
     details &&
@@ -265,7 +260,7 @@ const IndustryCard = ({
           </span>
           {isValidNumber(industry.employmentRate) && (
             <span className="rounded-[7px] border border-emerald-900/30 px-3 py-1 text-emerald-200">
-              Zatrudnienie: {industry.employmentRate}%
+              Łatwość wejścia: {Math.round(industry.employmentRate as number)}/100
             </span>
           )}
           {industry.growthForecast && (
@@ -742,9 +737,11 @@ export default function DetailedMarketAnalysis({
                     </p>
                   </div>
                   <div className="rounded border border-gray-200 p-2">
-                    <p className="text-[10px] text-gray-500 uppercase">Zatrudnienie</p>
+                    <p className="text-[10px] text-gray-500 uppercase">Łatwość wejścia</p>
                     <p className="text-sm font-semibold text-gray-900">
-                      {formatPercent(industry.employmentRate)}
+                      {isValidNumber(industry.employmentRate)
+                        ? `${Math.round(industry.employmentRate as number)}/100`
+                        : '—'}
                     </p>
                   </div>
                   <div className="rounded border border-gray-200 p-2">

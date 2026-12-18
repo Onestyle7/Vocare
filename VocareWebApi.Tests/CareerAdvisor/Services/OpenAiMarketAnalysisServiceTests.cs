@@ -40,6 +40,7 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
         private readonly Mock<IWorkAttributesRepository> _workAttributes = new();
         private readonly Mock<IEntryDifficultyRepository> _entryDifficulty = new();
         private readonly Mock<IAiNarratorRepository> _narrator = new();
+        private readonly Mock<IUserProfileRepository> _userProfiles = new();
 
         private OpenAiMarketAnalysisService CreateSut(FakeHttpMessageHandler handler) =>
             new(
@@ -53,7 +54,8 @@ namespace VocareWebApi.Tests.CareerAdvisor.Services
                 _salary.Object,
                 _workAttributes.Object,
                 _entryDifficulty.Object,
-                _narrator.Object
+                _narrator.Object,
+                _userProfiles.Object
             );
 
         private static AiRecommendation RecommendationWithProfile() =>

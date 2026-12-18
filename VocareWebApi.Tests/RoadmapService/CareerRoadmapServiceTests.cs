@@ -170,8 +170,21 @@ namespace VocareWebApi.Tests.RoadmapService
             roadmap.HangfireJobId.Should().Be("job-1");
             roadmap.GenerationStatus.Should().Be(GenerationStatus.Pending);
             _roadmaps.Verify(r => r.AddAsync(It.IsAny<Roadmap>()), Times.Once);
-            _backgroundJobs.Verify(c => c.Create(It.IsAny<Job>(), It.IsAny<IState>()), Times.Once);
+            VerifyJobEnqueuedWithRoadmapIdOnly(roadmap.Id);
         }
+
+        /// <summary>Argumenty joba leżą w bazie Hangfire jawnym tekstem — nie może tam być danych z profilu.</summary>
+        private void VerifyJobEnqueuedWithRoadmapIdOnly(Guid roadmapId) =>
+            _backgroundJobs.Verify(
+                c =>
+                    c.Create(
+                        It.Is<Job>(j =>
+                            j.Args.Count == 2 && roadmapId.Equals(j.Args[0]) && j.Args[1] == null
+                        ),
+                        It.IsAny<IState>()
+                    ),
+                Times.Once
+            );
 
         [Fact]
         public async Task GenerateRoadmapAsync_WhenPremium_AllowsMoreRoadmaps()
@@ -324,6 +337,28 @@ namespace VocareWebApi.Tests.RoadmapService
             await _sut.Invoking(s => s.RetryGenerationAsync(id, UserId))
                 .Should()
                 .ThrowAsync<InvalidRoadmapStateException>();
+        }
+
+        [Fact]
+        public async Task RetryGenerationAsync_WhenFailed_EnqueuesJobWithRoadmapIdOnly()
+        {
+            var id = Guid.NewGuid();
+            var roadmap = new Roadmap
+            {
+                Id = id,
+                UserId = UserId,
+                CareerPathId = Guid.NewGuid(),
+                GenerationStatus = GenerationStatus.Failed,
+                FailureReason = "błąd",
+            };
+            _roadmaps.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(roadmap);
+
+            await _sut.RetryGenerationAsync(id, UserId);
+
+            roadmap.GenerationStatus.Should().Be(GenerationStatus.Pending);
+            roadmap.FailureReason.Should().BeNull();
+            roadmap.HangfireJobId.Should().Be("job-1");
+            VerifyJobEnqueuedWithRoadmapIdOnly(id);
         }
     }
 }

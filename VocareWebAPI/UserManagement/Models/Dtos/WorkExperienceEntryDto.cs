@@ -13,7 +13,7 @@ namespace VocareWebAPI.UserManagement.Models.Dtos
 
         [Required(ErrorMessage = "Stanowisko jest wymagane.")]
         public string Position { get; set; } = default!;
-        public string Description { get; set; } = default!;
+        public string? Description { get; set; }
         public List<string>? Responsibilities { get; set; }
 
         public string? StartDate { get; set; }
