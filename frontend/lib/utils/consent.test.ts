@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { rememberLandingCampaignParams } from './campaign-params';
 import {
   ADS_CONSENT_KEY,
   COOKIE_CONSENT_KEY,
@@ -9,6 +10,14 @@ import {
   updateAdsConsent,
   updateAnalyticsConsent,
 } from './consent';
+
+const PATYK_IG = '?utm_source=instagram&utm_medium=organic_social&utm_campaign=patyk';
+
+// The visitor arrived from a tagged link and moved to another page before deciding on cookies
+const arriveFromCampaignAndNavigate = () => {
+  rememberLandingCampaignParams(PATYK_IG);
+  window.history.replaceState(null, '', '/pricing');
+};
 
 const clearCookie = (name: string) => {
   document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
@@ -36,6 +45,8 @@ describe('consent utils', () => {
     delete window.loadTikTokPixel;
     delete window.fbq;
     delete window.loadMetaPixel;
+    rememberLandingCampaignParams('');
+    window.history.replaceState(null, '', '/');
   });
 
   describe('getAnalyticsConsent', () => {
@@ -84,6 +95,40 @@ describe('consent utils', () => {
     it('should not throw when Google Analytics is not installed', () => {
       expect(() => updateAnalyticsConsent('granted')).not.toThrow();
       expect(() => updateAnalyticsConsent('denied')).not.toThrow();
+    });
+
+    it('should restore the landing campaign before Google Analytics loads', () => {
+      let searchSeenByAnalytics = '';
+      installGoogleAnalytics();
+      vi.mocked(window.loadGoogleAnalytics!).mockImplementation(() => {
+        searchSeenByAnalytics = window.location.search;
+      });
+      arriveFromCampaignAndNavigate();
+
+      updateAnalyticsConsent('granted');
+
+      expect(window.location.pathname).toBe('/pricing');
+      expect(searchSeenByAnalytics).toBe(PATYK_IG);
+    });
+
+    it('should not change the address when a tool already runs on the page', () => {
+      // The pixels started at page load, from a consent given on an earlier visit
+      document.cookie = `${ADS_CONSENT_KEY}=granted`;
+      installGoogleAnalytics();
+      arriveFromCampaignAndNavigate();
+
+      updateAnalyticsConsent('granted');
+
+      expect(window.location.search).toBe('');
+    });
+
+    it('should not change the address when consent is refused', () => {
+      installGoogleAnalytics();
+      arriveFromCampaignAndNavigate();
+
+      updateAnalyticsConsent('denied');
+
+      expect(window.location.search).toBe('');
     });
 
     it('should leave the advertising choice and pixels untouched', () => {
@@ -164,6 +209,20 @@ describe('consent utils', () => {
 
     it('should not throw when the pixels are not installed', () => {
       expect(() => updateAdsConsent('denied')).not.toThrow();
+    });
+
+    it('should restore the landing campaign before the pixels load when analytics was refused', () => {
+      let searchSeenByMeta = '';
+      installPixels();
+      vi.mocked(window.loadMetaPixel!).mockImplementation(() => {
+        searchSeenByMeta = window.location.search;
+      });
+      arriveFromCampaignAndNavigate();
+
+      updateAnalyticsConsent('denied');
+      updateAdsConsent('granted');
+
+      expect(searchSeenByMeta).toBe(PATYK_IG);
     });
   });
 });

@@ -3,11 +3,17 @@ import path from 'path';
 
 // Short links for social profile bios. Instagram and Facebook show the raw URL on the profile,
 // so the UTM-tagged address lives here, and GA4 reads the source after the redirect.
+// `utmCampaign` tells the Vocare profiles ('bio') apart from our Patyk channel ('patyk'); both are
+// organic, as GA4 sorts traffic into paid or organic by source and medium, not by campaign.
 const SOCIAL_BIO_LINKS = [
-  { path: '/ig', utmSource: 'instagram' },
-  { path: '/fb', utmSource: 'facebook' },
-  { path: '/tiktok', utmSource: 'tiktok' },
-  { path: '/linkedin', utmSource: 'linkedin' },
+  { path: '/ig', utmSource: 'instagram', utmCampaign: 'bio' },
+  { path: '/fb', utmSource: 'facebook', utmCampaign: 'bio' },
+  { path: '/tiktok', utmSource: 'tiktok', utmCampaign: 'bio' },
+  { path: '/linkedin', utmSource: 'linkedin', utmCampaign: 'bio' },
+  { path: '/patykig', utmSource: 'instagram', utmCampaign: 'patyk' },
+  { path: '/patyktt', utmSource: 'tiktok', utmCampaign: 'patyk' },
+  { path: '/patykyt', utmSource: 'youtube', utmCampaign: 'patyk' },
+  { path: '/patykfb', utmSource: 'facebook', utmCampaign: 'patyk' },
 ];
 
 // Report-Only on purpose: violations are logged in the browser console and
@@ -135,9 +141,9 @@ const nextConfig: NextConfig = {
 
       // Temporary (307), so browsers don't cache the target and the UTM tags can change later
       // without touching the links in the profiles.
-      ...SOCIAL_BIO_LINKS.map(({ path, utmSource }) => ({
+      ...SOCIAL_BIO_LINKS.map(({ path, utmSource, utmCampaign }) => ({
         source: path,
-        destination: `/?utm_source=${utmSource}&utm_medium=organic_social&utm_campaign=bio`,
+        destination: `/?utm_source=${utmSource}&utm_medium=organic_social&utm_campaign=${utmCampaign}`,
         permanent: false,
       })),
     ];
