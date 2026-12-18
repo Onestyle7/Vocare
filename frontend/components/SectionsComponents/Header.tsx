@@ -188,7 +188,7 @@ const Header = ({ darkSurface = false }: { darkSurface?: boolean }) => {
               <ul
                 ref={navRef}
                 onMouseLeave={handleMouseLeave}
-                className="flex items-center justify-center gap-3 opacity-[85%] 2xl:gap-5"
+                className="flex items-center justify-center gap-5 opacity-[85%]"
               >
                 {filteredLinks.map(({ label, url, highlighted, badge }) => {
                   const isActive = pathname === url;
@@ -204,7 +204,7 @@ const Header = ({ darkSurface = false }: { darkSurface?: boolean }) => {
                         href={url}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                          'relative flex items-center text-[15px] font-light whitespace-nowrap 2xl:text-[16px]',
+                          'relative flex items-center text-[18px] font-light whitespace-nowrap',
                           highlighted && 'cursor-pointer'
                         )}
                       >
@@ -238,41 +238,22 @@ const Header = ({ darkSurface = false }: { darkSurface?: boolean }) => {
             </div>
 
             <div className="flex items-center space-x-4">
-              {isAuthenticated ? (
-                <Button
-                  href={dashboardLink.url}
-                  variant="ghost"
-                  size="sm"
-                  icon={
-                    <ChevronRight
-                      size={18}
-                      strokeWidth={2}
-                      className="transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    />
-                  }
-                  iconPosition="right"
-                  className="group h-10 bg-[#191B1F] px-5 text-[15px] font-medium text-[#9296FD] hover:text-[#8491FE] sm:px-6"
-                >
-                  {dashboardLink.label}
-                </Button>
-              ) : (
-                <Button
-                  href={toolSignInHref(pathname)}
-                  variant="ghost"
-                  size="sm"
-                  icon={
-                    <ChevronRight
-                      size={18}
-                      strokeWidth={2}
-                      className="transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    />
-                  }
-                  iconPosition="right"
-                  className="group h-10 bg-[#191B1F] px-5 text-[15px] font-medium text-[#9296FD] hover:text-[#8491FE] sm:px-6"
-                >
-                  Zaloguj się
-                </Button>
-              )}
+              <Button
+                href={isAuthenticated ? dashboardLink.url : toolSignInHref(pathname)}
+                variant="ghost"
+                size="sm"
+                icon={
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={2}
+                    className="transition-transform duration-300 ease-out group-hover:translate-x-1"
+                  />
+                }
+                iconPosition="right"
+                className="group min-h-10 bg-[#191B1F] px-5 text-[15px] font-medium text-[#9296FD] hover:text-[#8491FE] sm:px-6"
+              >
+                {isAuthenticated ? dashboardLink.label : 'Zaloguj się'}
+              </Button>
               {/* <ThemeSwitch /> */}
             </div>
           </nav>

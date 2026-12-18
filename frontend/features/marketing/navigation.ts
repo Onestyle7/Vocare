@@ -6,7 +6,7 @@ export const destinations = {
     authenticatedUrl: '/dashboard/assistant',
   },
   market: {
-    label: 'Analiza rynku',
+    label: 'Analiza',
     publicUrl: '/market-analysis',
     authenticatedUrl: '/dashboard/market-analysis',
   },
@@ -22,7 +22,6 @@ export const destinations = {
     publicUrl: '/salary-calculator',
     authenticatedUrl: '/dashboard/salary-calculator',
   },
-  blog: { label: 'Blog', publicUrl: '/blog', authenticatedUrl: '/blog' },
 } as const;
 
 export type NavLink = {
