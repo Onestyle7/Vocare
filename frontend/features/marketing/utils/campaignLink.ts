@@ -1,10 +1,12 @@
-/**
- * Query parameters that identify where a paid visit came from. The pixels and GA4 read them from
- * the page address only once they are loaded, which happens after cookie consent. A visitor who
- * accepts cookies only on the sign-up page would otherwise reach it without them and the
- * registration would not be attributed to the ad.
+import { CAMPAIGN_PARAM_PATTERN } from '@/lib/utils/campaign-params';
+
+/*
+ * The pixels and GA4 read the campaign from the page address only once they are loaded, which
+ * happens after cookie consent. A visitor who accepts cookies only on the sign-up page would
+ * otherwise reach it without the campaign and the registration would not be attributed to the ad.
+ * restoreLandingCampaignParams (lib/utils/campaign-params.ts) covers client-side navigation; the
+ * link still matters when the sign-up page is opened in a new tab, where the page memory is empty.
  */
-const CAMPAIGN_PARAM_PATTERN = /^(utm_[a-z_]+|fbclid|ttclid|gclid)$/;
 
 /**
  * Appends the campaign parameters of the current page to an internal link, keeping the link's own

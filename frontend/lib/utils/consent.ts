@@ -1,4 +1,5 @@
 import { getCookie, setCookie } from '@/lib/utils';
+import { restoreLandingCampaignParams } from '@/lib/utils/campaign-params';
 import { clearAdsData, clearAnalyticsData, clearTrackingHelpers } from '@/lib/utils/tracker-data';
 import { ConsentState } from '@/types/gtag';
 
@@ -71,15 +72,35 @@ function dropQueuedPixelEvents(): void {
 }
 
 /**
+ * Whether a tool already runs on this page: a consent saved earlier loaded it at page load or when
+ * it was given. Read before the new choice is saved.
+ */
+function isTrackerRunning(): boolean {
+  return hasTrackingConsent(getCookie(COOKIE_CONSENT_KEY), getCookie(ADS_CONSENT_KEY));
+}
+
+/**
+ * Before the first tool starts, brings back the campaign the visitor arrived with, which
+ * client-side navigation drops (lib/utils/campaign-params.ts). Not once a tool runs: the visit's
+ * source is already recorded, and GA4 and the Meta pixel would count the changed address as
+ * another page view.
+ */
+function restoreCampaignForFirstTracker(trackerWasRunning: boolean): void {
+  if (!trackerWasRunning) restoreLandingCampaignParams();
+}
+
+/**
  * Saves the analytics choice in a cookie and starts or stops Google Analytics
  * (see lib/utils/google-analytics.ts)
  */
 export function updateAnalyticsConsent(consent: ConsentState | boolean): void {
   const cookieValue = toConsentState(consent);
+  const trackerWasRunning = isTrackerRunning();
 
   setCookie(COOKIE_CONSENT_KEY, cookieValue, CONSENT_COOKIE_DAYS);
 
   if (cookieValue === 'granted') {
+    restoreCampaignForFirstTracker(trackerWasRunning);
     window.loadGoogleAnalytics?.();
   } else {
     window.disableGoogleAnalytics?.();
@@ -94,10 +115,12 @@ export function updateAnalyticsConsent(consent: ConsentState | boolean): void {
 export function updateAdsConsent(consent: ConsentState | boolean): void {
   const cookieValue = toConsentState(consent);
   const previousChoice = getCookie(ADS_CONSENT_KEY);
+  const trackerWasRunning = isTrackerRunning();
 
   setCookie(ADS_CONSENT_KEY, cookieValue, CONSENT_COOKIE_DAYS);
 
   if (cookieValue === 'granted') {
+    restoreCampaignForFirstTracker(trackerWasRunning);
     window.ttq?.grantConsent();
     window.loadTikTokPixel?.();
     window.fbq?.('consent', 'grant');

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { getCookie } from '@/lib/utils';
+import { rememberLandingCampaignParams } from '@/lib/utils/campaign-params';
 import {
   ADS_CONSENT_KEY,
   clearRefusedTrackerData,
@@ -42,6 +43,9 @@ export function CookieBanner() {
   const [ads, setAds] = useState(false);
 
   useEffect(() => {
+    // Mounted once per page load, before any client-side navigation: the address is still the one
+    // the visitor arrived with, and its campaign is restored when consent comes later
+    rememberLandingCampaignParams(window.location.search);
     // The banner is on every page, so this is where leftovers of a refused tool get cleaned up
     clearRefusedTrackerData();
 
