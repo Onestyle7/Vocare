@@ -140,12 +140,16 @@ const nextConfig: NextConfig = {
       // It lives in proxy.ts instead, which compares the segment exactly.
 
       // Temporary (307), so browsers don't cache the target and the UTM tags can change later
-      // without touching the links in the profiles.
-      ...SOCIAL_BIO_LINKS.map(({ path, utmSource, utmCampaign }) => ({
-        source: path,
-        destination: `/?utm_source=${utmSource}&utm_medium=organic_social&utm_campaign=${utmCampaign}`,
-        permanent: false,
-      })),
+      // without touching the links in the profiles. The link alone leads to the homepage, and
+      // with a page after it to that page: /patykig → /, /patykig/pricing → /pricing.
+      // Two rules, because an empty `:page*` in the destination leaves the source path there.
+      ...SOCIAL_BIO_LINKS.flatMap(({ path, utmSource, utmCampaign }) => {
+        const utm = `utm_source=${utmSource}&utm_medium=organic_social&utm_campaign=${utmCampaign}`;
+        return [
+          { source: path, destination: `/?${utm}`, permanent: false },
+          { source: `${path}/:page+`, destination: `/:page+?${utm}`, permanent: false },
+        ];
+      }),
     ];
   },
 };
