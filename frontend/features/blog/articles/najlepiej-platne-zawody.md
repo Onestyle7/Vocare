@@ -1,5 +1,5 @@
 ---
-title: 'Najlepiej płatne zawody 2026: TOP 15 do 55 tys. zł'
+title: 'Najlepiej płatne zawody w Polsce 2026 - TOP 15 i zarobki'
 description: 'Ranking 15 najlepiej płatnych zawodów w Polsce: od chirurga i pilota po CTO. Widełki brutto dla każdego zawodu, źródła danych i czego rankingi nie mówią.'
 estimatedReadTime: 10
 date: '2026-04-22'
