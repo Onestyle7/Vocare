@@ -1,5 +1,5 @@
 ---
-title: 'Średnia krajowa 2026 - ile wynosi brutto i netto'
+title: 'Średnia krajowa 2026: 9317 zł brutto, ok. 6681 zł netto'
 description: 'Średnia krajowa w III kwartale 2026: 9317,01 zł brutto, ok. 6681 zł na rękę. Najnowsze dane GUS i dlaczego większość zarabia mniej niż średnia.'
 estimatedReadTime: 7
 date: '2026-12-08'

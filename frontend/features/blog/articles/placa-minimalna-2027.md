@@ -1,6 +1,6 @@
 ---
-title: 'Płaca minimalna 2027 - ile na rękę i od kiedy'
-description: 'Płaca minimalna od 1 stycznia 2027: 4950 zł brutto, czyli 3703,93 zł na rękę. Stawka godzinowa 32,30 zł, koszt pracodawcy i co jeszcze wzrośnie.'
+title: 'Minimalna krajowa 2027: 4950 zł, na rękę 3703,93 zł'
+description: 'Najniższa krajowa od 1 stycznia 2027: 4950 zł brutto, 3703,93 zł na rękę. Minimalna stawka godzinowa 2027: 32,30 zł. Koszt pracodawcy i co jeszcze rośnie.'
 estimatedReadTime: 7
 date: '2026-12-08'
 author: 'Vocare'
