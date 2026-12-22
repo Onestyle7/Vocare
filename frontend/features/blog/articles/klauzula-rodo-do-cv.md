@@ -124,6 +124,6 @@ Gotową klauzulę i resztę dokumentu przygotujesz w [kreatorze CV Vocare](/resu
 
 ## Powiązane artykuły
 - [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
-- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 do pobrania - darmowe przykładowe CV](/blog/cv/przykladowe-cv)
 - [Zdjęcie do CV 2026 - czy warto i jak je dobrze zrobić](/blog/cv/zdjecie-do-cv)
 - [CV po angielsku 2026 - jak napisać je krok po kroku](/blog/cv/cv-po-angielsku)

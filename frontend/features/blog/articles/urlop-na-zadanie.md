@@ -3,6 +3,7 @@ title: 'Urlop na żądanie 2026 - 4 dni i zasady'
 description: 'Urlop na żądanie to 4 dni w roku z puli urlopu wypoczynkowego. Do kiedy go zgłosić, czy szef może odmówić, co z niewykorzystanymi dniami i wzór wiadomości.'
 estimatedReadTime: 6
 date: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/career-path2.webp'
@@ -80,10 +81,13 @@ Przy odejściu z pracy niewykorzystane dni, także te na żądanie, rozlicza si�
 ## FAQ - urlop na żądanie
 
 **Czy urlop na żądanie jest płatny?**
-Tak. To zwykły urlop wypoczynkowy, więc dostajesz za niego wynagrodzenie jak za urlop.
+Tak, w 100%. To zwykły urlop wypoczynkowy, więc dostajesz za niego takie samo wynagrodzenie jak za każdy inny dzień urlopu.
 
-**Czy mogę wziąć 4 dni urlopu na żądanie pod rząd?**
-Tak, przepis nie zabrania wykorzystania wszystkich 4 dni naraz.
+**Czy urlop na żądanie wlicza się w 26 dni urlopu?**
+Tak. 4 dni na żądanie są częścią Twoich 20 lub 26 dni urlopu wypoczynkowego. Jeśli masz 26 dni i weźmiesz 4 na żądanie, zostaną Ci 22.
+
+**Czy można wziąć 2, 3 lub 4 dni urlopu na żądanie pod rząd?**
+Tak. Przepis ogranicza tylko liczbę dni w roku, więc możesz wykorzystać nawet wszystkie 4 naraz. Zgłoś od razu, ile dni potrzebujesz, i poczekaj na zgodę.
 
 **Czy na zleceniu przysługuje urlop na żądanie?**
 Nie. Urlop na żądanie wynika z Kodeksu pracy i przysługuje tylko pracownikom na umowie o pracę.

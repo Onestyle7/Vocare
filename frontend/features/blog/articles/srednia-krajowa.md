@@ -3,24 +3,24 @@ title: 'Średnia krajowa 2026: 9317 zł brutto, ok. 6681 zł netto'
 description: 'Średnia krajowa w III kwartale 2026: 9317,01 zł brutto, ok. 6681 zł na rękę. Najnowsze dane GUS i dlaczego większość zarabia mniej niż średnia.'
 estimatedReadTime: 7
 date: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'rynek-pracy'
 coverImage: '/images/blog/future-work.webp'
 tags: ['średnia krajowa 2026', 'przeciętne wynagrodzenie 2026', 'średnia krajowa netto', 'średnia pensja w Polsce', 'GUS wynagrodzenia']
 slug: 'srednia-krajowa'
-promo: 'salary'
 ---
 
-**Średnia krajowa, czyli przeciętne wynagrodzenie według GUS, w III kwartale 2026 r. wyniosła 9317,01 zł brutto, co daje ok. 6681 zł na rękę. W samym sektorze przedsiębiorstw w październiku 2026 r. przeciętna pensja to 9405,19 zł brutto.** To o ok. 6% więcej niż rok wcześniej.
+**Średnia krajowa, czyli przeciętne wynagrodzenie według GUS, w III kwartale 2026 r. wyniosła 9317,01 zł brutto, co daje ok. 6681 zł na rękę. W samym sektorze przedsiębiorstw w listopadzie 2026 r. przeciętna pensja to 9597,30 zł brutto, czyli ok. 6872 zł na rękę.** To o ok. 6% więcej niż rok wcześniej.
 
 > **Najważniejsze wnioski**
 > - III kwartał 2026: 9317,01 zł brutto (gospodarka narodowa), wzrost o 6,2% rok do roku
-> - Październik 2026: 9405,19 zł brutto w sektorze przedsiębiorstw, wzrost o 6,1% rok do roku
-> - Na rękę: ok. 6681 zł przy średniej kwartalnej i ok. 6741 zł przy średniej z października
+> - Listopad 2026: 9597,30 zł brutto w sektorze przedsiębiorstw, wzrost o 5,7% rok do roku
+> - Na rękę: ok. 6681 zł przy średniej kwartalnej i ok. 6872 zł przy średniej z listopada
 > - Większość pracowników zarabia mniej niż średnia, bo zawyżają ją najwyższe pensje
 > - "Średnia krajowa" to kilka różnych wskaźników GUS - warto wiedzieć, który podaje dany artykuł
 
-_Stan danych: 8 grudnia 2026 r. Źródła: [komunikat Prezesa GUS w sprawie przeciętnego wynagrodzenia w trzecim kwartale 2026 r. (M.P. 2026 poz. 1122)](https://eli.gov.pl/eli/MP/2026/1122), [komunikaty i obwieszczenia GUS](https://stat.gov.pl/sygnalne/komunikaty-i-obwieszczenia/). Kolejne dane miesięczne GUS publikuje około 20. dnia każdego miesiąca._
+_Stan danych: 22 grudnia 2026 r. Źródła: [komunikat Prezesa GUS w sprawie przeciętnego wynagrodzenia w trzecim kwartale 2026 r. (M.P. 2026 poz. 1122)](https://eli.gov.pl/eli/MP/2026/1122), [GUS - wynagrodzenie w sektorze przedsiębiorstw w listopadzie 2026 r.](https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-listopadzie-2026-r-,3,180.html), [komunikaty i obwieszczenia GUS](https://stat.gov.pl/sygnalne/komunikaty-i-obwieszczenia/). Kolejne dane miesięczne GUS publikuje około 20. dnia każdego miesiąca._
 
 ---
 
@@ -30,7 +30,8 @@ _Stan danych: 8 grudnia 2026 r. Źródła: [komunikat Prezesa GUS w sprawie prze
 |---|---|---|---|---|
 | Przeciętne wynagrodzenie w gospodarce narodowej | III kwartał 2026 | **9317,01 zł** | 8771,70 zł | +6,2% |
 | Przeciętne wynagrodzenie w gospodarce narodowej | II kwartał 2026 | 9233,13 zł | - | - |
-| Przeciętne wynagrodzenie w sektorze przedsiębiorstw | październik 2026 | **9405,19 zł** | 8865,12 zł | +6,1% |
+| Przeciętne wynagrodzenie w sektorze przedsiębiorstw | listopad 2026 | **9597,30 zł** | - | +5,7% |
+| Przeciętne wynagrodzenie w sektorze przedsiębiorstw | październik 2026 | 9405,19 zł | 8865,12 zł | +6,1% |
 | Przeciętne wynagrodzenie w sektorze przedsiębiorstw | wrzesień 2026 | 9266,48 zł | - | - |
 
 Kwartalna średnia dla całej gospodarki to wskaźnik, który najczęściej trafia do przepisów - na nim opierają się m.in. limity dorabiania dla emerytów i rencistów. Dane miesięczne z sektora przedsiębiorstw są publikowane szybciej i obejmują firmy zatrudniające więcej niż 9 osób, dlatego media cytują je najczęściej.
@@ -42,13 +43,16 @@ Kwartalna średnia dla całej gospodarki to wskaźnik, który najczęściej traf
 | | Brutto | Na rękę |
 |---|---|---|
 | III kwartał 2026 | 9317,01 zł | ok. 6681,07 zł |
+| Listopad 2026 (sektor przedsiębiorstw) | 9597,30 zł | ok. 6872,17 zł |
 | Październik 2026 (sektor przedsiębiorstw) | 9405,19 zł | ok. 6741,31 zł |
 | Płaca minimalna 2026 | 4806,00 zł | 3605,85 zł |
 | Płaca minimalna 2027 | 4950,00 zł | 3703,93 zł |
 
-Kwoty netto policzyliśmy dla umowy o pracę z PIT-2, standardowymi kosztami uzyskania przychodu i bez PPK. Swoją pensję przeliczysz w [kalkulatorze wynagrodzeń](/salary-calculator).
+Kwoty netto policzyliśmy dla umowy o pracę z PIT-2, standardowymi kosztami uzyskania przychodu i bez PPK. Swoją pensję przeliczysz w [kalkulatorze wynagrodzeń](/salary-calculator). Gotowe wyliczenia mamy też dla kwot brutto: [6000 zł](/blog/rynek-pracy/6000-brutto-ile-to-netto), [7000 zł](/blog/rynek-pracy/7000-brutto-ile-to-netto), [8000 zł](/blog/rynek-pracy/8000-brutto-ile-to-netto), [9000 zł](/blog/rynek-pracy/9000-brutto-ile-to-netto) i [10 000 zł](/blog/rynek-pracy/10000-brutto-ile-to-netto).
 
 **Przykład dla 9317,01 zł brutto:** składki na ubezpieczenia społeczne 1277,37 zł, składka zdrowotna 723,57 zł, zaliczka na PIT 635 zł. Zostaje ok. 6681,07 zł.
+
+**Zarabiasz wyraźnie mniej niż osoby na podobnym stanowisku?** Sprawdź, co oferują inne firmy, zanim zaczniesz rozmowę o podwyżce. Aktualne CV ułożysz w [kreatorze CV Vocare](/resume-creator) (edycja i pobieranie PDF za 0 zł, po założeniu konta), a wypełnione przykłady znajdziesz w artykule z [wzorami CV do pobrania w Wordzie i PDF](/blog/cv/przykladowe-cv).
 
 ---
 
@@ -71,7 +75,7 @@ Co jeszcze wpływa na to, czy Twoja pensja jest "dobra":
 
 Według GUS przeciętne wynagrodzenie w III kwartale 2026 r. było o 545,31 zł wyższe niż rok wcześniej (8771,70 zł). Wzrost o 6,2% to wolniej niż w latach 2023-2024, gdy płace rosły w tempie dwucyfrowym.
 
-W sektorze przedsiębiorstw płace rosną, a zatrudnienie spada: w październiku 2026 r. przeciętne zatrudnienie wyniosło ok. 6,36 mln etatów, o 0,7% mniej niż rok wcześniej. Firmy płacą więcej, ale ostrożniej zatrudniają - widać to też w danych o [zwolnieniach grupowych](/blog/praca/zwolnienie-grupowe).
+W sektorze przedsiębiorstw płace rosną, a zatrudnienie spada: w listopadzie 2026 r. przeciętne zatrudnienie wyniosło ok. 6,37 mln etatów, o 0,7% mniej niż rok wcześniej. Firmy płacą więcej, ale ostrożniej zatrudniają - widać to też w danych o [zwolnieniach grupowych](/blog/praca/zwolnienie-grupowe).
 
 ---
 
@@ -86,7 +90,7 @@ W sektorze przedsiębiorstw płace rosną, a zatrudnienie spada: w październiku
 ## FAQ - średnia krajowa
 
 **Ile wynosi średnia krajowa netto w 2026 r.?**
-Ok. 6681 zł na rękę przy średniej z III kwartału 2026 r. (9317,01 zł brutto) i ok. 6741 zł przy średniej z października 2026 r. w sektorze przedsiębiorstw (9405,19 zł brutto).
+Ok. 6681 zł na rękę przy średniej z III kwartału 2026 r. (9317,01 zł brutto) i ok. 6872 zł przy średniej z listopada 2026 r. w sektorze przedsiębiorstw (9597,30 zł brutto).
 
 **Czym różni się średnia kwartalna od miesięcznej?**
 Kwartalna obejmuje całą gospodarkę narodową, także sferę budżetową i małe firmy. Miesięczna dotyczy sektora przedsiębiorstw zatrudniających więcej niż 9 osób.

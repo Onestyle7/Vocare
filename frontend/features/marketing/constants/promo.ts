@@ -95,11 +95,13 @@ export const PROMO_CONTENT: Record<PromoVariant, PromoContent> = {
   },
 };
 
+// The labour market articles draw readers comparing salaries, few of whom are ready for a trial.
+// They get the free CV creator, which needs no card.
 const PROMO_BY_BLOG_CATEGORY: Record<BlogCategorySlug, PromoVariant> = {
   cv: 'cv',
   praca: 'cv',
   kariera: 'career',
-  'rynek-pracy': 'market',
+  'rynek-pracy': 'cv',
 };
 
 /** Promo matched to the article topic. Unknown categories get the free CV offer. */

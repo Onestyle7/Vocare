@@ -154,5 +154,5 @@ Jeśli chcesz zautomatyzować ten proces, [Dopasowanie CV do oferty w Vocare](/r
 
 ## Powiązane artykuły
 - [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
-- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 do pobrania - darmowe przykładowe CV](/blog/cv/przykladowe-cv)
 - [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
