@@ -81,6 +81,8 @@ Jeśli oprócz pensji 6000 zł dostawałeś prowizje, np. średnio 900 zł miesi
 
 Od ekwiwalentu potrąca się składki ZUS i zaliczkę na podatek jak od zwykłego wynagrodzenia. Ile zostanie na rękę, sprawdzisz w [kalkulatorze wynagrodzeń](/salary-calculator).
 
+**Odchodzisz i szukasz nowej pracy?** Dopisz ostatnie stanowisko do CV, póki pamiętasz konkretne wyniki. Zrobisz to w [kreatorze CV Vocare](/resume-creator) (edycja i pobieranie PDF za 0 zł, po założeniu konta).
+
 ---
 
 ## Kiedy pracodawca musi wypłacić ekwiwalent?

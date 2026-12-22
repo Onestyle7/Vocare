@@ -3,6 +3,7 @@ title: 'Umowa zlecenie 2026 - ile na rękę? Tabela netto'
 description: 'Z 6 000 zł brutto na zleceniu zostaje 4 214 zł, a student do 26 lat dostaje całość. Tabela dla 5 kwot i 3 sytuacji plus kalkulator na Twoją kwotę.'
 estimatedReadTime: 6
 date: '2026-11-10'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'rynek-pracy'
 coverImage: '/images/blog/student-work.webp'
@@ -48,6 +49,8 @@ Policz to na własnej kwocie:
 salary-calculator
 ```
 
+**Szukasz lepiej płatnego zlecenia albo etatu?** Przygotuj CV w [kreatorze CV Vocare](/resume-creator): edycja i pobieranie PDF kosztują 0 zł, potrzebujesz tylko konta. Bez doświadczenia też się da, a [wzory CV do pobrania w Wordzie i PDF](/blog/cv/przykladowe-cv) pokazują, co wtedy wpisać.
+
 ---
 
 ## Jak policzyć netto z umowy zlecenie krok po kroku?
@@ -82,23 +85,36 @@ Zleceniodawca dopłaca do tego własne składki. Przy 6 000 zł brutto jego łą
 
 ---
 
-## Minimalna stawka godzinowa na zleceniu w 2026
+## Minimalna stawka godzinowa na zleceniu w 2026 i 2027 - ile netto?
 
 Od 1 stycznia 2026 roku [minimalna stawka godzinowa](https://www.gov.pl/web/rodzina/minimalna-stawka-godzinowa) wynosi 31,40 zł brutto, o 0,90 zł więcej niż w 2025 roku. Obowiązuje przy umowach zlecenie i umowach o świadczenie usług, także gdy w umowie wpisano wynagrodzenie miesięczne, a nie godzinowe.
 
-Przy pełnych składkach z tej stawki zostaje ok. 22 zł na rękę za godzinę. Student do 26 lat dostaje całe 31,40 zł.
+Od 1 stycznia 2027 roku stawka rośnie do **32,30 zł brutto**. Tyle zostaje na rękę za godzinę:
+
+| Stawka brutto | Pełne składki z chorobową | Pełne składki bez chorobowej | Do 26 lat (nie student) | Student do 26 lat |
+| --- | --- | --- | --- | --- |
+| **31,40 zł** (minimum 2026) | 22,06 zł | 22,68 zł | 24,66 zł | 31,40 zł |
+| **32,30 zł** (minimum 2027) | 22,69 zł | 23,33 zł | 25,36 zł | 32,30 zł |
+| 35 zł | 24,58 zł | 25,28 zł | 27,48 zł | 35,00 zł |
+| 40 zł | 28,10 zł | 28,90 zł | 31,41 zł | 40,00 zł |
+| 50 zł | 35,12 zł | 36,12 zł | 39,26 zł | 50,00 zł |
+
+Policzyliśmy to dla 160 godzin w miesiącu, na stawkach składek i podatku z 2026 roku, bez PIT-2. Kolumna „do 26 lat” zakłada dobrowolną składkę chorobową, a obie kolumny dla młodych przychód poniżej rocznego limitu 85 528 zł. Co jeszcze zmienia się od stycznia, opisujemy w artykule o [płacy minimalnej 2027](/blog/praca/placa-minimalna-2027).
 
 ---
 
 ## Zlecenie a umowa o pracę - skąd różnica w wypłacie?
 
-Składki i zdrowotna są przy obu umowach takie same. Różnica bierze się z podatku: na umowie o pracę pracodawca stosuje PIT-2 i co miesiąc odejmuje od zaliczki 300 zł, a na zleceniu zwykle tego nie robi. Dlatego z 6 000 zł brutto na etacie zostaje 4 420,43 zł, a na zleceniu 4 214,43 zł.
+Składki i zdrowotna są przy obu umowach takie same. Różnica bierze się z podatku: na umowie o pracę pracodawca stosuje PIT-2 i co miesiąc odejmuje od zaliczki 300 zł, a na zleceniu zwykle tego nie robi. Dlatego z 6 000 zł brutto na etacie zostaje 4 420,43 zł, a na zleceniu 4 214,43 zł. Porównanie wszystkich umów dla konkretnej pensji: [6000 zł](/blog/rynek-pracy/6000-brutto-ile-to-netto), [7000 zł](/blog/rynek-pracy/7000-brutto-ile-to-netto), [8000 zł](/blog/rynek-pracy/8000-brutto-ile-to-netto), [9000 zł](/blog/rynek-pracy/9000-brutto-ile-to-netto) i [10 000 zł](/blog/rynek-pracy/10000-brutto-ile-to-netto) brutto.
 
 Większa różnica jest poza wypłatą. Zlecenie nie daje płatnego urlopu, ochrony przed wypowiedzeniem ani wynagrodzenia za nadgodziny. Szczegóły porównania znajdziesz w artykule [Umowa o pracę vs B2B vs zlecenie](/blog/praca/umowa-o-prace-vs-b2b).
 
 ---
 
 ## FAQ - umowa zlecenie brutto netto
+
+**31,40 zł brutto - ile to netto na umowie zlecenie?**
+Ok. 22,06 zł za godzinę przy pełnych składkach z chorobową i ok. 22,68 zł bez chorobowej. Student lub uczeń do 26 lat dostaje całe 31,40 zł.
 
 **Ile na rękę z umowy zlecenie przy 5 000 zł brutto?**
 Przy pełnych składkach 3 512,19 zł, czyli ok. 70% brutto. Student lub uczeń do 26 lat dostaje 5 000 zł.

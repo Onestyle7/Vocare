@@ -3,6 +3,7 @@ title: 'Minimalna krajowa 2027: 4950 zł, na rękę 3703,93 zł'
 description: 'Najniższa krajowa od 1 stycznia 2027: 4950 zł brutto, 3703,93 zł na rękę. Minimalna stawka godzinowa 2027: 32,30 zł. Koszt pracodawcy i co jeszcze rośnie.'
 estimatedReadTime: 7
 date: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/best-paid-jobs.webp'
@@ -33,7 +34,7 @@ _Stan prawny: 8 grudnia 2026 r. Podstawa: [rozporządzenie Rady Ministrów z 14 
 | Na rękę do 26. roku życia (ulga dla młodych) | 3773,85 zł | **3886,93 zł** |
 | Minimalna stawka godzinowa (zlecenie) | 31,40 zł | **32,30 zł** |
 
-Kwoty netto policzyliśmy dla umowy o pracę na pełny etat, z oświadczeniem PIT-2 (kwota zmniejszająca podatek 300 zł), standardowymi kosztami uzyskania przychodu 250 zł, pracą w miejscu zamieszkania i bez wpłat do PPK. Jeśli należysz do PPK albo masz podwyższone koszty dojazdu, kwota na rękę będzie trochę inna - sprawdzisz ją w [kalkulatorze wynagrodzeń](/salary-calculator).
+Kwoty netto policzyliśmy dla umowy o pracę na pełny etat, z oświadczeniem PIT-2 (kwota zmniejszająca podatek 300 zł), standardowymi kosztami uzyskania przychodu 250 zł, pracą w miejscu zamieszkania i bez wpłat do PPK. Jeśli należysz do PPK albo masz podwyższone koszty dojazdu, kwota na rękę będzie trochę inna - sprawdzisz ją w [kalkulatorze wynagrodzeń](/salary-calculator). Zarabiasz więcej? Zobacz, ile zostaje na rękę z [6000 zł](/blog/rynek-pracy/6000-brutto-ile-to-netto), [7000 zł](/blog/rynek-pracy/7000-brutto-ile-to-netto), [8000 zł](/blog/rynek-pracy/8000-brutto-ile-to-netto), [9000 zł](/blog/rynek-pracy/9000-brutto-ile-to-netto) i [10 000 zł](/blog/rynek-pracy/10000-brutto-ile-to-netto) brutto.
 
 ### Skąd 3703,93 zł na rękę?
 
@@ -46,6 +47,25 @@ Kwoty netto policzyliśmy dla umowy o pracę na pełny etat, z oświadczeniem PI
 | Składka zdrowotna (9% podstawy) | 384,42 zł |
 | Zaliczka na PIT | 183,00 zł |
 | **Na rękę** | **3703,93 zł** |
+
+**Zarabiasz minimum i chcesz więcej?** Najczęściej zaczyna się to od nowej oferty, a do niej potrzebujesz aktualnego CV. Ułożysz je w [kreatorze CV Vocare](/resume-creator) (edycja i pobieranie PDF za 0 zł, po założeniu konta) albo weźmiesz gotowe [wzory CV do pobrania w Wordzie i PDF](/blog/cv/przykladowe-cv).
+
+---
+
+## Najniższa krajowa 2027 na godzinę - ile na rękę?
+
+Minimalna stawka godzinowa na umowie zlecenia to w 2027 r. **32,30 zł brutto. Na rękę zostaje z niej od ok. 22,69 zł do pełnych 32,30 zł**, zależnie od wieku i składek:
+
+| Twoja sytuacja na zleceniu | Na rękę za godzinę | Za 160 godzin |
+|---|---|---|
+| Student lub uczeń do 26 lat | **32,30 zł** | 5168,00 zł |
+| Do 26 lat, bez statusu studenta | ok. 25,36 zł | 4058,11 zł |
+| Pełne składki, bez dobrowolnej chorobowej | ok. 23,33 zł | 3733,33 zł |
+| Pełne składki z dobrowolną chorobową | ok. 22,69 zł | 3630,11 zł |
+
+Założenia: stawki składek i podatku jak w 2026 r., koszty uzyskania przychodu 20%, bez złożonego PIT-2 i PPK, przychód do limitu ulgi dla młodych. Więcej kwot znajdziesz w artykule o tym, [ile na rękę zostaje z umowy zlecenie](/blog/rynek-pracy/brutto-netto-umowa-zlecenie).
+
+**Na umowie o pracę** nie ma osobnej stawki godzinowej. Minimum to 4950 zł brutto miesięcznie, więc kwota za godzinę zmienia się z liczbą godzin pracy: w styczniu 2027 r. (152 godziny) wychodzi 32,57 zł brutto, a przy 176 godzinach 28,13 zł brutto.
 
 ---
 
@@ -119,7 +139,7 @@ Nie. Rozporządzenie na 2027 r. przewiduje jedną kwotę - 4950 zł od 1 styczni
 Nie, jeśli to umowa o pracę na pełny etat. Płaca minimalna obowiązuje od pierwszego dnia pracy, także na okresie próbnym.
 
 **Ile wynosi minimalna stawka godzinowa na zleceniu w 2027 r.?**
-32,30 zł brutto za każdą godzinę. Zleceniodawca musi potwierdzać liczbę przepracowanych godzin.
+32,30 zł brutto za każdą godzinę, czyli ok. 22,69 zł na rękę przy pełnych składkach z chorobową. Student do 26 lat dostaje całe 32,30 zł. Zleceniodawca musi potwierdzać liczbę przepracowanych godzin.
 
 **Ile kosztuje pracodawcę pracownik na płacy minimalnej w 2027 r.?**
 Ok. 5963,77 zł miesięcznie przy stopie wypadkowej 1,67%.

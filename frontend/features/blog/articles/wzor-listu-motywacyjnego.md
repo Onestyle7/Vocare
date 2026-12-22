@@ -1,9 +1,9 @@
 ---
-title: 'Wzór listu motywacyjnego 2026 - do skopiowania'
-description: 'Gotowy wzór listu motywacyjnego do skopiowania i 3 szablony: z doświadczeniem, bez doświadczenia i przy zmianie branży. Plus krótka wersja do maila.'
+title: 'List motywacyjny - wzór do pobrania (Word) 2026'
+description: 'Pobierz darmowy wzór listu motywacyjnego w Wordzie (DOC) albo skopiuj gotowy tekst. Wersja z doświadczeniem, bez doświadczenia i krótka do maila.'
 estimatedReadTime: 9
 date: '2026-05-12'
-updatedAt: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cover-letter-template.webp'
@@ -18,12 +18,26 @@ tags:
 slug: 'wzor-listu-motywacyjnego'
 ---
 
-Poniżej znajdziesz **gotowy wzór listu motywacyjnego do skopiowania**, krótką wersję do wysłania w treści maila i 3 szablony dla różnych sytuacji: z doświadczeniem, bez doświadczenia i przy zmianie branży. Każdy wzór ma tę samą strukturę: mocne otwarcie, jedno osiągnięcie z liczbą, konkretny powód zainteresowania firmą i zakończenie z prośbą o rozmowę.
+Poniżej znajdziesz **gotowy wzór listu motywacyjnego do pobrania i skopiowania**, krótką wersję do wysłania w treści maila i 3 szablony dla różnych sytuacji: z doświadczeniem, bez doświadczenia i przy zmianie branży. Każdy wzór ma tę samą strukturę: mocne otwarcie, jedno osiągnięcie z liczbą, konkretny powód zainteresowania firmą i zakończenie z prośbą o rozmowę.
 
 > **Najważniejsze wnioski**
 > - Skopiuj wzór, ale podmień otwarcie, osiągnięcie i powód zainteresowania firmą - rekruter dostaje te same szablony od wielu kandydatów
 > - Akapit z osiągnięciem pisz metodą STAR: sytuacja → działanie → efekt z liczbą
 > - Maksymalnie jedna strona, plik PDF, adresat z imienia i nazwiska, jeśli go znasz
+
+---
+
+## List motywacyjny - wzór do pobrania (Word)
+
+Pliki pobierzesz bez rejestracji. Otworzysz je w Wordzie, LibreOffice i Dokumentach Google. Podpis Vocare w stopce możesz usunąć.
+
+| Wzór listu motywacyjnego | Dla kogo | Plik |
+| --- | --- | --- |
+| Wypełniony przykład | Masz doświadczenie i chcesz zobaczyć gotowy list | [Pobierz przykład](/files/wzor-listu-motywacyjnego.docx) |
+| Pusty wzór | Każda branża, wypełniasz pola w nawiasach | [Pobierz pusty wzór](/files/wzor-listu-motywacyjnego-pusty.docx) |
+| Bez doświadczenia | Student, absolwent, pierwsza praca | [Pobierz wzór bez doświadczenia](/files/wzor-listu-motywacyjnego-bez-doswiadczenia.docx) |
+
+Do listu potrzebujesz jeszcze CV. Weź [darmowy wzór CV](/blog/cv/przykladowe-cv) albo wypełnij je w [darmowym kreatorze CV](/resume-creator).
 
 ---
 
@@ -309,4 +323,4 @@ Zanim wyślesz list, upewnij się, że CV mówi to samo: te same osiągnięcia, 
 ## Powiązane artykuły
 - [Jak napisać list motywacyjny 2026 - wzór i przykłady](/blog/cv/jak-napisac-list-motywacyjny)
 - [List motywacyjny 2026 - czy nadal potrzebny i jak go napisać](/blog/cv/list-motywacyjny)
-- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 do pobrania - darmowe przykładowe CV](/blog/cv/przykladowe-cv)
