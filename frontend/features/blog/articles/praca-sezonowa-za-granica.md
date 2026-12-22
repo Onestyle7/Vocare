@@ -38,6 +38,8 @@ Najpopularniejsze kierunki to Niemcy, Holandia, Szwecja, Norwegia, Czechy oraz W
 
 Stawki zależą silnie od branży, regionu i konkretnego pracodawcy - powyższe liczby to orientacyjny punkt odniesienia, nie gwarancja konkretnej kwoty.
 
+**Zanim zaczniesz wysyłać zgłoszenia, przygotuj CV w języku kraju wyjazdu.** Zobacz, jak napisać [CV po niemiecku](/blog/cv/cv-po-niemiecku) i [CV po angielsku](/blog/cv/cv-po-angielsku). Sam dokument ułożysz w [kreatorze CV Vocare](/resume-creator) - edycja i pobieranie PDF kosztują 0 zł, potrzebujesz tylko konta.
+
 ---
 
 ## Jak bezpiecznie znaleźć legalną ofertę pracy sezonowej?

@@ -201,6 +201,6 @@ Chcesz mieć pewność, że sekcja umiejętności trafia w to czego rekruter szu
 
 ## Powiązane artykuły
 - [Kompetencje miękkie 2026 - jak je rozwijać, nie tylko deklarować](/blog/kariera/kompetencje-miekkie-jak-rozwijac)
-- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 do pobrania - darmowe przykładowe CV](/blog/cv/przykladowe-cv)
 - [CV 2026 - jak napisać dobre CV krok po kroku](/blog/cv/cv)
 - [Zainteresowania w CV - co wpisać, żeby wypaść profesjonalnie](/blog/cv/zainteresowania-w-cv)

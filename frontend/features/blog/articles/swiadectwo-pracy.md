@@ -53,6 +53,8 @@ Najważniejsze informacje w świadectwie:
 
 **Na Twoje żądanie** pracodawca wpisze też wysokość i składniki wynagrodzenia oraz uzyskane kwalifikacje (art. 97 § 2). Nie ma w nim natomiast opinii o Tobie - na nią możesz poprosić osobno w formie [referencji](/blog/cv/referencje-zawodowe).
 
+**Świadectwo przyda się też do CV.** Przepisz z niego dokładne daty i nazwę stanowiska, żeby dokumenty się zgadzały. Doświadczenie dodasz w [kreatorze CV Vocare](/resume-creator) - edycja i pobieranie PDF kosztują 0 zł, potrzebujesz tylko konta.
+
 ---
 
 ## Dlaczego świadectwo pracy jest ważne?

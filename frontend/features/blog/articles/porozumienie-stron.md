@@ -48,6 +48,8 @@ Porozumienie najlepiej zawrzeć na piśmie, z datą i podpisami obu stron. Chron
 
 Jeśli chcesz odejść szybciej, niż pozwala okres wypowiedzenia, porozumienie jest zwykle najlepszą drogą. Jeśli to pracodawca chce się z Tobą rozstać, porozumienie może Cię pozbawić części ochrony - sprawdź poniżej, na co zwrócić uwagę. Okresy wypowiedzenia i wzór wypowiedzenia znajdziesz w artykule o [wypowiedzeniu umowy o pracę](/blog/praca/wypowiedzenie-umowy-o-prace).
 
+**Jeszcze przed podpisaniem zacznij szukać nowej pracy.** Porozumienie nie daje okresu wypowiedzenia, więc czasu bywa mało. CV ułożysz w [kreatorze CV Vocare](/resume-creator) (edycja i pobieranie PDF za 0 zł, po założeniu konta), a przykłady dla różnych stanowisk zawierają nasze [wzory CV do pobrania w Wordzie i PDF](/blog/cv/przykladowe-cv).
+
 ---
 
 ## Porozumienie stron a zasiłek dla bezrobotnych

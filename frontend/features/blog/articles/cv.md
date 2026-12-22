@@ -250,7 +250,7 @@ Dobre CV w 2026 roku jest dopasowane do oferty, czytelne dla ATS, pokazuje osią
 ---
 
 ## Powiązane artykuły
-- [Wzór CV 2026 - przykładowe CV dla różnych branż](/blog/cv/przykladowe-cv)
+- [Wzór CV 2026 do pobrania - darmowe przykładowe CV](/blog/cv/przykladowe-cv)
 - [Umiejętności do CV 2026 - co wpisać, żeby wyróżnić aplikację](/blog/cv/umiejetnosci-do-cv)
 - [CV bez doświadczenia 2026 - co wpisać, gdy nie masz stażu](/blog/cv/cv-bez-doswiadczenia)
 - [CV po angielsku 2026 - jak napisać je krok po kroku](/blog/cv/cv-po-angielsku)
