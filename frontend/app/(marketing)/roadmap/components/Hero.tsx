@@ -86,7 +86,7 @@ const Hero = () => {
                 </span>
               </h1>
 
-              <p className="mt-5 w-full max-w-124.5 text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:mt-6 sm:text-[15px] lg:mt-7 lg:text-[16px] lg:leading-[1.45]">
+              <p className="mt-5 w-full max-w-124.5 text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:mt-6 sm:text-[15px] lg:mt-7 lg:text-[16px] lg:leading-[1.45]">
                 Przestań zgadywać, co robić jako pierwsze. Na bazie Twojej ścieżki kariery stworzymy
                 plan dostosowany do wybranego horyzontu - żebyś wiedział dokładnie, co robić dziś, a
                 co za miesiąc.

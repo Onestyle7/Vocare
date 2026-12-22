@@ -51,7 +51,7 @@ const Features = () => {
               <span className="opacity-[0.79]">w Tworzeniu CV</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Zanim Twoje CV zobaczy rekruter, musi przejść przez algorytm. Nasz kreator zestawia
               Twój profil z ofertą, uzupełnia brakujące słowa kluczowe i tworzy aplikację w 100%
               odporną na ATS.

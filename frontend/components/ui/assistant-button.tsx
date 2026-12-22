@@ -33,7 +33,7 @@ type ButtonAsButtonProps = ButtonBaseProps &
 type ButtonProps = ButtonAsLinkProps | ButtonAsButtonProps;
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-[#7B7DF5] text-white hover:bg-[#6B6DE8] active:bg-[#5B5DD8]',
+  primary: 'bg-[#6466E6] text-white hover:bg-[#5B5DD8] active:bg-[#5254CC]',
   secondary: 'bg-[#1F2025] text-[#F1F4FF] hover:bg-[#26272D] hover:border-white/20',
   ghost: 'bg-transparent text-[#F1F4FF] hover:bg-white/5',
 };

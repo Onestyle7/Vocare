@@ -137,7 +137,7 @@ const Features = () => {
               <span className="opacity-[0.79]">w Projektowaniu Roadmap</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Nie zostawiaj swojej przyszłości przypadkowi. Na podstawie wybranej ścieżki kariery,
               nasz algorytm tworzy spersonalizowaną roadmapę. Dopasuj horyzont czasowy i zyskaj
               przejrzysty przewodnik, który wskaże Ci kolejne kroki.
@@ -323,7 +323,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 1. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.56] sm:text-[14px]">
                 Wskaż kierunek kariery z wygenerowanych propozycji
               </p>
             </div>
@@ -341,7 +341,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 2. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.56] sm:text-[14px]">
                 kwartał, rok, dwa lata - wybierz perspektywę, która Ci pasuje
               </p>
             </div>
@@ -359,7 +359,7 @@ const Features = () => {
               <h4 className="mb-3 text-[15px] font-medium text-[#F1F4FF] sm:text-[16px]">
                 3. Krok
               </h4>
-              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.46] sm:text-[14px]">
+              <p className="text-[13px] leading-relaxed font-light text-[#F1F4FF] opacity-[0.56] sm:text-[14px]">
                 Otrzymasz konkretne zadania, zasoby i kamienie milowe
               </p>
             </div>

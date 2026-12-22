@@ -22,7 +22,7 @@ const OAuthButton = ({ icon, label, url, onClick, bgColor, className }: OAuthBut
       type={onClick ? 'button' : undefined}
     >
       <Image src={icon} alt={label} width={24} height={24} />
-      <span className="ml-2 text-gray-500 transition-colors duration-300 group-hover:text-gray-700">
+      <span className="ml-2 text-gray-600 transition-colors duration-300 group-hover:text-gray-800 dark:text-gray-400 dark:group-hover:text-gray-200">
         {label}
       </span>
 

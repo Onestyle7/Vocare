@@ -182,7 +182,7 @@ export function ResetPasswordForm({ email }: ResetPasswordFormProps) {
 
         <ButtonForm
           type="submit"
-          className="group form-button"
+          className="group form-button dark:text-[#0a0a0a]"
           disabled={isPending || !form.formState.isValid}
         >
           {isPending ? 'Updating Password...' : 'Update Password'}

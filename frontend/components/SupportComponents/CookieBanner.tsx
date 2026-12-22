@@ -72,7 +72,7 @@ export function CookieBanner() {
           {/* The text is split into two paragraphs (same words) so that on phones no single block
               becomes the page's largest element: the banner renders after hydration, and as the
               LCP element it pushed mobile LCP to 5–6 s. */}
-          <div className="text-muted-foreground flex-1 text-xs sm:text-sm">
+          <div className="text-muted-foreground max-w-prose flex-1 text-xs sm:text-sm">
             <p className="text-foreground mb-1 text-sm font-semibold">Cenimy Twoją prywatność</p>
             <p>
               Używamy plików cookie niezbędnych do działania strony. Za Twoją zgodą używamy też

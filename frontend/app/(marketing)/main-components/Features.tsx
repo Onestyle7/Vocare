@@ -57,7 +57,7 @@ const Features = () => {
               <span className="opacity-[0.79]">w Swojej Karierze</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Koniec z chaosem przeglądania ofert i zgadywania, co dalej. Vocare zamienia Twój
               profil w konkretny plan: pokazuje dokąd możesz pójść, ile na tym zarobisz, jak się tam
               dostać i z czym aplikować.

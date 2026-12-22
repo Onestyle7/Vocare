@@ -44,7 +44,7 @@ const Hero = () => {
                 </span>
               </h1>
 
-              <p className="mt-5 w-full max-w-124.5 text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:mt-6 sm:text-[15px] xl:mt-7 xl:text-[16px] xl:leading-[1.45]">
+              <p className="mt-5 w-full max-w-124.5 text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:mt-6 sm:text-[15px] xl:mt-7 xl:text-[16px] xl:leading-[1.45]">
                 Inteligentna platforma kariery, która prowadzi Cię od dopasowanej ścieżki, przez
                 analizę rynku i plan działania, aż po CV gotowe do wysłania - bezpiecznie i w jednym
                 miejscu.

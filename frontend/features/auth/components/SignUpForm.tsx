@@ -139,7 +139,11 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
           )}
         />
 
-        <ButtonForm type="submit" disabled={isRegisterPending} className="group form-button">
+        <ButtonForm
+          type="submit"
+          disabled={isRegisterPending}
+          className="group form-button dark:text-[#0a0a0a]"
+        >
           Dołącz do Vocare
           <span className="arrow-animation">
             <ArrowRight />
@@ -182,7 +186,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                   <div className="space-y-2 text-sm leading-snug">
                     <FormLabel
                       htmlFor="acceptTermsAndConditions"
-                      className="text-foreground block font-medium"
+                      className="text-foreground block leading-snug font-medium"
                     >
                       Akceptuję{' '}
                       <Link href="/terms-of-service" className="underline hover:text-[#915EFF]">
@@ -217,7 +221,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl?: string } = {}) {
                   <div className="space-y-2 text-sm leading-snug">
                     <FormLabel
                       htmlFor="acceptMarketingConsent"
-                      className="text-foreground font-medium"
+                      className="text-foreground leading-snug font-medium"
                     >
                       Wyrażam zgodę na otrzymywanie od Vocare informacji o nowościach i ofertach na
                       podany adres e-mail. Zgodę mogę wycofać w każdej chwili.
