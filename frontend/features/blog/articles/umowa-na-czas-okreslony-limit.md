@@ -3,7 +3,7 @@ title: 'Ile umów na czas określony można podpisać w 2026?'
 description: 'Limit umów na czas określony w praktyce: co nie wlicza się do limitu, czy przerwa między umowami go resetuje i co się dzieje po jego przekroczeniu.'
 estimatedReadTime: 7
 date: '2026-07-21'
-updatedAt: '2026-09-22'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/job-portals.webp'
@@ -11,7 +11,7 @@ tags: ['umowa na czas określony', 'limit umów na czas określony', '33 miesią
 slug: 'umowa-na-czas-okreslony-limit'
 ---
 
-Trzecia z rzędu umowa na czas określony z tym samym pracodawcą to często moment, w którym pracownicy zaczynają się zastanawiać, czy firma może przedłużać ją w nieskończoność. **Umowa na czas określony** ma w polskim prawie pracy jasno określony limit - zarówno co do liczby umów, jak i łącznego czasu ich trwania - a jego przekroczenie ma automatyczny skutek prawny. **Umowa na czas określony** to umowa o pracę zawarta na z góry oznaczony okres, która po przekroczeniu limitu 3 umów lub 33 miesięcy przekształca się z mocy prawa w umowę na czas nieokreślony.
+**W 2026 roku z tym samym pracodawcą możesz podpisać najwyżej 3 umowy na czas określony, łącznie na maksymalnie 33 miesiące. Czwarta umowa z mocy prawa jest już umową na czas nieokreślony, a trzecia staje się nią, gdy łączny czas przekroczy 33 miesiące.** **Umowa na czas określony** to umowa o pracę zawarta na z góry oznaczony okres, która po przekroczeniu limitu 3 umów lub 33 miesięcy przekształca się z mocy prawa w umowę na czas nieokreślony.
 
 > **Najważniejsze wnioski**
 > - Limit to maksymalnie 3 umowy na czas określony między tym samym pracodawcą a pracownikiem, łącznie nie dłużej niż 33 miesiące
@@ -29,6 +29,8 @@ Zgodnie z [Kodeksem pracy](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=w
 **Przykład 1:** Podpisujesz 2 umowy na czas określony, każda na 18 miesięcy - łącznie 36 miesięcy. Mimo że to dopiero druga umowa (nie trzecia), przekroczenie 33 miesięcy oznacza, że od 34. miesiąca jesteś zatrudniony na czas nieokreślony.
 
 **Przykład 2:** Podpisujesz 4 krótkie, 6-miesięczne umowy - łącznie 24 miesiące, czyli poniżej limitu czasowego. Mimo to już 4. umowa automatycznie staje się umową na czas nieokreślony, bo przekroczony został limit liczby umów.
+
+**Kończy Ci się umowa i nie wiesz, czy będzie następna?** Zaktualizuj CV, zanim termin minie. Zrobisz to w [kreatorze CV Vocare](/resume-creator) (edycja i pobieranie PDF za 0 zł, po założeniu konta) albo weźmiesz gotowe [wzory CV do pobrania w Wordzie i PDF](/blog/cv/przykladowe-cv).
 
 ---
 
@@ -62,6 +64,15 @@ W praktyce oznacza to, że nawet jeśli formalnie podpisany dokument wciąż naz
 ---
 
 ## FAQ - limit umów na czas określony
+
+**Która umowa musi być na czas nieokreślony w 2026 roku?**
+Czwarta umowa z tym samym pracodawcą. Wcześniejsza też się nią stanie, jeśli łączny czas umów na czas określony przekroczy 33 miesiące. Umowa na okres próbny się nie liczy.
+
+**Na jaki czas może być trzecia umowa na czas określony?**
+Najwyżej na tyle, ile zostało do 33 miesięcy. Jeśli dwie pierwsze umowy trwały razem 18 miesięcy, trzecia może trwać do 15 miesięcy. Jeśli ma trwać dłużej, po przekroczeniu 33 miesięcy staje się umową na czas nieokreślony.
+
+**Ile razy można przedłużać umowę zlecenie w 2026 roku?**
+Przepisy nie określają limitu. Zasada 3 umów i 33 miesięcy dotyczy tylko umów o pracę. Jeśli jednak pracujesz pod kierownictwem, w miejscu i czasie wskazanym przez firmę, zlecenie może w rzeczywistości być umową o pracę (art. 22 Kodeksu pracy).
 
 **Czy pracodawca może mnie o tym nie poinformować?**
 Przekształcenie w umowę na czas nieokreślony następuje z mocy prawa, niezależnie od tego, czy pracodawca to formalnie potwierdzi. W razie sporu warto zgromadzić kopie wszystkich umów i dokumentować łączny czas zatrudnienia.

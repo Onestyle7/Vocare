@@ -1,17 +1,17 @@
 ---
-title: 'Wzór CV 2026 - przykładowe CV dla różnych branż'
-description: 'Wzory CV 2026 do skopiowania: programista, handlowiec i student. Co zmienić w CV dla IT, marketingu, finansów, HR i produkcji, co wpisać w każdej sekcji.'
+title: 'Wzór CV 2026 do pobrania - darmowe przykładowe CV'
+description: 'Pobierz darmowy wzór CV 2026 (Word i PDF): pusty szablon oraz przykładowe CV programisty, handlowca i studenta. Bez rejestracji.'
 estimatedReadTime: 13
 date: '2026-04-29'
-updatedAt: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'cv'
 coverImage: '/images/blog/cv-templates-industry.webp'
-tags: ['wzór cv', 'przykładowe cv', 'cv wzór 2026', 'szablon cv', 'cv dla programisty', 'cv dla studenta']
+tags: ['wzór cv', 'przykładowe cv', 'cv wzór 2026', 'szablon cv', 'wzór cv do pobrania', 'cv dla programisty', 'cv dla studenta']
 slug: 'przykladowe-cv'
 ---
 
-Teoria pisania CV jest prosta, praktyka już nie. Najszybciej uczysz się na konkretnych przykładach: co działa, dlaczego działa i jak przenieść to na swoje doświadczenie. Poniżej znajdziesz trzy pełne **wzory CV** do skopiowania (programista, handlowiec, student bez doświadczenia), wskazówki dla siedmiu branż i tabelę z tym, co wpisać w każdej sekcji. Jeśli piszesz CV pierwszy raz, zacznij od [poradnika, jak napisać CV krok po kroku](/blog/cv/cv).
+Teoria pisania CV jest prosta, praktyka już nie. Najszybciej uczysz się na konkretnych przykładach: co działa, dlaczego działa i jak przenieść to na swoje doświadczenie. Poniżej pobierzesz pusty **wzór CV** w Wordzie i trzy wypełnione przykłady (programista, handlowiec, student bez doświadczenia). Znajdziesz też wskazówki dla siedmiu branż i tabelę z tym, co wpisać w każdej sekcji. Jeśli piszesz CV pierwszy raz, zacznij od [poradnika, jak napisać CV krok po kroku](/blog/cv/cv).
 
 > **Najważniejsze wnioski**
 > - Wzór CV to szkielet, nie gotowy tekst - skopiuj strukturę, ale treść i liczby muszą być Twoje
@@ -20,6 +20,54 @@ Teoria pisania CV jest prosta, praktyka już nie. Najszybciej uczysz się na kon
 > - Dopasuj wzór do branży i etapu kariery, a potem do każdej oferty osobno
 
 **Który przykład jest dla Ciebie?** Programista i inne role techniczne - wzór z sekcją "Tech Stack" i projektami z linkami. Sprzedaż, obsługa klienta i role z celami liczbowymi - wzór z wynikami w procentach i złotówkach. Student, absolwent lub zmiana branży - wzór, w którym staż i projekty zastępują etat.
+
+---
+
+## Darmowe wzory CV 2026 do pobrania (Word i PDF)
+
+Wszystkie pliki pobierzesz bez rejestracji. Wersję Word edytujesz w Wordzie, LibreOffice i Dokumentach Google. Wersja PDF pokazuje, jak to samo CV wygląda w kreatorze Vocare. Każdy wzór ma jedną kolumnę i zaznaczalny tekst, więc poradzą sobie z nim systemy ATS. Podpis Vocare w stopce pliku Word możesz usunąć.
+
+| Wzór CV | Dla kogo | Word | PDF |
+| --- | --- | --- | --- |
+| Pusty wzór | Każda branża, wypełniasz pola w nawiasach | [Pusty wzór CV](/files/wzor-cv-2026.docx) | - |
+| Programista | IT i role techniczne | [CV programisty](/files/wzor-cv-programista.docx) | [Podgląd PDF](/files/wzor-cv-programista.pdf) |
+| Handlowiec | Sprzedaż i role z celami liczbowymi | [CV handlowca](/files/wzor-cv-sprzedaz.docx) | [Podgląd PDF](/files/wzor-cv-sprzedaz.pdf) |
+| Student | Pierwsza praca, staż, zmiana branży | [CV studenta](/files/wzor-cv-student.docx) | [Podgląd PDF](/files/wzor-cv-student.pdf) |
+
+Nie chcesz pilnować formatowania w Wordzie? W [darmowym kreatorze CV](/resume-creator) wypełniasz te same sekcje, od razu widzisz gotowy dokument i pobierasz go jako PDF.
+
+---
+
+## Gotowy wzór CV do skopiowania
+
+Wklej ten szkielet do dowolnego edytora i zamień tekst w nawiasach na swój:
+
+```text
+IMIĘ I NAZWISKO
+[Stanowisko, na które aplikujesz]
+[Miasto] | [telefon] | [e-mail] | [LinkedIn]
+
+PROFIL ZAWODOWY
+[Stanowisko] z [liczba] latami doświadczenia w [branża].
+[Najważniejsze osiągnięcie z liczbą].
+Szukam [rola], w której wykorzystam [umiejętność z ogłoszenia].
+
+DOŚWIADCZENIE
+[Stanowisko] | [Firma] | [MM.RRRR] - obecnie
+- [Co zrobiłem/zrobiłam] + [efekt w liczbach]
+- [Co zrobiłem/zrobiłam] + [efekt w liczbach]
+
+WYKSZTAŁCENIE
+[Kierunek, tytuł] | [Uczelnia] | [rok ukończenia]
+
+UMIEJĘTNOŚCI
+[Narzędzie] - [poziom], [umiejętność z ogłoszenia]
+
+JĘZYKI
+[Język] - [poziom, np. B2]
+```
+
+Na końcu dodaj [klauzulę RODO do CV](/blog/cv/klauzula-rodo-do-cv). Przed wysłaniem usuń wszystkie nawiasy i zapisz plik jako PDF.
 
 ---
 
@@ -33,6 +81,12 @@ Teoria pisania CV jest prosta, praktyka już nie. Najszybciej uczysz się na kon
 
 ## Przykładowe CV - programista (Junior Frontend Developer)
 
+![Wzór CV programisty przygotowany w kreatorze Vocare](/images/blog/wzor-cv-programista.webp "width=1000 height=1415")
+
+[Pobierz PDF](/files/wzor-cv-programista.pdf) albo [wypełnij ten układ w darmowym kreatorze CV](/resume-creator).
+
+Poniżej pełna wersja tekstowa:
+
 ---
 
 **JAN KOWALSKI**
@@ -43,13 +97,13 @@ Junior Frontend Developer z 1,5 roku doświadczenia komercyjnego w React i TypeS
 
 **DOŚWIADCZENIE**
 
-_Frontend Developer | XYZ Software House | Luty 2024 - teraz_
+_Frontend Developer | XYZ Software House | Luty 2025 - teraz_
 
 - Zbudowałem od zera moduł koszyka zakupowego w React, który obsługuje 200+ transakcji dziennie bez krytycznych błędów przez 6 miesięcy
 - Zredukowałem czas ładowania strony głównej klienta z 4,2s do 1,8s (↓57%) przez optymalizację bundle i lazy loading
 - Code review dla 3 juniorów w teamie; wdrożyłem konwencję nazewnictwa komponentów przyjętą przez cały projekt
 
-_Praktykant Frontend | ABC Agency | Czerwiec 2023 - Styczeń 2024_
+_Praktykant Frontend | ABC Agency | Czerwiec 2024 - Styczeń 2025_
 
 - Implementowałem design system w Figma → React dla 3 klientów agencji
 - Naprawiłem 34 bugi z backlogu testerów w pierwszym miesiącu praktyki
@@ -80,6 +134,12 @@ Angielski B2 (czytanie dokumentacji technicznej, komunikacja z zagranicznymi kli
 ---
 
 ## Przykładowe CV - specjalista ds. sprzedaży
+
+![Wzór CV handlowca przygotowany w kreatorze Vocare](/images/blog/wzor-cv-sprzedaz.webp "width=1000 height=1415")
+
+[Pobierz PDF](/files/wzor-cv-sprzedaz.pdf) albo [wypełnij ten układ w darmowym kreatorze CV](/resume-creator).
+
+Poniżej pełna wersja tekstowa:
 
 ---
 
@@ -126,6 +186,12 @@ Angielski B2, Rosyjski A2
 
 ## Przykładowe CV - student / absolwent bez doświadczenia
 
+![Wzór CV studenta przygotowany w kreatorze Vocare](/images/blog/wzor-cv-student.webp "width=1000 height=1415")
+
+[Pobierz PDF](/files/wzor-cv-student.pdf) albo [wypełnij ten układ w darmowym kreatorze CV](/resume-creator).
+
+Poniżej pełna wersja tekstowa:
+
 ---
 
 **PIOTR WIŚNIEWSKI**
@@ -153,7 +219,7 @@ _Stażysta - Controlling | Firma XYZ S.A. | Lipiec - Wrzesień 2025_
 - Wolontariusz przy organizacji konferencji "Studenci dla Biznesu" (2 edycje)
 
 **WYKSZTAŁCENIE**
-Lic. Ekonomia (w trakcie) | Uniwersytet Ekonomiczny Wrocław | prognozowane 2026
+Lic. Ekonomia (w trakcie) | Uniwersytet Ekonomiczny Wrocław | prognozowane 2027
 
 **UMIEJĘTNOŚCI**
 Excel (zaawansowany, VBA podstawy), PowerBI (podstawy), Python (podstawy - pandas), Bloomberg Terminal (znajomość), SAP FI (zapoznanie na stażu)
@@ -166,7 +232,7 @@ Angielski C1, Niemiecki B1
 ### Co działa w tym CV?
 
 - Staż opisany jak prawdziwa praca, z efektami
-- Liczba mówi za siebie: "4h do 45 minut" - 11x szybciej
+- Liczba mówi za siebie: "4h do 45 minut" - ponad 5 razy szybciej
 - Aktywności studenckie pokazują zaangażowanie i inicjatywę
 - Nie ma pustych frazesów o "ambicji i komunikatywności"
 
@@ -180,7 +246,7 @@ Choć branże są różne, wszystkie trzy przykładowe CV powyżej stosują ten 
 | --- | --- | --- |
 | Programista (Jan) | Czas ładowania strony: 4,2s → 1,8s (↓57%) | Umie mierzyć efekt swojej pracy, nie tylko "kodować" |
 | Handlowiec (Anna) | Realizacja planu: 112-115% | Konsekwentnie przekracza cel, nie tylko go realizuje |
-| Student (Piotr) | Czas raportu: 4h → 45 min (11x szybciej) | Nawet bez etatu potrafi zoptymalizować proces |
+| Student (Piotr) | Czas raportu: 4h → 45 min (ponad 5x szybciej) | Nawet bez etatu potrafi zoptymalizować proces |
 
 Jeśli Twoje CV nie ma takiej pary "działanie + liczba" przy żadnym punkcie - to pierwsza rzecz do poprawienia, niezależnie od branży.
 
@@ -248,13 +314,15 @@ Struktura zostaje ta sama, zmieniają się akcenty.
 
 ---
 
-## Gdzie pobrać darmowy szablon CV?
+## Gdzie jeszcze znaleźć darmowy szablon CV?
+
+Poza wzorami do pobrania z początku artykułu masz kilka innych źródeł:
 
 - **Google Docs** - docs.google.com → Szablony → sekcja CV. Kilka czystych, edytowalnych układów, eksport do PDF.
 - **Microsoft Word / LibreOffice** - wbudowane szablony CV, działają offline.
 - **Canva** - dla branż kreatywnych. Eksportuj jako PDF z tekstem, nie jako obraz.
 - **Overleaf (LaTeX)** - popularny w IT i nauce, trudniejszy w edycji.
-- **[Kreator CV w Vocare](/resume-creator)** - gotowe szablony, kilka wersji CV w jednym miejscu i eksport do PDF. Sam kreator jest bezpłatny, a funkcje AI działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
+- **[Kreator CV w Vocare](/resume-creator)** - układ przygotowany pod ATS, do 3 wersji CV na darmowym koncie i eksport do PDF. Sam kreator jest bezpłatny, a funkcje AI działają w planie Premium albo za tokeny - szczegóły w [cenniku](/pricing).
 
 Uważaj na szablony z dużą ilością grafik, ikon i zdjęć stockowych. Wyglądają efektownie, ale bywają nieczytelne dla ATS i trudne w edycji w darmowych narzędziach.
 

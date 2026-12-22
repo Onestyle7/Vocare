@@ -3,6 +3,7 @@ title: 'Dni wolne od pracy 2027 - kalendarz i weekendy'
 description: 'W 2027 r. jest 14 świąt, z czego 2 wypadają w sobotę: 1 maja i 25 grudnia. Pełny kalendarz, wymiar czasu pracy na każdy miesiąc i długie weekendy.'
 estimatedReadTime: 7
 date: '2026-12-08'
+updatedAt: '2026-12-22'
 author: 'Vocare'
 category: 'praca'
 coverImage: '/images/blog/career-path.webp'
@@ -114,6 +115,12 @@ Jeśli pracujesz w święto, pracodawca musi dać Ci inny dzień wolny w okresie
 
 **Czy za 15 sierpnia 2027 r. należy się dzień wolny?**
 Nie. 15 sierpnia 2027 r. wypada w niedzielę, a za święto w niedzielę nie przysługuje dodatkowy dzień wolny.
+
+**Czy za 1 maja 2027 r. przysługuje dzień wolny?**
+Tak. 1 maja 2027 r. wypada w sobotę, więc przy pracy od poniedziałku do piątku pracodawca musi wyznaczyć Ci inny dzień wolny.
+
+**Czy 27 grudnia 2027 r. jest dniem wolnym od pracy?**
+Nie. 27 grudnia 2027 r. to zwykły poniedziałek. Święta wypadają od piątku 24 grudnia do niedzieli 26 grudnia.
 
 **Czy Wigilia 2027 jest wolna od pracy?**
 Tak. Od 2025 r. 24 grudnia jest dniem ustawowo wolnym od pracy. W 2027 r. wypada w piątek.
