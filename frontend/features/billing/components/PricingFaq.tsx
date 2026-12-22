@@ -1,5 +1,11 @@
 import Link from 'next/link';
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { GENERATE_CV_FROM_PROFILE_PRICE, TAILOR_CV_PRICE } from '@/features/resume/constants';
 
 import {
@@ -123,19 +129,22 @@ export function PricingFaq() {
         </table>
       </div>
 
-      <dl className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
+      <Accordion className="mt-6 rounded-2xl border border-white/10 bg-[#16171B] px-5 md:px-6">
         {QUESTIONS.map(({ question, answer }) => (
-          <div
-            key={question}
-            className="rounded-2xl border border-white/10 bg-[#16171B] p-5 md:p-6"
-          >
-            <dt className="text-lg font-medium">{question}</dt>
-            <dd className="mt-2 text-sm leading-relaxed font-light text-white/70 md:text-base">
+          <AccordionItem key={question} value={question} className="border-white/10">
+            <AccordionTrigger className="items-center py-5 text-base font-medium hover:no-underline md:text-lg">
+              {question}
+            </AccordionTrigger>
+            {/* hiddenUntilFound keeps closed answers in the HTML (crawlers, Ctrl+F opens them). */}
+            <AccordionContent
+              hiddenUntilFound
+              className="pb-5 text-sm leading-relaxed font-light text-white/70 md:text-base"
+            >
               {answer}
-            </dd>
-          </div>
+            </AccordionContent>
+          </AccordionItem>
         ))}
-      </dl>
+      </Accordion>
 
       <p className="mt-8 text-center text-sm font-light text-white/60">
         Pełne zasady znajdziesz w{' '}
