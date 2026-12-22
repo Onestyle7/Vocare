@@ -202,6 +202,8 @@ export type NavLink = {
   url: string;
   highlighted?: boolean;
   badge?: string;
+  /** Left out of the desktop header (no room); still in the mobile menu and the footer. */
+  hideOnDesktop?: boolean;
 };
 
 export const NavLinks: NavLink[] = [
@@ -226,21 +228,21 @@ type HeaderNavLinkConfig = Omit<NavLink, 'url'> &
 
 const HeaderNavLinks: HeaderNavLinkConfig[] = [
   { label: 'Profil', authenticatedUrl: '/dashboard/profile' },
-  { label: 'Doradca', publicUrl: '/assistant', authenticatedUrl: '/dashboard/assistant' },
+  { label: 'Doradca AI', publicUrl: '/assistant', authenticatedUrl: '/dashboard/assistant' },
   {
     label: 'Analiza',
     publicUrl: '/market-analysis',
     authenticatedUrl: '/dashboard/market-analysis',
   },
-  { label: 'Roadmap', publicUrl: '/roadmap', authenticatedUrl: '/dashboard/roadmap' },
-  { label: 'Kreator', publicUrl: '/resume-creator', authenticatedUrl: '/dashboard/resume' },
+  { label: 'Roadmapy', publicUrl: '/roadmap', authenticatedUrl: '/dashboard/roadmap' },
+  { label: 'Kreator CV', publicUrl: '/resume-creator', authenticatedUrl: '/dashboard/resume' },
   { label: 'Cennik', publicUrl: '/pricing', authenticatedUrl: '/pricing' },
   {
-    label: 'Kalkulator',
+    label: 'Kalkulator wynagrodzeń',
     publicUrl: '/salary-calculator',
     authenticatedUrl: '/dashboard/salary-calculator',
   },
-  { label: 'Blog', publicUrl: '/blog' },
+  { label: 'Blog', publicUrl: '/blog', hideOnDesktop: true },
 ];
 
 export const getHeaderNavLinks = (isAuthenticated: boolean): NavLink[] =>

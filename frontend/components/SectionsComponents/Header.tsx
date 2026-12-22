@@ -99,7 +99,7 @@ const Header = () => {
     setDotOpacity(0);
   };
 
-  const filteredLinks = getHeaderNavLinks(isAuthenticated);
+  const filteredLinks = getHeaderNavLinks(isAuthenticated).filter((link) => !link.hideOnDesktop);
   const floatingLinks = filteredLinks;
 
   return (
@@ -164,7 +164,7 @@ const Header = () => {
           <MobileNav />
         ) : (
           <div className="mx-auto mt-10 w-full max-w-[1280px] px-4 sm:px-8 md:px-12 lg:px-16">
-            <nav className="flex w-full items-center justify-between space-x-10">
+            <nav className="flex w-full items-center justify-between gap-8">
               <Link href="/" aria-label="Go to homepage">
                 <Image
                   src={logo}
@@ -180,7 +180,7 @@ const Header = () => {
                 <ul
                   ref={navRef}
                   onMouseLeave={handleMouseLeave}
-                  className="flex items-center justify-center space-x-5 opacity-[75%]"
+                  className="flex items-center justify-center gap-6 opacity-[75%]"
                 >
                   {filteredLinks.map(({ label, url, highlighted, badge }) => {
                     const isActive = pathname === url;
@@ -190,12 +190,12 @@ const Header = () => {
                         key={label}
                         onMouseEnter={handleMouseEnter}
                         data-active={isActive}
-                        className="relative w-full"
+                        className="relative"
                       >
                         <Link
                           href={url}
                           className={cn(
-                            'relative flex items-center text-[18px] font-light',
+                            'relative flex items-center text-base font-light whitespace-nowrap',
                             highlighted && 'cursor-pointer'
                           )}
                         >
