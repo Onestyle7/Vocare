@@ -6,9 +6,7 @@ import { Risk } from '@/lib/types/risk';
 const certificateEntrySchema = z.object({
   name: z.string().min(1, 'Nazwa certyfikatu jest wymagana'),
   issuer: z.string().optional(),
-  issueDate: z.string().optional(),
-  expiryDate: z.string().optional(),
-  noExpiry: z.boolean().default(false),
+  date: z.string().optional(),
 });
 
 const educationEntrySchema = z.object({
@@ -61,7 +59,7 @@ const financialSurveySchema = z.object({
   willingToRelocate: z.boolean().default(false),
 });
 
-const baseProfileSchema = z.object({
+export const createProfileSchema = z.object({
   firstName: z.string().min(1, 'Imię jest wymagane'),
   lastName: z.string().min(1, 'Nazwisko jest wymagane'),
   country: z.string().min(1, 'Kraj jest wymagany'),
@@ -91,9 +89,4 @@ const baseProfileSchema = z.object({
   financialSurvey: financialSurveySchema.optional(),
 });
 
-export const createProfileSchema = baseProfileSchema;
-
-export const updateProfileSchema = baseProfileSchema;
-
 export type CreateProfileFormType = z.infer<typeof createProfileSchema>;
-export type UpdateProfileFormType = z.infer<typeof updateProfileSchema>;

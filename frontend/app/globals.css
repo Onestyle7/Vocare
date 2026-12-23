@@ -932,10 +932,6 @@
   @apply rounded-lg border;
 }
 
-.profile-button {
-  @apply w-full bg-[#915EFF] text-[#0f1014] hover:bg-[#713ae8] dark:text-[#f9f5ee];
-}
-
 .text-color {
   @apply text-neutral-800 dark:text-neutral-300;
 }

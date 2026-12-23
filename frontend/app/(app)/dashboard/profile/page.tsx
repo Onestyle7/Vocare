@@ -1,11 +1,5 @@
-import { GridBackgroundDemo } from '@/features/market-analysis/components/GridBackgroundDemo';
-import ProfileDetails from '@/features/profile/components/ProfileDetails';
+import ProfileSettings from '@/features/profile/components/settings/ProfileSettings';
 
 export default function Page() {
-  return (
-    <div>
-      <GridBackgroundDemo />
-      <ProfileDetails />
-    </div>
-  );
+  return <ProfileSettings />;
 }

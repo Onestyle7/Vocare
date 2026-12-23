@@ -1,83 +1,77 @@
 'use client';
 
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import * as React from 'react';
+import { Plus, X } from 'lucide-react';
+import { type ComponentProps, type KeyboardEvent, useState } from 'react';
 
-import { plus } from '@/features/marketing/constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
 
-interface TagInputProps {
+import { FIELD_CLASS } from './settings/styles';
+
+type TagInputProps = Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'className'> & {
   value: string[];
   onChange: (value: string[]) => void;
-  placeholder?: string;
-  className?: string;
-}
+};
 
-export function TagInput({ value, onChange, placeholder, className }: TagInputProps) {
-  const [inputValue, setInputValue] = React.useState('');
-  const [isRotated, setIsRotated] = React.useState(false);
+export function TagInput({ value, onChange, ...inputProps }: TagInputProps) {
+  const [draft, setDraft] = useState('');
 
-  const handleAddTag = () => {
-    if (inputValue.trim()) {
-      onChange([...value, inputValue.trim()]);
-      setInputValue('');
-    }
-    setIsRotated((prev) => !prev); // zmienia stan obracania
+  const addTag = () => {
+    const tag = draft.trim();
+    setDraft('');
+    const isDuplicate = value.some((item) => item.toLowerCase() === tag.toLowerCase());
+    if (tag && !isDuplicate) onChange([...value, tag]);
   };
 
-  const handleRemoveTag = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleAddTag();
-    }
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    addTag();
   };
 
   return (
-    <div className={cn('space-y-2', className)}>
-      {/* Pole do wpisywania */}
-      <div className="flex items-center gap-2">
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        {/* onBlur: wpisany, ale niezatwierdzony tekst nie ginie przy zapisie */}
         <Input
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          {...inputProps}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          className="input-profile flex-1"
+          onBlur={addTag}
+          className={FIELD_CLASS}
         />
-        <Button type="button" onClick={handleAddTag} className="group dark:bg-primary h-[43px]">
-          <Image
-            src={plus}
-            width={12}
-            height={12}
-            alt="add"
-            className={`transition-transform duration-300 dark:invert ${isRotated ? 'rotate-180' : ''}`}
-          />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={addTag}
+          aria-label="Dodaj"
+          className="dark:bg-dashboard-accent size-11.5 rounded-lg border-white/10"
+        >
+          <Plus />
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {value.map((tag, index) => (
-          <div
-            key={index}
-            className="dark:bg-secondary flex items-center gap-1 rounded-lg bg-gray-200 px-3 py-1 text-sm font-medium text-gray-800 dark:text-gray-300"
-          >
-            <span>{tag}</span>
-            <button
-              type="button"
-              onClick={() => handleRemoveTag(index)}
-              className="cursor-pointer text-gray-500 hover:text-gray-700"
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {value.map((tag, index) => (
+            <li
+              key={`${tag}-${index}`}
+              className="bg-dashboard-accent text-dashboard-primary-foreground flex max-w-full items-center gap-1 rounded-lg border border-white/10 py-1 pr-1 pl-3 text-sm"
             >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
-      </div>
+              <span className="min-w-0 break-words">{tag}</span>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
+                aria-label={`Usuń: ${tag}`}
+                className="text-dashboard-secondary-foreground hover:text-dashboard-primary-foreground focus-visible:ring-dashboard-primary/60 grid size-6 shrink-0 cursor-pointer place-items-center rounded-md transition-colors outline-none hover:bg-white/10 focus-visible:ring-2"
+              >
+                <X aria-hidden="true" size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

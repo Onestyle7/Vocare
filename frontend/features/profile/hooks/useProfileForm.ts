@@ -20,6 +20,13 @@ export const formatDateIfNeeded = (date?: string) => {
   if (!date) return undefined;
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   if (/^\d{4}-\d{2}-\d{2}T/.test(date)) return date.slice(0, 10);
+  // Backend zwraca daty w formacie swojego systemu, na polskim jako „5.01.2022 00:00:00”.
+  // new Date() odczytałby to jako 1 maja albo wcale.
+  const polishDate = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(date);
+  if (polishDate) {
+    const [, day, month, year] = polishDate;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  }
   try {
     const d = new Date(date);
     if (isNaN(d.getTime())) return undefined;
@@ -34,15 +41,12 @@ export const formatDateIfNeeded = (date?: string) => {
 
 export function useProfileForm(
   form: UseFormReturn<CreateProfileFormType>,
-  setIsEditing: (isEditing: boolean) => void,
   initialData?: UserProfile
 ) {
   const [isPending, startTransition] = useTransition();
   const [isEditMode, setEditMode] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
   const [showRecommendDialog, setShowRecommendDialog] = useState(false);
   const { unauthorizedToast } = useUnauthorizedToast();
-  const totalSteps = 5;
   const router = useRouter();
 
   const formatProfileDates = useCallback(
@@ -52,21 +56,23 @@ export function useProfileForm(
         data.certificates?.map((cert: any) => ({
           name: cert.name,
           issuer: cert.issuer ?? '',
-          issueDate: formatDateIfNeeded(cert.issueDate) ?? '',
-          expiryDate: formatDateIfNeeded(cert.expiryDate) ?? '',
-          noExpiry: cert.noExpiry ?? false,
+          // Brak daty zamiast '': backend odrzuca pusty napis w certyfikacie
+          date: formatDateIfNeeded(cert.date),
         })) ?? [],
 
       education:
         data.education?.map((edu: any) => {
+          const normalizedStartDate = formatDateIfNeeded(edu.startDate) ?? '';
           const normalizedEndDate = formatDateIfNeeded(edu.endDate) ?? '';
           return {
             ...edu,
             degree: edu.degree ?? '',
             field: edu.field ?? '',
-            startDate: formatDateIfNeeded(edu.startDate) ?? '',
+            startDate: normalizedStartDate,
             endDate: normalizedEndDate,
-            current: edu.current === true || normalizedEndDate === '',
+            // Backend nie zapisuje `current`. Bez żadnej daty nie wiadomo, czy nauka trwa.
+            current:
+              edu.current === true || (normalizedStartDate !== '' && normalizedEndDate === ''),
           };
         }) ?? [],
 
@@ -121,9 +127,6 @@ export function useProfileForm(
     }
   }, [form, initialData, formatProfileDates]);
 
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, totalSteps));
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
-
   const onSubmit = (data: CreateProfileFormType) => {
     const wasDirty = form.formState.isDirty;
     const formattedData = formatProfileDates(data);
@@ -155,15 +158,12 @@ export function useProfileForm(
 
       if (wasDirty) {
         setShowRecommendDialog(true);
-      } else {
-        setIsEditing(false);
       }
     });
   };
 
   const closeRecommendDialog = () => {
     setShowRecommendDialog(false);
-    setIsEditing(false);
   };
 
   const handleDelete = () => {
@@ -179,7 +179,6 @@ export function useProfileForm(
         return;
       }
 
-      setIsEditing(false);
       toast.success('Profil wyczyszczony pomyślnie!');
       router.push('/dashboard/profile');
     });
@@ -187,11 +186,6 @@ export function useProfileForm(
 
   return {
     isPending,
-    isEditMode,
-    currentStep,
-    totalSteps,
-    nextStep,
-    prevStep,
     onSubmit,
     handleDelete,
     showRecommendDialog,

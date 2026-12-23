@@ -3,7 +3,6 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import * as React from 'react';
 import { Path, PathValue, UseFormReturn } from 'react-hook-form';
 
-import { countries } from '@/features/marketing/constants';
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -14,6 +13,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { countries } from '@/features/marketing/constants';
 import { cn } from '@/lib/utils';
 
 interface CountryComboboxProps<TFieldValues extends Record<string, unknown>> {
@@ -58,7 +58,8 @@ export function CountryCombobox<TFieldValues extends Record<string, unknown>>({
                       (currentValue === value ? '' : currentValue) as PathValue<
                         TFieldValues,
                         Path<TFieldValues>
-                      >
+                      >,
+                      { shouldDirty: true, shouldValidate: true }
                     );
                     setOpen(false);
                   }}
