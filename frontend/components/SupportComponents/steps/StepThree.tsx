@@ -296,7 +296,7 @@ const WorkExperiencePopover = ({ value = [], onChange }: WorkExperiencePopoverPr
                   type="date"
                   value={workExp.startDate}
                   onChange={(e) => setWorkExp({ ...workExp, startDate: e.target.value })}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
 
@@ -307,7 +307,7 @@ const WorkExperiencePopover = ({ value = [], onChange }: WorkExperiencePopoverPr
                   value={workExp.endDate}
                   onChange={(e) => setWorkExp({ ...workExp, endDate: e.target.value })}
                   disabled={workExp.current}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
             </div>
@@ -471,7 +471,7 @@ const EducationPopover = ({ value = [], onChange }: EducationPopoverProps) => {
                   type="date"
                   value={education.startDate}
                   onChange={(e) => setEducation({ ...education, startDate: e.target.value })}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
 
@@ -482,7 +482,7 @@ const EducationPopover = ({ value = [], onChange }: EducationPopoverProps) => {
                   value={education.endDate}
                   onChange={(e) => setEducation({ ...education, endDate: e.target.value })}
                   disabled={education.current}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
             </div>
@@ -606,7 +606,7 @@ const CertificatePopover = ({ value = [], onChange }: CertificatePopoverProps) =
                   type="date"
                   value={certificate.issueDate}
                   onChange={(e) => setCertificate({ ...certificate, issueDate: e.target.value })}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
 
@@ -617,7 +617,7 @@ const CertificatePopover = ({ value = [], onChange }: CertificatePopoverProps) =
                   value={certificate.expiryDate}
                   onChange={(e) => setCertificate({ ...certificate, expiryDate: e.target.value })}
                   disabled={certificate.noExpiry}
-                  className="input-profile w-32.5!"
+                  className="input-profile w-fit!"
                 />
               </div>
             </div>

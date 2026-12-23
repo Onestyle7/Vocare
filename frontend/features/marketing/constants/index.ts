@@ -632,7 +632,7 @@ export const user_icon_1 = '/market-analysis/user-icon.svg';
 
 // main page landing page
 
-export const dashboard_img_2 = '/main-page/dashboard-img-2.avif';
+export const dashboard_img = '/main-page/dashboard-hero.avif';
 export const tile_1 = '/main-page/tile-1.png';
 export const tile_2 = '/main-page/tile-2.png';
 export const tile_3 = '/main-page/tile-3.png';
