@@ -20,11 +20,10 @@ const heroStats = [
 ];
 
 const Hero = () => {
-  const scrollToFeatures = () => {
-    const featuresSection = document.getElementById('explore');
-    if (featuresSection) {
-      featuresSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const scrollToShowcase = () => {
+    document
+      .getElementById('product-showcase')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -63,7 +62,7 @@ const Hero = () => {
                 </Button>
 
                 <Button
-                  onClick={scrollToFeatures}
+                  onClick={scrollToShowcase}
                   variant="secondary"
                   size="sm"
                   icon={
@@ -83,7 +82,7 @@ const Hero = () => {
                   className="cursor-pointer xl:h-13 xl:px-6 xl:text-[15px]"
                 >
                   <span className="bg-[linear-gradient(180deg,#9296FD_0%,#8491FE_50%,#9D9BFF_77%,#C7A9FE_100%)] bg-clip-text text-transparent">
-                    Dowiedz się więcej
+                    Zobacz przykład
                   </span>
                 </Button>
               </div>

@@ -19,6 +19,7 @@ import {
 } from '@/lib/utils/workResponsibilities';
 
 import type { CreateProfileFormType } from '../../profileSchema';
+import { DateField } from './DateField';
 import { EntryEditor, EntryField } from './EntryEditor';
 import { FIELD_CLASS, SELECT_CLASS } from './styles';
 
@@ -178,21 +179,21 @@ export function WorkExperienceEditor({ value, onChange }: EditorProps<Work>) {
           <div className={DATES_CLASS}>
             <EntryField label="Data rozpoczęcia" required error={errors.startDate}>
               {(control) => (
-                <TextControl
+                <DateField
                   {...control}
-                  type="date"
                   value={draft.startDate}
-                  onChange={(event) => update({ startDate: event.target.value })}
+                  onChange={(startDate) => update({ startDate })}
                 />
               )}
             </EntryField>
             <EntryField label="Data zakończenia" error={errors.endDate}>
               {(control) => (
-                <TextControl
+                <DateField
                   {...control}
-                  type="date"
                   value={draft.endDate}
-                  onChange={(event) => update({ endDate: event.target.value })}
+                  onChange={(endDate) => update({ endDate })}
+                  min={draft.startDate}
+                  clearable
                   disabled={draft.current}
                 />
               )}
@@ -284,21 +285,22 @@ export function EducationEditor({ value, onChange }: EditorProps<Education>) {
           <div className={DATES_CLASS}>
             <EntryField label="Data rozpoczęcia">
               {(control) => (
-                <TextControl
+                <DateField
                   {...control}
-                  type="date"
                   value={draft.startDate}
-                  onChange={(event) => update({ startDate: event.target.value })}
+                  onChange={(startDate) => update({ startDate })}
+                  clearable
                 />
               )}
             </EntryField>
             <EntryField label="Data zakończenia" error={errors.endDate}>
               {(control) => (
-                <TextControl
+                <DateField
                   {...control}
-                  type="date"
                   value={draft.endDate}
-                  onChange={(event) => update({ endDate: event.target.value })}
+                  onChange={(endDate) => update({ endDate })}
+                  min={draft.startDate}
+                  clearable
                   disabled={draft.current}
                 />
               )}
@@ -402,11 +404,11 @@ export function CertificateEditor({ value, onChange }: EditorProps<Certificate>)
           </EntryField>
           <EntryField label="Data wydania">
             {(control) => (
-              <TextControl
+              <DateField
                 {...control}
-                type="date"
                 value={draft.date}
-                onChange={(event) => update({ date: event.target.value })}
+                onChange={(date) => update({ date })}
+                clearable
               />
             )}
           </EntryField>
