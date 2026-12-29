@@ -406,6 +406,9 @@ namespace VocareWebAPI.Billing.Services.Implementations
 
         /// <summary>
         /// Dolicza tokeny z opłaconej sesji Checkout i oznacza wykorzystanie rabatu za zgodę.
+        /// Stripe może zgłosić tę samą opłaconą sesję dwoma różnymi eventami
+        /// (checkout.session.completed i checkout.session.async_payment_succeeded), także
+        /// równolegle – tokeny doliczane są raz na sesję.
         /// </summary>
         private async Task CreditTokenPurchaseAsync(Stripe.Checkout.Session session)
         {
@@ -444,13 +447,19 @@ namespace VocareWebAPI.Billing.Services.Implementations
                 tokensToAdd
             );
 
+            if (await _dbContext.TokenTransactions.AnyAsync(t => t.StripeSessionId == session.Id))
+            {
+                LogSessionAlreadyCredited(session.Id, userId);
+                return;
+            }
+
             var ub = await _userBillingRepository.GetByUserIdAsync(userId);
 
             await using var tx = await _dbContext.Database.BeginTransactionAsync();
             try
             {
-                await _userBillingRepository.AddTokensAsync(userId, tokensToAdd);
-
+                // Najpierw wpis z ID sesji: równoległa obsługa tej samej sesji zatrzyma się na
+                // unikalnym indeksie, zanim zmieni saldo
                 var tt = new TokenTransaction
                 {
                     UserId = userId,
@@ -458,8 +467,11 @@ namespace VocareWebAPI.Billing.Services.Implementations
                     Type = TransactionType.Purchase,
                     Amount = tokensToAdd,
                     CreatedAt = DateTime.UtcNow,
+                    StripeSessionId = session.Id,
                 };
                 await _tokenTransactionRepository.AddTransactionAsync(tt);
+
+                await _userBillingRepository.AddTokensAsync(userId, tokensToAdd);
 
                 var consentDiscountUsed = session.Metadata?.GetValueOrDefault(
                     CheckoutMetadataKeys.ConsentDiscount
@@ -478,6 +490,11 @@ namespace VocareWebAPI.Billing.Services.Implementations
                     packageName
                 );
             }
+            catch (DbUpdateException ex) when (IsDuplicateStripeSession(ex))
+            {
+                await tx.RollbackAsync();
+                LogSessionAlreadyCredited(session.Id, userId);
+            }
             catch (Exception ex) when (ex is not DomainException)
             {
                 await tx.RollbackAsync();
@@ -490,6 +507,18 @@ namespace VocareWebAPI.Billing.Services.Implementations
                 throw;
             }
         }
+
+        private static bool IsDuplicateStripeSession(DbUpdateException ex) =>
+            ex.InnerException
+                is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg
+            && pg.ConstraintName == "IX_TokenTransactions_StripeSessionId";
+
+        private void LogSessionAlreadyCredited(string sessionId, string userId) =>
+            _logger.LogInformation(
+                "Tokens for checkout session {SessionId} already credited to userId={UserId}, skipping",
+                sessionId,
+                userId
+            );
 
         /// <summary>
         /// Zleca wysyłkę potwierdzenia zawarcia umowy na trwałym nośniku.
