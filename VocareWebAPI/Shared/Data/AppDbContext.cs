@@ -259,6 +259,10 @@ namespace VocareWebAPI.Data
                 .IsUnique()
                 .HasFilter("\"Type\" = 2")
                 .HasDatabaseName("IX_TokenTransactions_UserId_WelcomeBonus");
+            builder.Entity<TokenTransaction>().Property(tt => tt.StripeSessionId).HasMaxLength(255);
+            // Stripe zgłasza tę samą opłaconą sesję dwoma eventami (completed i
+            // async_payment_succeeded) – indeks blokuje drugie doliczenie, także równoległe
+            builder.Entity<TokenTransaction>().HasIndex(tt => tt.StripeSessionId).IsUnique();
 
             // Konfiguracja ProcessedStripeEvent
             builder.Entity<ProcessedStripeEvent>().HasKey(e => e.Id);
