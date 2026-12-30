@@ -18,6 +18,12 @@ import { PRIMARY_BUTTON_CLASS } from './styles';
 
 export type EntryErrors<T> = Partial<Record<keyof T, string>>;
 
+export type EntryFieldsProps<T> = {
+  draft: T;
+  update: (changes: Partial<T>) => void;
+  errors: EntryErrors<T>;
+};
+
 type EntryEditorProps<T> = {
   entries: T[];
   onChange: (entries: T[]) => void;
@@ -29,11 +35,7 @@ type EntryEditorProps<T> = {
   /** Ostatnie porządki przed zapisaniem wpisu na liście. */
   normalize?: (entry: T) => T;
   summarize: (entry: T) => { title: string; subtitle?: string; meta?: string };
-  renderFields: (props: {
-    draft: T;
-    update: (changes: Partial<T>) => void;
-    errors: EntryErrors<T>;
-  }) => ReactNode;
+  renderFields: (props: EntryFieldsProps<T>) => ReactNode;
 };
 
 /** Lista wpisów profilu z oknem do dodawania i edycji. */

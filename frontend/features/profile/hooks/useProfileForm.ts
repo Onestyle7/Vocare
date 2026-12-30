@@ -55,8 +55,8 @@ export function useProfileForm(
       certificates:
         data.certificates?.map((cert: any) => ({
           name: cert.name,
-          issuer: cert.issuer ?? '',
-          // Brak daty zamiast '': backend odrzuca pusty napis w certyfikacie
+          // Brak wartości zamiast '': backend odrzuca pustą datę, a pusty wystawca trafiłby do promptów AI
+          issuer: cert.issuer?.trim() || undefined,
           date: formatDateIfNeeded(cert.date),
         })) ?? [],
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -18,10 +18,16 @@ import {
   textToResponsibilityLines,
 } from '@/lib/utils/workResponsibilities';
 
+import {
+  findCertificate,
+  type KnownCertificate,
+  searchCertificates,
+} from '../../knownCertificates';
 import type { CreateProfileFormType } from '../../profileSchema';
 import { DateField } from './DateField';
-import { EntryEditor, EntryField } from './EntryEditor';
+import { EntryEditor, EntryField, type EntryFieldsProps } from './EntryEditor';
 import { FIELD_CLASS, SELECT_CLASS } from './styles';
+import { SuggestionInput } from './SuggestionInput';
 
 type ListOf<K extends keyof CreateProfileFormType> = NonNullable<CreateProfileFormType[K]>;
 type Language = ListOf<'languages'>[number];
@@ -363,6 +369,61 @@ export function LanguageEditor({ value, onChange }: EditorProps<Language>) {
   );
 }
 
+function CertificateFields({ draft, update, errors }: EntryFieldsProps<Certificate>) {
+  // Wydawca wstawiony z podpowiedzi. Tylko jego wolno zastąpić, wpisany ręcznie zostaje.
+  const [suggestedIssuer, setSuggestedIssuer] = useState(findCertificate(draft.name)?.issuer);
+
+  const suggestions = findCertificate(draft.name)
+    ? []
+    : searchCertificates(draft.name).map((certificate) => ({
+        ...certificate,
+        description: certificate.issuer,
+      }));
+
+  const applySuggestion = ({ name, issuer }: KnownCertificate) => {
+    const isIssuerFree = !draft.issuer?.trim() || draft.issuer === suggestedIssuer;
+    update(isIssuerFree ? { name, issuer: issuer ?? '' } : { name });
+    if (isIssuerFree) setSuggestedIssuer(issuer);
+  };
+
+  return (
+    <div className="space-y-4">
+      <EntryField label="Nazwa" required error={errors.name}>
+        {(control) => (
+          <SuggestionInput
+            {...control}
+            value={draft.name}
+            onChange={(name) => update({ name })}
+            suggestions={suggestions}
+            onSelect={applySuggestion}
+            listLabel="Podpowiedzi certyfikatów"
+            placeholder="np. ISTQB, FCE, prawo jazdy"
+          />
+        )}
+      </EntryField>
+      <EntryField label="Wystawca">
+        {(control) => (
+          <TextControl
+            {...control}
+            value={draft.issuer}
+            onChange={(event) => update({ issuer: event.target.value })}
+          />
+        )}
+      </EntryField>
+      <EntryField label="Data wydania">
+        {(control) => (
+          <DateField
+            {...control}
+            value={draft.date}
+            onChange={(date) => update({ date })}
+            clearable
+          />
+        )}
+      </EntryField>
+    </div>
+  );
+}
+
 export function CertificateEditor({ value, onChange }: EditorProps<Certificate>) {
   return (
     <EntryEditor<Certificate>
@@ -374,46 +435,13 @@ export function CertificateEditor({ value, onChange }: EditorProps<Certificate>)
       description="Certyfikat, kurs lub uprawnienia."
       validate={(entry) => ({
         name: requiredError(entry.name),
-        issuer: requiredError(entry.issuer),
       })}
       summarize={(entry) => ({
         title: entry.name,
         subtitle: entry.issuer,
         meta: formatMonth(entry.date),
       })}
-      renderFields={({ draft, update, errors }) => (
-        <div className="space-y-4">
-          <EntryField label="Nazwa" required error={errors.name}>
-            {(control) => (
-              <TextControl
-                {...control}
-                value={draft.name}
-                onChange={(event) => update({ name: event.target.value })}
-                placeholder="np. Prawo jazdy kat. B"
-              />
-            )}
-          </EntryField>
-          <EntryField label="Wystawca" required error={errors.issuer}>
-            {(control) => (
-              <TextControl
-                {...control}
-                value={draft.issuer}
-                onChange={(event) => update({ issuer: event.target.value })}
-              />
-            )}
-          </EntryField>
-          <EntryField label="Data wydania">
-            {(control) => (
-              <DateField
-                {...control}
-                value={draft.date}
-                onChange={(date) => update({ date })}
-                clearable
-              />
-            )}
-          </EntryField>
-        </div>
-      )}
+      renderFields={(props) => <CertificateFields {...props} />}
     />
   );
 }

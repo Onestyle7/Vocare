@@ -939,7 +939,6 @@
 input:-webkit-autofill {
   box-shadow: 0 0 0px 1000px #ffffff61 inset !important;
   -webkit-text-fill-color: #0f1014 !important;
-  font-family: 'SizmoPro', sans-serif !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
