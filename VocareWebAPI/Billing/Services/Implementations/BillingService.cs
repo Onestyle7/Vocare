@@ -101,14 +101,14 @@ namespace VocareWebAPI.Billing.Services.Implementations
 
             if (isInMemory)
             {
-                await ProcessTokenDeductionAsync(userBilling, userId, serviceName, serviceCost);
+                await ProcessTokenDeductionAsync(userId, serviceName, serviceCost);
             }
             else
             {
                 await using var trx = await _dbContext.Database.BeginTransactionAsync();
                 try
                 {
-                    await ProcessTokenDeductionAsync(userBilling, userId, serviceName, serviceCost);
+                    await ProcessTokenDeductionAsync(userId, serviceName, serviceCost);
                     await trx.CommitAsync();
                 }
                 catch (Exception ex) when (ex is not DomainException)
@@ -120,14 +120,14 @@ namespace VocareWebAPI.Billing.Services.Implementations
         }
 
         private async Task ProcessTokenDeductionAsync(
-            UserBilling userBilling,
             string userId,
             string serviceName,
             int serviceCost
         )
         {
-            userBilling.TokenBalance -= serviceCost;
-            userBilling.LastTokenPurchaseDate = DateTime.UtcNow;
+            // Saldo zmienia się atomowo w bazie: wartość wczytana na początku żądania mogła się
+            // zdezaktualizować (np. zakup tokenów w trakcie generowania CV)
+            await _userBillingRepository.DeductTokensAsync(userId, serviceCost);
 
             var tokenTransaction = new TokenTransaction
             {
@@ -452,8 +452,6 @@ namespace VocareWebAPI.Billing.Services.Implementations
                 LogSessionAlreadyCredited(session.Id, userId);
                 return;
             }
-
-            var ub = await _userBillingRepository.GetByUserIdAsync(userId);
 
             await using var tx = await _dbContext.Database.BeginTransactionAsync();
             try
