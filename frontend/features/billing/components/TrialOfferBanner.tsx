@@ -1,10 +1,12 @@
 'use client';
 
-import { Sparkles, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { cn, getCookie } from '@/lib/utils';
 import { COOKIE_CONSENT_KEY } from '@/lib/utils/consent';
 import { trackEvent } from '@/lib/utils/tracking';
@@ -90,9 +92,17 @@ function useDelayElapsed(delayMs: number, enabled: boolean) {
 // Full-screen editors with their own controls on the bottom edge. A banner sliding in there,
 // mid-task, puts its CTA where the user was about to tap ("Pobierz" in the mobile CV editor).
 const EDITOR_PATH_PREFIXES = ['/resume/', '/roadmap/'];
+// The profile form floats its save bar there. Exact match: its subpages have no such bar.
+const PROFILE_PATH = '/dashboard/profile';
+// Floats a centred "Wygeneruj nową rekomendację" button there, so the card sits above it.
+const ASSISTANT_PATH = '/dashboard/assistant';
 
 const isEditorPath = (pathname: string | null) =>
-  pathname !== null && EDITOR_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  pathname !== null &&
+  (pathname === PROFILE_PATH || EDITOR_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix)));
+
+const BUTTON_FOCUS_CLASS =
+  'focus-visible:ring-2 focus-visible:ring-[#6466E6] focus-visible:ring-offset-2 focus-visible:ring-offset-card dark:focus-visible:ring-dashboard-primary dark:focus-visible:ring-offset-dashboard-accent';
 
 const premiumPlan = pricingPlans.find((plan) => plan.type === 'subscription');
 
@@ -113,7 +123,8 @@ export function TrialOfferBanner({
   const eligible = subscriptionStatus === 'None' && trialDays !== null && trialDays > 0;
   const [snoozed, snooze] = useTrialOfferSnooze();
   const ready = useDelayElapsed(delayMs, eligible && !snoozed);
-  const onEditorPage = isEditorPath(usePathname());
+  const pathname = usePathname();
+  const onEditorPage = isEditorPath(pathname);
   const visible = eligible && ready && !snoozed && !onEditorPage;
   const viewTracked = useRef(false);
 
@@ -125,6 +136,11 @@ export function TrialOfferBanner({
 
   if (!eligible || snoozed || onEditorPage) return null;
 
+  const dismiss = () => {
+    trackEvent('TrialOfferDismiss');
+    snooze();
+  };
+
   const priceAfterTrial = premiumPlan
     ? `${premiumPlan.price} zł${premiumPlan.priceLabel.replace('/ ', '/')}`
     : null;
@@ -135,58 +151,84 @@ export function TrialOfferBanner({
       aria-hidden={!visible}
       inert={!visible}
       className={cn(
-        'font-poppins fixed inset-x-4 bottom-4 z-40 transition-all duration-500 ease-out motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:left-auto sm:w-96',
-        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[150%] opacity-0'
+        'font-poppins bg-card text-card-foreground dark:bg-dashboard-accent fixed inset-x-4 z-40 rounded-xl border p-4 transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:left-auto sm:w-104 dark:border-white/15',
+        pathname === ASSISTANT_PATH ? 'bottom-20' : 'bottom-4',
+        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       )}
     >
-      <div className="bg-card text-card-foreground border-border relative overflow-hidden rounded-2xl border p-5 pr-11 shadow-[0_8px_40px_rgba(145,94,255,0.25)]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[#915EFF]/20 blur-3xl"
+      <div className="flex gap-3">
+        <Image
+          src="/metadata/app-icon-192.png"
+          alt=""
+          width={40}
+          height={40}
+          className="size-10 shrink-0 rounded-full max-[359px]:hidden"
         />
-        <button
-          type="button"
-          onClick={() => {
-            trackEvent('TrialOfferDismiss');
-            snooze();
-          }}
-          aria-label="Zamknij ofertę"
-          className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-2 right-2 flex size-7 items-center justify-center rounded-full transition-colors after:absolute after:-inset-2 after:content-[''] focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:outline-none"
-        >
-          <X className="size-4" />
-        </button>
-        <div className="relative space-y-3">
-          <p className="flex items-center gap-1.5 text-xs font-medium tracking-normal text-[#915EFF] uppercase">
-            <Sparkles className="size-3.5" />
-            Premium za 0 zł
-          </p>
-          <p className="text-base leading-snug font-medium">
-            Wypróbuj Premium przez {trialDays} dni za darmo
-          </p>
-          <p className="text-muted-foreground text-sm">
+        <div className="min-w-0 flex-1">
+          <h2 className="flex items-center gap-2 pr-8 text-base leading-snug">
+            <span className="font-semibold">Premium</span>
+            <span aria-hidden className="bg-border h-4 w-px dark:bg-white/20" />
+            <span className="text-muted-foreground">{trialDays} dni za darmo</span>
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
             Nielimitowane rekomendacje kariery, analizy rynku i dopasowanie CV do ofert pracy.
           </p>
+          {priceAfterTrial && (
+            <p className="text-muted-foreground mt-2 text-sm">
+              <span className="text-card-foreground">
+                Potem {priceAfterTrial}, odnawiane automatycznie.
+              </span>{' '}
+              Anuluj w każdej chwili.
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2 sm:pl-13">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className={cn(
+            BUTTON_FOCUS_CLASS,
+            'text-muted-foreground hover:text-card-foreground rounded-lg bg-transparent px-3.5 shadow-none max-[359px]:flex-1 dark:border-white/15 dark:bg-transparent dark:hover:bg-white/5'
+          )}
+          onClick={dismiss}
+        >
+          Nie teraz
+        </Button>
+        <Button
+          asChild
+          size="lg"
+          className={cn(
+            BUTTON_FOCUS_CLASS,
+            'rounded-lg bg-[#6466E6] px-3.5 text-white shadow-none hover:bg-[#5B5DD8] max-sm:flex-1'
+          )}
+        >
           <Link
             href="/pricing"
             onClick={() => {
               trackEvent('TrialOfferClick');
               snooze();
             }}
-            className="flex w-full items-center justify-center rounded-xl bg-[#915EFF] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#915EFF] focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            Testuj {trialDays} dni za darmo
+            Wypróbuj Premium
+            <ChevronRight aria-hidden className="text-white/80" />
           </Link>
-          {priceAfterTrial && (
-            <p className="text-muted-foreground text-xs">
-              0 zł przez {trialDays} dni,{' '}
-              <strong className="text-foreground font-medium">
-                potem {priceAfterTrial}, odnawiane automatycznie.
-              </strong>{' '}
-              Anuluj w każdej chwili.
-            </p>
-          )}
-        </div>
+        </Button>
       </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Zamknij ofertę"
+        className={cn(
+          BUTTON_FOCUS_CLASS,
+          'text-muted-foreground hover:text-card-foreground absolute top-2 right-2 rounded-lg dark:hover:bg-white/5'
+        )}
+        onClick={dismiss}
+      >
+        <X aria-hidden />
+      </Button>
     </aside>
   );
 }

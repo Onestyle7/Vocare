@@ -323,6 +323,10 @@ namespace VocareWebAPI.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("StripeSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
@@ -331,6 +335,9 @@ namespace VocareWebAPI.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StripeSessionId")
+                        .IsUnique();
 
                     b.HasIndex("UserId")
                         .IsUnique()

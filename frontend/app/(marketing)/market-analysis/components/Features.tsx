@@ -124,7 +124,7 @@ const Features = () => {
               <span className="opacity-[0.79]">Analizie Rynkowej</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Nie analizujemy całego rynku, tylko Twoje konkretne ścieżki. Algorytm bierze
               rekomendacje z Doradcy AI, Twoją lokalizację i profil - i buduje raport, który mówi
               nie tylko ile zarobisz, ale też kiedy będziesz gotów.

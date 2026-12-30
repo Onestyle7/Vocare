@@ -35,7 +35,7 @@ const MainCard = ({ title, description, href }: MainCardProps) => {
               {title}
             </h3>
 
-            <p className="text-lg leading-relaxed font-extralight text-[#e2e4e9] opacity-50 sm:text-[15px] xl:text-base">
+            <p className="text-lg leading-relaxed font-extralight text-[#e2e4e9] opacity-60 sm:text-[15px] xl:text-base">
               {description}
             </p>
           </div>

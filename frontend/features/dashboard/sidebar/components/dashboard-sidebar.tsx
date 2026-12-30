@@ -45,7 +45,7 @@ export const SIDEBAR_DATA = {
       to: '/dashboard/profile',
     },
     {
-      name: 'Asystent',
+      name: 'Doradca AI',
       icon: BriefcaseBusiness,
       to: '/dashboard/assistant',
     },
@@ -55,7 +55,7 @@ export const SIDEBAR_DATA = {
       to: '/dashboard/market-analysis',
     },
     {
-      name: 'Roadmap',
+      name: 'Roadmapy',
       icon: Map,
       to: '/dashboard/roadmap',
     },
@@ -65,7 +65,7 @@ export const SIDEBAR_DATA = {
       to: '/dashboard/resume',
     },
     {
-      name: 'Kalkulator',
+      name: 'Kalkulator wynagrodzeń',
       icon: Calculator,
       to: '/dashboard/salary-calculator',
     },

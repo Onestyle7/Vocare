@@ -13,6 +13,7 @@ using VocareWebAPI.Billing.Exceptions;
 using VocareWebAPI.Billing.Models.Dtos;
 using VocareWebAPI.Billing.Models.Entities;
 using VocareWebAPI.Billing.Models.Enums;
+using VocareWebAPI.Billing.Repositories.Implementations;
 using VocareWebAPI.Billing.Repositories.Interfaces;
 using VocareWebAPI.Billing.Services.Implementations;
 using VocareWebAPI.Billing.Services.Interfaces;
@@ -222,15 +223,12 @@ namespace VocareWebApi.Tests.Billing.Services
         public async Task DeductTokensForServiceAsync_WithSufficientBalance_DeductsAndWritesUsageTransaction()
         {
             _serviceCosts.Setup(r => r.GetServiceCostAsync(ServiceName)).ReturnsAsync(20);
-            var billing = Billing(balance: 50);
-            _userBillings.Setup(r => r.GetByUserIdAsync(UserId)).ReturnsAsync(billing);
+            _userBillings.Setup(r => r.GetByUserIdAsync(UserId)).ReturnsAsync(Billing(balance: 50));
+            _userBillings.Setup(r => r.DeductTokensAsync(UserId, 20)).Returns(Task.CompletedTask);
 
             await _sut.DeductTokensForServiceAsync(UserId, ServiceName);
 
-            billing.TokenBalance.Should().Be(30);
-            billing
-                .LastTokenPurchaseDate.Should()
-                .BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+            _userBillings.Verify(r => r.DeductTokensAsync(UserId, 20), Times.Once);
 
             var transaction = await _context.TokenTransactions.SingleAsync();
             transaction.UserId.Should().Be(UserId);
@@ -921,6 +919,89 @@ namespace VocareWebApi.Tests.Billing.Services
 
             _userBillings.Verify(r => r.AddTokensAsync(UserId, 500), Times.Once);
             VerifyConfirmationEnqueued(_ => true, Times.Never());
+        }
+
+        [Theory]
+        [InlineData("checkout.session.completed", "checkout.session.async_payment_succeeded")]
+        [InlineData("checkout.session.async_payment_succeeded", "checkout.session.completed")]
+        public async Task HandleWebhookAsync_WhenPaidSessionReportedByTwoEvents_CreditsTokensOnce(
+            string firstEvent,
+            string secondEvent
+        )
+        {
+            _context.UserBillings.Add(Billing());
+            await _context.SaveChangesAsync();
+            var sut = CreateServiceWithRealRepositories();
+
+            await DeliverPaidSessionAsync(sut, "cs_test_blik", firstEvent);
+            await DeliverPaidSessionAsync(sut, "cs_test_blik", secondEvent);
+
+            (await _context.UserBillings.AsNoTracking().SingleAsync(b => b.UserId == UserId))
+                .TokenBalance.Should()
+                .Be(500);
+            (await _context.TokenTransactions.AsNoTracking().ToListAsync())
+                .Should()
+                .ContainSingle()
+                .Which.StripeSessionId.Should()
+                .Be("cs_test_blik");
+            _consentDiscount.Verify(d => d.MarkRedeemedAsync(UserId), Times.Once);
+            VerifyConfirmationEnqueued(_ => true, Times.Once());
+        }
+
+        [Fact]
+        public async Task HandleWebhookAsync_WithTwoSeparatePaidSessions_CreditsBoth()
+        {
+            _context.UserBillings.Add(Billing());
+            await _context.SaveChangesAsync();
+            var sut = CreateServiceWithRealRepositories();
+
+            await DeliverPaidSessionAsync(sut, "cs_test_1", "checkout.session.completed");
+            await DeliverPaidSessionAsync(sut, "cs_test_2", "checkout.session.completed");
+
+            (await _context.UserBillings.AsNoTracking().SingleAsync(b => b.UserId == UserId))
+                .TokenBalance.Should()
+                .Be(1000);
+        }
+
+        private BillingService CreateServiceWithRealRepositories()
+        {
+            _consentDiscount.Setup(d => d.MarkRedeemedAsync(UserId)).Returns(Task.CompletedTask);
+            return new BillingService(
+                _context,
+                _serviceCosts.Object,
+                new UserBillingRepository(_context, NullLogger<UserBillingRepository>.Instance),
+                new TokenTransactionRepository(_context),
+                _jobs.Object,
+                _consentDiscount.Object,
+                _stripeSubscriptions.Object,
+                TestConfiguration.FromValues(("Stripe:WebhookSecret", WebhookSecret)),
+                NullLogger<BillingService>.Instance
+            );
+        }
+
+        private static Task DeliverPaidSessionAsync(
+            BillingService sut,
+            string sessionId,
+            string eventType
+        )
+        {
+            var payload = StripeWebhookFactory.CheckoutSessionCompleted(
+                mode: "payment",
+                metadata: new[]
+                {
+                    ("userId", UserId),
+                    ("tokenAmount", "500"),
+                    ("packageName", "Personal"),
+                    (CheckoutMetadataKeys.ConsentDiscount, "true"),
+                },
+                sessionId: sessionId,
+                customerEmail: "jan@example.com",
+                eventType: eventType
+            );
+            return sut.HandleWebhookAsync(
+                payload,
+                StripeWebhookFactory.SignPayload(payload, WebhookSecret)
+            );
         }
 
         [Fact]

@@ -29,7 +29,7 @@ const Features = () => {
               <span className="opacity-[0.79]">w Doradztwie Zawodowym</span>
             </h2>
 
-            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.46] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
+            <p className="w-full max-w-178 text-center text-[14px] leading-normal font-light text-[#F1F4FF] opacity-[0.56] sm:text-[15px] lg:text-[18px] lg:leading-[1.45]">
               Wykorzystaj moc zaawansowanych algorytmów, które analizują globalne trendy i Twoje
               unikalne kompetencje. Nasz system AI eliminuje domysły, dostarczając precyzyjny plan
               rozwoju, który realnie zwiększa Twoją wartość na rynku pracy.

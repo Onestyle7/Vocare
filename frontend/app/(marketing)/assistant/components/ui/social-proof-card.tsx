@@ -22,7 +22,7 @@ const SocialProofCard = ({
     <div
       className={`flex h-full flex-col items-start justify-start ${gap} rounded-3xl bg-[#191B1F] p-7.25 text-[#F1F4FF] ${className}`}
     >
-      <p className="text-left font-light">{description}</p>
+      <p className="max-w-prose text-left font-light">{description}</p>
 
       <div className="mt-auto flex w-full flex-row items-center gap-4">
         <Image
@@ -34,7 +34,7 @@ const SocialProofCard = ({
         />
         <div className="flex flex-col items-start justify-center space-y-2">
           <p className="text-[14px] font-light">{name}</p>
-          <p className="text-[14px] font-light opacity-43">{occupation}</p>
+          <p className="text-[14px] font-light opacity-60">{occupation}</p>
         </div>
       </div>
     </div>
