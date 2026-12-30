@@ -199,43 +199,20 @@ namespace VocareWebAPI.Billing.Repositories.Implementations
                 throw new ArgumentException("Amount must be greater than zero.", nameof(amount));
             }
 
-            using var transaction = await _context.Database.BeginTransactionAsync();
-            try
+            if (!await TryChangeBalanceAsync(userId, -amount))
             {
-                var userBilling = await _context
-                    .UserBillings.FromSqlRaw(
-                        @"SELECT * FROM ""UserBillings"" WHERE ""UserId"" = {0} FOR UPDATE",
-                        userId
-                    )
+                var balance = await _context
+                    .UserBillings.AsNoTracking()
+                    .Where(ub => ub.UserId == userId)
+                    .Select(ub => (int?)ub.TokenBalance)
                     .FirstOrDefaultAsync();
 
-                if (userBilling == null)
-                {
-                    throw new UserBillingNotFoundException(userId);
-                }
-                if (userBilling.TokenBalance < amount)
-                {
-                    throw new InsufficientTokensException(userId, userBilling.TokenBalance, amount);
-                }
-
-                userBilling.TokenBalance -= amount;
-                _context.UserBillings.Update(userBilling);
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                _logger.LogInformation(
-                    "Deducted {Amount} tokens from {UserId}. New balance: {Balance}",
-                    amount,
-                    userId,
-                    userBilling.TokenBalance
-                );
+                throw balance is null
+                    ? new UserBillingNotFoundException(userId)
+                    : new InsufficientTokensException(userId, balance.Value, amount);
             }
-            catch (Exception ex) when (ex is not DomainException)
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+
+            _logger.LogInformation("Deducted {Amount} tokens from {UserId}", amount, userId);
         }
 
         public async Task AddTokensAsync(string userId, int amount)
@@ -246,17 +223,52 @@ namespace VocareWebAPI.Billing.Repositories.Implementations
             if (amount <= 0)
                 throw new ArgumentException("Amount must be greater than zero.", nameof(amount));
 
-            var userBilling = await _context.UserBillings.FirstOrDefaultAsync(ub =>
-                ub.UserId == userId
+            if (!await TryChangeBalanceAsync(userId, amount))
+                throw new UserBillingNotFoundException(userId);
+        }
+
+        /// <summary>
+        /// Zmienia saldo jednym poleceniem UPDATE liczonym w bazie, w ramach bieżącej transakcji.
+        /// Równoległe zakupy i zużycia nie nadpisują się wtedy wartością odczytaną wcześniej (np.
+        /// na początku długiego żądania AI). Zwraca false, gdy użytkownik nie istnieje albo saldo
+        /// spadłoby poniżej zera.
+        /// </summary>
+        private async Task<bool> TryChangeBalanceAsync(string userId, int delta)
+        {
+            var now = DateTime.UtcNow;
+            var billing = _context.UserBillings.Where(ub =>
+                ub.UserId == userId && (delta > 0 || ub.TokenBalance + delta >= 0)
             );
 
-            if (userBilling == null)
-                throw new UserBillingNotFoundException(userId);
+            // Dostawca InMemory (testy jednostkowe) nie obsługuje ExecuteUpdate
+            if (!_context.Database.IsRelational())
+            {
+                var entity = await billing.FirstOrDefaultAsync();
+                if (entity is null)
+                    return false;
 
-            userBilling.TokenBalance += amount;
-            userBilling.LastTokenPurchaseDate = DateTime.UtcNow;
+                entity.TokenBalance += delta;
+                entity.LastTokenPurchaseDate = now;
+                await _context.SaveChangesAsync();
+                return true;
+            }
 
-            await _context.SaveChangesAsync();
+            var updated = await billing.ExecuteUpdateAsync(setters =>
+                setters
+                    .SetProperty(ub => ub.TokenBalance, ub => ub.TokenBalance + delta)
+                    .SetProperty(ub => ub.LastTokenPurchaseDate, now)
+            );
+            if (updated == 0)
+                return false;
+
+            // ExecuteUpdate omija śledzone encje – odświeżamy, żeby nie zwracały starego salda
+            var tracked = _context
+                .ChangeTracker.Entries<UserBilling>()
+                .FirstOrDefault(e => e.Entity.UserId == userId);
+            if (tracked is not null)
+                await tracked.ReloadAsync();
+
+            return true;
         }
 
         /// <summary>

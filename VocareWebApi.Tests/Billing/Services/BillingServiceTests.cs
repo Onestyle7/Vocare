@@ -223,15 +223,12 @@ namespace VocareWebApi.Tests.Billing.Services
         public async Task DeductTokensForServiceAsync_WithSufficientBalance_DeductsAndWritesUsageTransaction()
         {
             _serviceCosts.Setup(r => r.GetServiceCostAsync(ServiceName)).ReturnsAsync(20);
-            var billing = Billing(balance: 50);
-            _userBillings.Setup(r => r.GetByUserIdAsync(UserId)).ReturnsAsync(billing);
+            _userBillings.Setup(r => r.GetByUserIdAsync(UserId)).ReturnsAsync(Billing(balance: 50));
+            _userBillings.Setup(r => r.DeductTokensAsync(UserId, 20)).Returns(Task.CompletedTask);
 
             await _sut.DeductTokensForServiceAsync(UserId, ServiceName);
 
-            billing.TokenBalance.Should().Be(30);
-            billing
-                .LastTokenPurchaseDate.Should()
-                .BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+            _userBillings.Verify(r => r.DeductTokensAsync(UserId, 20), Times.Once);
 
             var transaction = await _context.TokenTransactions.SingleAsync();
             transaction.UserId.Should().Be(UserId);
