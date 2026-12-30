@@ -163,7 +163,8 @@ const Features = () => {
               className="mt-16 w-full overflow-x-auto pb-8 sm:mt-24"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              <div className="relative mx-auto aspect-[2.2/1] max-w-5xl min-w-[800px]">
+              {/* Tablet: zoomed out so the 800 px diagram fits whole instead of being cut off */}
+              <div className="relative mx-auto aspect-[2.2/1] max-w-5xl min-w-[800px] max-lg:[zoom:0.78]">
                 <svg
                   ref={svgRef}
                   viewBox="0 0 1000 500"

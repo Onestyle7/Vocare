@@ -1,12 +1,13 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Compass, FilePenLine, Route } from 'lucide-react';
 import Image from 'next/image';
 
 import Header from '@/components/SectionsComponents/Header';
 import Button from '@/components/ui/assistant-button';
 import { dashboard_img, expand_icon } from '@/features/marketing/constants';
 
+import HeroFeatures from './HeroFeatures';
 import { LightBeam } from './light-beam';
 
 const expandIconSize = {
@@ -14,9 +15,10 @@ const expandIconSize = {
   height: 14,
 };
 
-const heroStats = [
-  { value: '99%', label: 'Dopasowania do konkretnej oferty' },
-  { value: '1200+', label: 'Zadowolonych użytkowników' },
+const heroFeatures = [
+  { icon: Compass, label: 'Ścieżki kariery' },
+  { icon: Route, label: 'Plan działania' },
+  { icon: FilePenLine, label: 'Kreator CV' },
 ];
 
 const Hero = () => {
@@ -87,22 +89,7 @@ const Hero = () => {
                 </Button>
               </div>
 
-              <div className="mx-auto mt-8 grid w-full max-w-77.5 grid-cols-2 gap-3 sm:mt-22 sm:gap-6 xl:mx-0 xl:gap-8">
-                {heroStats.map((stat) => (
-                  <div
-                    key={stat.value}
-                    className="flex w-fit flex-col items-center space-y-1.5 text-[#686A71] xl:items-start xl:space-y-2"
-                  >
-                    <span className="bg-[linear-gradient(180deg,#8FBCFE_0%,#91A3FE_60%,#B09FFE_100%)] bg-clip-text text-[28px] leading-none text-transparent sm:text-[36px] lg:text-[38px] xl:text-[46px]">
-                      {stat.value}
-                    </span>
-
-                    <span className="text-[10px] leading-tight sm:text-[11px] xl:max-w-30 xl:text-[14px]">
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <HeroFeatures features={heroFeatures} alignFrom="xl" />
             </div>
 
             {/* Visible from the first paint: this image is the LCP element, and the old GSAP

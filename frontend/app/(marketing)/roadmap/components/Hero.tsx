@@ -3,13 +3,15 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronRight } from 'lucide-react';
+import { CheckCheck, ChevronRight, Map as MapIcon, NotebookPen } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
 
 import Header from '@/components/SectionsComponents/Header';
 import Button from '@/components/ui/assistant-button';
 import { expand_icon } from '@/features/marketing/constants';
+
+import HeroFeatures from '../../main-components/HeroFeatures';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -20,10 +22,10 @@ const expandIconSize = {
   height: 14,
 };
 
-const heroStats = [
-  { value: '99%', label: 'Dopasowania do konkretnej oferty' },
-  { value: '2 min', label: 'Do gotowej roadmapy' },
-  { value: '1200+', label: 'Zadowolonych użytkowników' },
+const heroFeatures = [
+  { icon: MapIcon, label: 'Etapy planu' },
+  { icon: CheckCheck, label: 'Śledzenie postępów' },
+  { icon: NotebookPen, label: 'Własne notatki' },
 ];
 
 const tileOuter =
@@ -130,21 +132,7 @@ const Hero = () => {
                 </Button>
               </div>
 
-              <div className="mt-8 grid w-full max-w-127.5 grid-cols-3 gap-3 sm:mt-10 sm:gap-6 lg:gap-8">
-                {heroStats.map((stat) => (
-                  <div
-                    key={stat.value}
-                    className="flex flex-col items-center space-y-1.5 text-[#686A71] lg:items-start lg:space-y-2"
-                  >
-                    <span className="bg-[linear-gradient(180deg,#8FBCFE_0%,#91A3FE_60%,#B09FFE_100%)] bg-clip-text text-[28px] leading-none text-transparent sm:text-[36px] lg:text-[36px] xl:text-[46px]">
-                      {stat.value}
-                    </span>
-                    <span className="text-[10px] leading-tight sm:text-[11px] lg:text-[14px]">
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <HeroFeatures features={heroFeatures} />
             </div>
 
             <div ref={roadmapRef} className="relative w-full self-stretch lg:flex-1">

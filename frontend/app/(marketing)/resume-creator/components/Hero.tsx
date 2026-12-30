@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, FileDown, FilePenLine, TextSearch } from 'lucide-react';
 import Image from 'next/image';
 
 import Header from '@/components/SectionsComponents/Header';
@@ -10,15 +10,17 @@ import {
   resume_hero_img_3,
 } from '@/features/marketing/constants';
 
+import HeroFeatures from '../../main-components/HeroFeatures';
+
 const expandIconSize = {
   width: 14,
   height: 14,
 };
 
-const heroStats = [
-  { value: '99%', label: 'Dopasowania do konkretnej oferty' },
-  { value: '3 min', label: 'Do gotowego CV odpornego na ATS*' },
-  { value: '1200+', label: 'Zadowolonych użytkowników' },
+const heroFeatures = [
+  { icon: FilePenLine, label: 'Edycja CV' },
+  { icon: TextSearch, label: 'Analiza treści' },
+  { icon: FileDown, label: 'Pobieranie PDF' },
 ];
 
 const heroCards = [
@@ -105,25 +107,8 @@ const Hero = () => {
                 </Button>
               </div>
 
-              <div className="mt-8 grid w-full max-w-127.5 grid-cols-3 gap-3 sm:mt-10 sm:gap-6 lg:gap-8">
-                {heroStats.map((stat) => (
-                  <div
-                    key={stat.value}
-                    className="flex flex-col items-center space-y-1.5 text-[#686A71] lg:items-start lg:space-y-2"
-                  >
-                    <span className="bg-[linear-gradient(180deg,#8FBCFE_0%,#91A3FE_60%,#B09FFE_100%)] bg-clip-text text-[28px] leading-none text-transparent sm:text-[36px] lg:text-[36px] xl:text-[46px]">
-                      {stat.value}
-                    </span>
-                    <span className="text-[10px] leading-tight sm:text-[11px] lg:text-[14px]">
-                      {stat.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <p className="hidden truncate text-[16px] font-light text-[#7B7D84] opacity-25 lg:mt-auto lg:block lg:pt-6">
-                *Przy uzupełnionym profilu użytkownika
-              </p>
+              {/* Narrower on small laptops: the lowest card on the right reaches into this column there */}
+              <HeroFeatures features={heroFeatures} className="lg:max-xl:max-w-md" />
             </div>
           </div>
 
@@ -147,10 +132,6 @@ const Hero = () => {
               </div>
             ))}
           </div>
-
-          <p className="mt-6 truncate text-center text-[16px] font-light text-[#7B7D84] opacity-25 sm:mt-8 lg:hidden">
-            *Przy uzupełnionym profilu użytkownika
-          </p>
         </div>
       </div>
     </div>
