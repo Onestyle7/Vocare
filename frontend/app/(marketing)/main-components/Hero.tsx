@@ -114,13 +114,15 @@ const Hero = () => {
                 <Image
                   src={dashboard_img}
                   alt="Pulpit Vocare z podsumowaniem, atrybutami profilu i postępem w wynagrodzeniu"
-                  width={1492}
-                  height={952}
+                  width={1440}
+                  height={900}
                   priority
                   fetchPriority="high"
                   // Without `sizes` a 3x phone picked the 1920 px variant
                   sizes="(min-width: 1280px) 743px, (min-width: 768px) min(100vw, 896px), 126vw"
-                  className="pointer-events-none h-auto w-[126%] max-w-none md:w-full xl:w-[126%]"
+                  // Black device frame, 52 px around the 2880 x 1800 file. Padding percentages count
+                  // from the parent's width, hence the larger one where the image is 126% wide.
+                  className="pointer-events-none h-auto w-[126%] max-w-none rounded-[3.753%/5.882%] bg-[#0F1014] p-[2.196%] md:w-full md:p-[1.743%] xl:w-[126%] xl:p-[2.196%]"
                 />
               </div>
             </div>

@@ -12,11 +12,6 @@ import {
   AreaChart,
   CartesianGrid,
   Legend,
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
-  Radar,
-  RadarChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -25,6 +20,7 @@ import {
 import { toast } from 'sonner';
 
 import CountUp from '@/components/CountUp';
+import { AttributesRadar } from '@/components/ui/attributes-radar';
 import {
   market_motywacja,
   market_rekomendacja,
@@ -178,29 +174,14 @@ const SalaryChart = ({ progression }: { progression?: SalaryProgressionDto[] }) 
 };
 
 const WorkAttributesRadar = ({ attributes }: { attributes?: WorkAttributesDto }) => (
-  <ResponsiveContainer width="100%" height={260}>
-    <RadarChart cx="50%" cy="50%" outerRadius="80%" data={getRadarData(attributes)}>
-      <PolarGrid stroke="#1f2937" />
-      <PolarAngleAxis dataKey="attribute" tick={{ fill: '#cbd5e1', fontSize: 11 }} />
-      <PolarRadiusAxis
-        tick={{ fill: '#94a3b8', fontSize: 0 }}
-        angle={30}
-        domain={[0, 10]}
-        opacity={0}
-      />
-      <Radar
-        name="Dopasowanie"
-        dataKey="score"
-        stroke="#6366f1"
-        fill="#6366f1"
-        fillOpacity={0.35}
-      />
-      <Tooltip
-        contentStyle={{ background: '#191A23', border: '1px solid #1e293b', borderRadius: 12 }}
-        formatter={(value: number) => `${value}/10`}
-      />
-    </RadarChart>
-  </ResponsiveContainer>
+  <AttributesRadar
+    data={getRadarData(attributes)}
+    height={260}
+    name="Dopasowanie"
+    maxScore={10}
+    formatScore={(score) => `${score}/10`}
+    colors={{ grid: '#1f2937', label: '#cbd5e1', score: '#6366f1', tooltipBorder: '#1e293b' }}
+  />
 );
 
 const IndustryCard = ({
@@ -312,7 +293,8 @@ const IndustryCard = ({
               0-10
             </span>
           </div>
-          <div className="mt-2 flex h-[360px] items-center justify-center">
+          {/* Phones: the chart takes the card's side padding too, its labels need the width */}
+          <div className="-mx-4 mt-2 flex h-[300px] items-center justify-center sm:mx-0 sm:h-[360px]">
             <WorkAttributesRadar attributes={industry.workAttributes} />
           </div>
         </div>
