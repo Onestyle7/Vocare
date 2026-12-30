@@ -307,3 +307,11 @@ Library/
 .local/
 .nuget/
 
+
+# Impeccable (local design tooling, installed with `npx impeccable install`)
+.agents/skills/impeccable/
+.github/skills/impeccable/
+.claude/agents/impeccable-*.md
+.github/agents/impeccable-*.agent.md
+.github/hooks/impeccable.json
+.codex/hooks.json

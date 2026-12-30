@@ -112,7 +112,7 @@ export default function ProductShowcase() {
           </div>
         </div>
       </div>
-      <p className="mt-5 text-center text-[11px] text-[#F1F4FF]/45">
+      <p className="mt-5 text-center text-xs text-[#F1F4FF]/60">
         {persona.firstName} to przykładowa użytkowniczka, a dane są ilustracyjne · Twój wynik zależy
         od profilu
       </p>

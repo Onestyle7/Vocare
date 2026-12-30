@@ -111,11 +111,11 @@ describe('TrialOfferBanner', () => {
     act(() => vi.advanceTimersByTime(DELAY_MS));
 
     expect(isShown()).toBe(true);
-    expect(screen.getByRole('link', { name: 'Testuj 14 dni za darmo' })).toHaveProperty(
+    expect(screen.getByRole('link', { name: 'Wypróbuj Premium' })).toHaveProperty(
       'pathname',
       '/pricing'
     );
-    expect(screen.getByText(/potem 29 zł\/miesiąc, odnawiane automatycznie/)).toBeTruthy();
+    expect(screen.getByText(/Potem 29 zł\/miesiąc, odnawiane automatycznie/)).toBeTruthy();
     expect(tracking.trackEvent).toHaveBeenCalledWith('TrialOfferView');
   });
 
@@ -142,12 +142,12 @@ describe('TrialOfferBanner', () => {
     expect(isShown()).toBe(true);
   });
 
-  it('hides on dismissal and stays hidden for a day', () => {
+  it.each(['Nie teraz', 'Zamknij ofertę'])('hides on "%s" and stays hidden for a day', (name) => {
     vi.setSystemTime(0);
     renderBanner();
     act(() => vi.advanceTimersByTime(DELAY_MS));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Zamknij ofertę' }));
+    fireEvent.click(screen.getByRole('button', { name }));
 
     expect(offer()).toBeNull();
     expect(tracking.trackEvent).toHaveBeenCalledWith('TrialOfferDismiss');
@@ -178,14 +178,14 @@ describe('TrialOfferBanner', () => {
     renderBanner();
     act(() => vi.advanceTimersByTime(DELAY_MS));
 
-    fireEvent.click(screen.getByRole('link', { name: 'Testuj 14 dni za darmo' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Wypróbuj Premium' }));
 
     expect(tracking.trackEvent).toHaveBeenCalledWith('TrialOfferClick');
     expect(parseSnooze(window.localStorage.getItem(TRIAL_OFFER_SNOOZE_KEY))?.dismissCount).toBe(1);
   });
 
-  it.each(['/resume/3f2a', '/roadmap/9c1d'])(
-    'stays out of the full-screen editor at %s, whose controls sit on the same edge',
+  it.each(['/resume/3f2a', '/roadmap/9c1d', '/dashboard/profile'])(
+    'stays out of the editor at %s, whose controls sit on the same edge',
     (pathname) => {
       navigation.pathname = pathname;
       renderBanner();
@@ -196,11 +196,14 @@ describe('TrialOfferBanner', () => {
     }
   );
 
-  it('shows on the editor lists, which have no bottom controls', () => {
-    navigation.pathname = '/dashboard/resume';
-    renderBanner();
-    act(() => vi.advanceTimersByTime(DELAY_MS));
+  it.each(['/dashboard/resume', '/dashboard/profile/payments'])(
+    'shows at %s, which has no bottom controls',
+    (pathname) => {
+      navigation.pathname = pathname;
+      renderBanner();
+      act(() => vi.advanceTimersByTime(DELAY_MS));
 
-    expect(isShown()).toBe(true);
-  });
+      expect(isShown()).toBe(true);
+    }
+  );
 });

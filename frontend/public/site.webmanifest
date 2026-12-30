@@ -9,14 +9,28 @@
   "description": "Vocare to platforma kariery z AI: dopasowana ścieżka zawodowa, analiza rynku pracy, plan rozwoju i CV gotowe pod ATS.",
   "icons": [
     {
-      "src": "/metadata/android-chrome-192x192.png",
+      "src": "/metadata/app-icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/metadata/android-chrome-512x512.png",
+      "src": "/metadata/app-icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/metadata/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/metadata/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/metadata/favicon-32x32.png",
@@ -26,11 +40,6 @@
     {
       "src": "/metadata/favicon-16x16.png",
       "sizes": "16x16",
-      "type": "image/png"
-    },
-    {
-      "src": "/metadata/apple-touch-icon.png",
-      "sizes": "180x180",
       "type": "image/png"
     }
   ],

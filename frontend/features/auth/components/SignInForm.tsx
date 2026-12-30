@@ -96,7 +96,11 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
             </FormItem>
           )}
         />
-        <ButtonForm type="submit" disabled={isLoginPending} className="group form-button">
+        <ButtonForm
+          type="submit"
+          disabled={isLoginPending}
+          className="group form-button dark:text-[#0a0a0a]"
+        >
           Zaloguj
           <span className="arrow-animation">
             <ArrowRight />
@@ -126,7 +130,7 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
 
           <Link
             href="/forgot-password"
-            className="relative ml-2 font-medium text-gray-500 transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-500 after:transition-all after:duration-300 after:content-[''] hover:after:w-full"
+            className="relative ml-2 font-medium text-gray-600 transition duration-300 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-500 after:transition-all after:duration-300 after:content-[''] hover:after:w-full dark:text-gray-400"
           >
             Nie pamiętasz hasła?
           </Link>
@@ -134,14 +138,16 @@ export function SignInFrom({ reason, callbackUrl }: { reason?: string; callbackU
         <div className="flex w-full flex-col items-center justify-center gap-4 text-sm text-gray-400">
           <div className="flex w-full items-center">
             <div className="h-[0.5px] w-full bg-gray-500/80" />
-            <span className="mx-4 whitespace-nowrap text-gray-500">lub zaloguj się za pomocą</span>
+            <span className="mx-4 whitespace-nowrap text-gray-600 dark:text-gray-400">
+              lub zaloguj się za pomocą
+            </span>
             <div className="h-[0.5px] w-full bg-gray-500/80" />
           </div>
 
           <div className="flex w-full flex-row items-center justify-center gap-2">
             <OAuthButton icon={google} label="Zaloguj się Google" onClick={handleGoogleSignIn} />
           </div>
-          <p className="text-center text-xs leading-normal text-gray-500">
+          <p className="text-center text-xs leading-normal text-gray-600 dark:text-gray-400">
             Tworząc konto przez Google, akceptujesz{' '}
             <Link href="/terms-of-service" className="underline hover:text-[#915EFF]">
               Regulamin

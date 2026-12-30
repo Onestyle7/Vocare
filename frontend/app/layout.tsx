@@ -126,7 +126,8 @@ export const metadata: Metadata = {
   // site.webmanifest and the touch icon existed in /public but nothing linked to them
   manifest: '/site.webmanifest',
   icons: {
-    apple: '/metadata/apple-touch-icon.png',
+    // Home screen icon, same as the mobile app; browser tabs keep favicon.ico
+    apple: '/metadata/app-icon-180.png',
   },
   robots: {
     index: true,
