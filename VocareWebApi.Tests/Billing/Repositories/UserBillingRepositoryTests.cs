@@ -16,8 +16,8 @@ namespace VocareWebApi.Tests.Billing.Repositories
 {
     /// <summary>
     /// Testy jednostkowe <see cref="UserBillingRepository"/> na dostawcy EF Core InMemory.
-    /// Metody wykorzystujące surowy SQL (<c>DeductTokensAsync</c>) pokryte są jedynie w zakresie
-    /// walidacji argumentów – ścieżka blokady wiersza (<c>FOR UPDATE</c>) wymaga bazy PostgreSQL.
+    /// Atomowość zmian salda przy równoległych żądaniach sprawdza
+    /// <see cref="Services.TokenBalanceConcurrencyTests"/> na prawdziwej bazie PostgreSQL.
     /// </summary>
     public sealed class UserBillingRepositoryTests : IDisposable
     {
@@ -312,7 +312,37 @@ namespace VocareWebApi.Tests.Billing.Repositories
             (await _sut.GetUserIdByCustomerIdAsync("cus_missing")).Should().BeNull();
         }
 
-        // ---------- DeductTokensAsync (walidacja argumentów) ----------
+        // ---------- DeductTokensAsync ----------
+
+        [Fact]
+        public async Task DeductTokensAsync_WithSufficientBalance_DecrementsBalance()
+        {
+            await SeedBillingAsync(balance: 50);
+
+            await _sut.DeductTokensAsync(UserId, 50);
+
+            (await _context.UserBillings.AsNoTracking().SingleAsync()).TokenBalance.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task DeductTokensAsync_WithInsufficientBalance_ThrowsAndKeepsBalance()
+        {
+            await SeedBillingAsync(balance: 19);
+
+            await _sut.Invoking(r => r.DeductTokensAsync(UserId, 20))
+                .Should()
+                .ThrowAsync<InsufficientTokensException>();
+
+            (await _context.UserBillings.AsNoTracking().SingleAsync()).TokenBalance.Should().Be(19);
+        }
+
+        [Fact]
+        public async Task DeductTokensAsync_WhenRecordMissing_ThrowsUserBillingNotFound()
+        {
+            await _sut.Invoking(r => r.DeductTokensAsync("ghost", 10))
+                .Should()
+                .ThrowAsync<UserBillingNotFoundException>();
+        }
 
         [Theory]
         [InlineData("", 10)]

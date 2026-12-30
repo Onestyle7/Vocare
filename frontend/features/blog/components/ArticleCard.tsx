@@ -29,10 +29,12 @@ export default function ArticleCard({
       <CardContent className="font-poppins flex-1 space-y-3">
         <div className="font-korbin flex flex-wrap gap-2">
           {article.tags.map((tag) => (
-            <Badge key={article.slug + tag}>{tag}</Badge>
+            <Badge key={article.slug + tag} className="block max-w-full truncate py-1">
+              {tag}
+            </Badge>
           ))}
         </div>
-        <h4 className="font-bold">{article.title}</h4>
+        <h2 className="font-bold">{article.title}</h2>
         <p className="text-muted-foreground text-sm">{article.description}</p>
       </CardContent>
       <CardFooter className="text- text-muted-foreground mt-auto flex items-center justify-between text-[12px]">

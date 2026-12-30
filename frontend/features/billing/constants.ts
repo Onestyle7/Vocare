@@ -20,6 +20,9 @@ export const MARKET_ANALYSIS_PRICE = 50;
 // Backend Roadmap nie korzysta obecnie z BillingService.
 export const ROADMAP_GENERATION_PRICE = 0;
 
+/** Tokens in the one-time package (the `tokens` plan and its Stripe price). */
+export const TOKEN_PACKAGE_SIZE = 500;
+
 export const pricingPlans: readonly PricingPlan[] = [
   {
     type: 'free',
@@ -66,7 +69,7 @@ export const pricingPlans: readonly PricingPlan[] = [
   },
   {
     type: 'tokens',
-    name: 'Pakiet 500 tokenów',
+    name: `Pakiet ${TOKEN_PACKAGE_SIZE} tokenów`,
     price: 19,
     priceLabel: 'jednorazowo',
     description: 'Dla kogoś, kto chce skorzystać z AI bez subskrypcji.',
@@ -80,7 +83,7 @@ export const pricingPlans: readonly PricingPlan[] = [
       { text: 'Do 25 dopracowań CV na bazie profilu', alternative: true },
       { text: 'Dowolna kombinacja powyższych - Ty decydujesz, na co wydać' },
     ],
-    ctaLabel: 'Dokup 500 tokenów',
+    ctaLabel: `Dokup ${TOKEN_PACKAGE_SIZE} tokenów`,
     microcopy: 'Tokeny nie wygasają.',
     popular: false,
   },

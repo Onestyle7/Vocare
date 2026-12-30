@@ -1,5 +1,11 @@
 import Link from 'next/link';
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { GENERATE_CV_FROM_PROFILE_PRICE, TAILOR_CV_PRICE } from '@/features/resume/constants';
 
 import {
@@ -10,6 +16,7 @@ import {
   MARKET_ANALYSIS_PRICE,
   premiumQuarterlyVariant,
   pricingPlans,
+  TOKEN_PACKAGE_SIZE,
 } from '../constants';
 
 // Mirrors `ANALYZE_CV_PRICE` in CvAnalysisDrawer and the "AnalyzeCv" row of the
@@ -41,7 +48,7 @@ const QUESTIONS = [
     question: 'Czym jest token?',
     answer: `Token to jednostka, którą płacisz za funkcje AI w Vocare. ${
       tokenPlan
-        ? `Pakiet 500 tokenów kosztuje ${tokenPlan.price} zł i jest płatny jednorazowo. `
+        ? `Pakiet ${TOKEN_PACKAGE_SIZE} tokenów kosztuje ${tokenPlan.price} zł i jest płatny jednorazowo. `
         : ''
     }Koszt funkcji widzisz przed jej uruchomieniem i musisz go potwierdzić. Tokeny są pobierane dopiero po wykonaniu usługi.`,
   },
@@ -83,59 +90,101 @@ export function PricingFaq() {
   return (
     <section
       aria-labelledby="pricing-faq-title"
-      className="font-poppins mx-auto w-full max-w-5xl px-4 pb-16 text-[#F1F4FF] md:px-6 md:pb-24"
+      className="font-poppins mx-auto w-full max-w-3xl px-4 pb-16 text-[#F1F4FF] md:px-6 md:pb-24"
     >
       <h2 id="pricing-faq-title" className="text-center text-2xl font-medium md:text-4xl">
         Jak działają plany i tokeny
       </h2>
 
-      <div className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#16171B]">
-        <h3 className="px-5 pt-5 text-lg font-medium md:px-6 md:pt-6">
-          Ile tokenów kosztują funkcje AI?
+      <div className="mt-10 rounded-2xl border border-white/10 bg-[#16171B] px-5 py-5 md:px-6 md:py-6">
+        <h3 id="token-costs-title" className="text-lg font-medium">
+          Ile kosztują funkcje AI?
         </h3>
-        <table className="mt-3 w-full text-left text-sm md:text-base">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">Funkcja</th>
-              <th scope="col">Koszt</th>
+        <table
+          aria-labelledby="token-costs-title"
+          className="mt-4 w-full text-left text-sm md:text-base"
+        >
+          <thead className="text-xs text-white/60 md:text-sm">
+            <tr className="border-b border-white/10">
+              <th scope="col" className="pb-3 font-normal">
+                Funkcja
+              </th>
+              <th scope="col" className="pb-3 pl-4 text-right font-normal">
+                Tokeny
+              </th>
+              <th scope="col" className="hidden pb-3 pl-6 text-right font-normal sm:table-cell">
+                Z pakietu {TOKEN_PACKAGE_SIZE}
+              </th>
+              <th scope="col" className="hidden pb-3 pl-6 text-right font-normal sm:table-cell">
+                W Premium
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {TOKEN_COSTS.map(({ name, tokens }) => (
-              <tr key={name} className="border-t border-white/10">
-                <th scope="row" className="px-5 py-3 font-light md:px-6">
-                  {name}
-                </th>
-                <td className="px-5 py-3 text-right font-medium whitespace-nowrap md:px-6">
-                  {tokens} tokenów
-                </td>
-              </tr>
-            ))}
-            <tr className="border-t border-white/10">
-              <th scope="row" className="px-5 py-3 font-light md:px-6">
+          <tbody className="divide-y divide-white/5">
+            {TOKEN_COSTS.map(({ name, tokens }) => {
+              const uses = `${Math.floor(TOKEN_PACKAGE_SIZE / tokens)}×`;
+              return (
+                <tr key={name}>
+                  <th scope="row" className="py-3.5 font-light">
+                    {name}
+                    {/* Phones drop the two right columns: the same facts go under the name. */}
+                    <span className="mt-1 block text-xs text-white/60 sm:hidden">
+                      {uses} z pakietu ·{' '}
+                      <span className="text-[#9D9BFF]">w Premium bez tokenów</span>
+                    </span>
+                  </th>
+                  <td className="py-3.5 pl-4 text-right align-top font-medium tabular-nums sm:align-middle">
+                    {tokens}
+                  </td>
+                  <td className="hidden py-3.5 pl-6 text-right font-light text-white/70 tabular-nums sm:table-cell">
+                    {uses}
+                  </td>
+                  <td className="hidden py-3.5 pl-6 text-right text-[#9D9BFF] sm:table-cell">
+                    w cenie
+                  </td>
+                </tr>
+              );
+            })}
+            <tr>
+              <th scope="row" className="py-3.5 font-light">
                 Kreator CV: edycja i pobieranie PDF
+                <span className="mt-1 block text-xs text-[#9D9BFF] sm:hidden">
+                  Za darmo w każdym planie
+                </span>
               </th>
-              <td className="px-5 py-3 text-right font-medium whitespace-nowrap md:px-6">
-                0 tokenów
+              <td className="py-3.5 pl-4 text-right align-top font-medium tabular-nums sm:align-middle">
+                0
+              </td>
+              <td
+                colSpan={2}
+                className="hidden py-3.5 pl-6 text-right text-[#9D9BFF] sm:table-cell"
+              >
+                Za darmo w każdym planie
               </td>
             </tr>
           </tbody>
         </table>
+        <p className="mt-4 border-t border-white/10 pt-4 text-sm font-light text-white/60">
+          Tokeny pobieramy dopiero po wykonaniu usługi. Nie wygasają.
+        </p>
       </div>
 
-      <dl className="mt-6 grid gap-4 md:grid-cols-2 md:gap-6">
+      <Accordion className="mt-6 rounded-2xl border border-white/10 bg-[#16171B] px-5 md:px-6">
         {QUESTIONS.map(({ question, answer }) => (
-          <div
-            key={question}
-            className="rounded-2xl border border-white/10 bg-[#16171B] p-5 md:p-6"
-          >
-            <dt className="text-lg font-medium">{question}</dt>
-            <dd className="mt-2 text-sm leading-relaxed font-light text-white/70 md:text-base">
+          <AccordionItem key={question} value={question} className="border-white/10">
+            <AccordionTrigger className="items-center py-5 text-base font-medium hover:no-underline md:text-lg">
+              {question}
+            </AccordionTrigger>
+            {/* hiddenUntilFound keeps closed answers in the HTML (crawlers, Ctrl+F opens them). */}
+            <AccordionContent
+              hiddenUntilFound
+              className="pb-5 text-sm leading-relaxed font-light text-white/70 md:text-base"
+            >
               {answer}
-            </dd>
-          </div>
+            </AccordionContent>
+          </AccordionItem>
         ))}
-      </dl>
+      </Accordion>
 
       <p className="mt-8 text-center text-sm font-light text-white/60">
         Pełne zasady znajdziesz w{' '}

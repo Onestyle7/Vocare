@@ -120,7 +120,7 @@ export function ForgotPasswordForm() {
 
           <ButtonForm
             type="submit"
-            className="group form-button"
+            className="group form-button dark:text-[#0a0a0a]"
             disabled={isPending || !form.watch('email') || !!form.formState.errors.email}
           >
             {isPending ? 'Sending...' : 'Zresetuj'}

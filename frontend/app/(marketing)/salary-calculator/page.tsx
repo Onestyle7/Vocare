@@ -26,10 +26,11 @@ export default function SalaryCalculatorPage() {
 
       <section className="relative -mt-21 px-4 pt-30 pb-12 md:pb-20">
         <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-          <h1 className="font-poppins text-color text-center text-3xl font-bold md:text-[3rem]">
-            Kalkulator wynagrodzeń
+          {/* Poppins, light with a regular accent word: same type as the home hero. */}
+          <h1 className="font-poppins text-color text-center text-3xl leading-[1.15] font-light md:text-[3rem] xl:leading-[1.1]">
+            Kalkulator <span className="font-normal">wynagrodzeń</span>
           </h1>
-          <p className="font-poppins mt-4 max-w-2xl text-center font-extralight text-gray-300 sm:text-lg">
+          <p className="font-poppins mt-4 max-w-2xl text-center font-light text-gray-300 sm:text-lg">
             Sprawdź, ile zostanie Ci na rękę przy różnych formach zatrudnienia i ile kosztujesz
             pracodawcę.
           </p>

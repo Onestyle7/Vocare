@@ -40,13 +40,14 @@ export default async function PricingPage() {
               <div className="font-korbin relative mx-auto flex w-full max-w-7xl flex-col items-center justify-center">
                 <div className="relative flex flex-col items-center justify-center sm:mt-8">
                   <Copy>
-                    <h1 className="text-color text-center text-3xl font-bold md:text-[3rem] xl:leading-[0.8]">
+                    {/* Poppins, light with a regular accent word: same type as the home hero. */}
+                    <h1 className="text-color font-poppins text-center text-3xl leading-[1.15] font-light md:text-[3rem] xl:leading-[1.1]">
                       <span>Plan dopasowany pod </span>
-                      <span className="relative inline-block pb-4 md:pb-6">
+                      <span className="relative inline-block pb-4 font-normal md:pb-6">
                         Ciebie
                         <Image
                           src={curve_pricing}
-                          alt="line"
+                          alt=""
                           width={224}
                           height={124}
                           className="pointer-events-none absolute bottom-2 left-1/2 h-auto w-[85%] max-w-[320px] -translate-x-1/2 md:max-w-90"

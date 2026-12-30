@@ -18,10 +18,7 @@ const educationDegreeLabelsEn: Record<string, string> = {
   Other: 'Other',
 };
 
-export const getEducationDegreeLabel = (
-  degree?: string,
-  language: 'pl' | 'en' = 'pl'
-): string => {
+export const getEducationDegreeLabel = (degree?: string, language: 'pl' | 'en' = 'pl'): string => {
   if (!degree) return '';
 
   const labels = language === 'pl' ? educationDegreeLabels : educationDegreeLabelsEn;
@@ -31,9 +28,7 @@ export const getEducationDegreeLabel = (
 export type CertificateEntry = {
   name: string;
   issuer?: string;
-  issueDate?: string; // yyyy-MM-dd
-  expiryDate?: string; // yyyy-MM-dd
-  noExpiry?: boolean; // true if the certificate does not expire
+  date?: string; // yyyy-MM-dd
 };
 
 export type EducationEntry = {
